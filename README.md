@@ -83,6 +83,19 @@ beesum-min "https://www.youtube.com/watch?v=..." --json
 `--from/--to`, `--save-vtt`, `--save-transcript`, `--format mindmap`, `--stdin`
 and `--batch` — see [CLI docs](docs/cli.md) or `--help`.
 
+### From a lecture to notes
+
+Clip a talk, let local Ollama condense it, and keep the markdown:
+
+```bash
+beesum-min "https://www.ted.com/talks/chimamanda_ngozi_adichie_the_danger_of_a_single_story" \
+  --from 0:00 --to 4:00 --provider ollama --ollama-model qwen3:8b \
+  --style programmer --format markdown \
+  --instructions "Summarize the clip in 5 short bullet points plus one takeaway."
+```
+
+<img src="docs/demos/lecture-notes.gif" width="760" alt="beesum-min summarizing a TED talk with local Ollama, line by line">
+
 ## MCP
 
 ```json

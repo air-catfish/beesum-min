@@ -65,7 +65,8 @@ Point the client at `http://127.0.0.1:8080/mcp` and send
 
 By default (`BEESUM_PROVIDER` unset or `transcript-only`) the server lists only
 `get_transcript`. The summarize tools appear when `BEESUM_PROVIDER` selects
-`ollama`, `openai-compatible`, `anthropic` or `gemini`.
+`ollama`, `openai-compatible` (alias `openai`), `anthropic` (alias `claude`) or
+`gemini` (alias `google`).
 
 `get_transcript` arguments:
 
@@ -85,6 +86,7 @@ Environment variables on the MCP server entry:
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `BEESUM_PROVIDER` | `transcript-only` | Which LLM provider the summarize tools use. |
+| `BEESUM_HTTP_TOKEN` | unset | Bearer token for `--http`; required for a non-loopback bind. |
 | `BEESUM_SUB_LANGS` | `en` | Comma-separated subtitle languages, for example `ru,en`. |
 | `BEESUM_PROXY` | unset | Proxy passed to yt-dlp (`--proxy`). |
 | `BEESUM_OLLAMA_URL` / `BEESUM_OLLAMA_MODEL` | `http://localhost:11434` / `llama3.2` | Local Ollama. |

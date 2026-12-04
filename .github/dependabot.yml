@@ -5,13 +5,43 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      microsoft-extensions:
+        patterns:
+          - "Microsoft.Extensions.*"
+    ignore:
+      # Major versions move together with the target framework. Keep the queue
+      # clean until the .NET 11 migration; minor and patch updates stay enabled.
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types:
+          - version-update:semver-major
+      - dependency-name: "System.Security.Cryptography.*"
+        update-types:
+          - version-update:semver-major
 
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
       interval: weekly
+    groups:
+      # CodeQL init and analyze must always be bumped together: mixing versions
+      # makes the analyze job fail.
+      codeql-action:
+        patterns:
+          - "github/codeql-action*"
 
   - package-ecosystem: docker
     directory: "/"
     schedule:
       interval: weekly
+    groups:
+      dotnet-images:
+        patterns:
+          - "dotnet/*"
+    ignore:
+      - dependency-name: "dotnet/sdk"
+        update-types:
+          - version-update:semver-major
+      - dependency-name: "dotnet/runtime-deps"
+        update-types:
+          - version-update:semver-major

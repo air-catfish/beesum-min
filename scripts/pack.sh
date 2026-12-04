@@ -22,8 +22,13 @@ done
 rm -rf artifacts/packages
 mkdir -p artifacts/packages
 
+# User-facing tools: unchanged.
 dotnet pack src/Beesum.Min.Cli/Beesum.Min.Cli.csproj -c Release -o artifacts/packages
 dotnet pack src/Beesum.Mcp/Beesum.Mcp.csproj -c Release -o artifacts/packages
+
+# Embedding libraries: published so `dotnet add package Beesum.Core` works.
+dotnet pack src/Beesum.Core/Beesum.Core.csproj -c Release -o artifacts/packages
+dotnet pack src/Beesum.Testing/Beesum.Testing.csproj -c Release -o artifacts/packages
 
 cd artifacts/packages
 sha256sum ./*.nupkg ./*.snupkg > SHA256SUMS

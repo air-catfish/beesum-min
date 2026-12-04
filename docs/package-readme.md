@@ -17,40 +17,44 @@ dotnet add package Beesum.Core
 ## Quick start
 
 ```csharp
-using Beesum.Core.DependencyInjection;
-using Beesum.Core.Models;
-using Microsoft.Extensions.DependencyInjection;
+using Beesum.Core;
 
-var services = new ServiceCollection();
-services.AddBeesum(options =>
-{
-    options.LlmProviderId = "transcript-only";
-    options.OllamaBaseUrl = null; // do not register the local Ollama provider
-});
+await using var client = BeesumClient.Create(options => options.OllamaBaseUrl = null);
 
-await using var provider = services.BuildServiceProvider();
-var pipeline = provider.GetRequiredService<ISummarizerPipeline>();
+var transcript = await client.GetTranscriptAsync(
+    "https://www.youtube.com/watch?v=...",
+    cancellationToken: cancellationToken);
 
-var result = await pipeline.RunAsync(
-    new SummarizeCommand(
-        Url: string.Empty,
-        PromptStyle.Neutral,
-        OutputFormat.Markdown,
-        LocalVttPath: "captions.vtt"));
-
-Console.WriteLine(result.IsSuccess ? result.Content : result.ErrorMessage);
+Console.WriteLine(transcript.IsSuccess ? transcript.Content : transcript.ErrorMessage);
 ```
 
-`SummaryResult` also carries `ProviderId`, `ModelName`, `Usage` (TokenUsage), and
-`Duration` when the provider reports them.
+No API key is needed for a transcript. For a summary, configure a provider and
+call `SummarizeAsync`:
+
+```csharp
+await using var client = BeesumClient.Create(options =>
+{
+    options.LlmProviderId = "ollama";
+    options.OllamaModel = "llama3.2";
+});
+
+var summary = await client.SummarizeAsync(url, cancellationToken: cancellationToken);
+```
+
+The same client works with an existing dependency-injection container:
+
+```csharp
+await using var client = new BeesumClient(provider);
+```
 
 ## Features
 
 * WebVTT parser for manual and auto-generated captions, including the rolling-window
   format and inline styling.
 * yt-dlp integration with proxy, cookies, and JS-runtime passthrough.
-* `ILlmProvider` extension point with built-in `transcript-only`, Ollama, and
-  OpenAI-compatible providers.
+* `BeesumClient` facade plus the full DI surface (`AddBeesum`).
+* `ILlmProvider` extension point with built-in `transcript-only`, Ollama,
+  OpenAI-compatible, Anthropic, and Gemini providers.
 * `ISummarizerPipelineFactory` for choosing a provider at run time.
 * Optional `ILogger<T>` integration; no-op logging when logging is not configured.
 * `Beesum.Testing` package with in-memory doubles for hermetic tests.

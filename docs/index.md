@@ -23,7 +23,7 @@ table with token counts is in the
 - [Install](install.md)
 - [CLI](cli.md)
 - [MCP](mcp.md) — stdio or Streamable HTTP
-- [Library](embedding.md)
+- [Library](embedding.md) — `dotnet add package Beesum.Core`
 - [Security](security.md)
 
 The local core is host-agnostic; the MCP server can run over stdio or Streamable

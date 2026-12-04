@@ -2,7 +2,12 @@
 
 In-memory test doubles for [Beesum.Core](https://www.nuget.org/packages/Beesum.Core).
 
+```powershell
+dotnet add package Beesum.Testing
+```
+
 ```csharp
+using Beesum.Core;
 using Beesum.Core.DependencyInjection;
 using Beesum.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,6 +17,7 @@ services.AddBeesum(options => options.OllamaBaseUrl = null);
 services.AddBeesumTesting();
 
 await using var provider = services.BuildServiceProvider();
+await using var client = new BeesumClient(provider);
 ```
 
 `AddBeesumTesting()` replaces the storage, yt-dlp, parser, process-runner, and LLM

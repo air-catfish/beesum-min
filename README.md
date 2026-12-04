@@ -64,6 +64,15 @@ dotnet tool install -g beesum-min
 dotnet tool install -g beesum-mcp   # optional MCP server
 ```
 
+Embedding the pipeline in your own app?
+
+```bash
+dotnet add package Beesum.Core
+```
+
+See the [library guide](docs/embedding.md) and the
+[offline sample](samples/01-quick-start).
+
 `yt-dlp` must be available in `PATH`, in `tools/` next to the app, or via
 `--yt-dlp`. `beesum-min doctor` checks the whole setup.
 

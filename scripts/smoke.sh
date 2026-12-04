@@ -13,6 +13,7 @@ dotnet run --project tests/Beesum.Core.Tests -c Release --no-build
 dotnet run --project tests/Beesum.Min.Cli.Tests -c Release --no-build
 dotnet run --project tests/Beesum.Testing.Tests -c Release --no-build
 dotnet run --project tests/Beesum.Mcp.Tests -c Release --no-build
+dotnet run --project tests/Beesum.Samples.Tests -c Release --no-build
 
 echo "== mcp version =="
 dotnet run --project src/Beesum.Mcp -c Release --no-build -- --version

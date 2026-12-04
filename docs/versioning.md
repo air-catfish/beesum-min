@@ -7,10 +7,10 @@ The project follows [Semantic Versioning 2.0.0](https://semver.org/).
 `0.x` is explicitly unstable: a minor bump (`0.1` → `0.2`) may contain breaking
 changes to the public API. Patch releases (`0.1.1`) are bug fixes only.
 
-Pin a commit if you embed `Beesum.Core` from source before 1.0:
+Pin an exact package version if you embed `Beesum.Core` before 1.0:
 
-```bash
-git checkout <commit>
+```xml
+<PackageReference Include="Beesum.Core" Version="0.5.0" />
 ```
 
 ## After 1.0
@@ -21,8 +21,10 @@ git checkout <commit>
 
 ## Packages
 
-The `beesum-min` and `beesum-mcp` tools are versioned together. `Beesum.Core`
-and `Beesum.Testing` are built from source and are not published to NuGet.
+The `beesum-min` and `beesum-mcp` tools and the `Beesum.Core` and
+`Beesum.Testing` libraries are versioned together from `Directory.Build.props`
+and published from the same tag. Embedders can pin an exact version when they
+need one; the tools keep their normal `dotnet tool install -g` upgrade path.
 
 Pre-release versions use a suffix (`0.2.0-rc.1`) and are not picked up by default
 by NuGet ranges.

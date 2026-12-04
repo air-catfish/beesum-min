@@ -2,7 +2,7 @@
 # beesum-mcp
 
 Read transcripts from any site [yt-dlp](https://github.com/yt-dlp/yt-dlp) supports
-(YouTube, VK, Rutube, Twitch, Vimeo, …) from any MCP client. `beesum-mcp` downloads
+(YouTube, Vimeo, TED, Twitch, …) from any MCP client. `beesum-mcp` downloads
 subtitles and gives your agent clean, timestamped text. The transcript stays on
 your machine unless you configure a cloud LLM provider.
 
@@ -56,7 +56,7 @@ By default (`BEESUM_PROVIDER` unset or `transcript-only`) the server lists only
 
 `get_transcript` arguments:
 
-- `url` (required): any video URL yt-dlp supports (YouTube, VK, Rutube, Twitch, Vimeo, …).
+- `url` (required): any video URL yt-dlp supports (YouTube, Vimeo, TED, Twitch, …).
 - `start`, `end`: optional clip range as `ss`, `mm:ss` or `hh:mm:ss`.
 - `lang`: optional subtitle language code(s), comma-separated, for example `ru` or `ru,en`
   (up to 5). Defaults to `BEESUM_SUB_LANGS`. If the video has no subtitles in that

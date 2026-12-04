@@ -110,7 +110,11 @@ internal sealed partial class VttParser : ISubtitleParser
 
         i = textStart;
         var textLines = new List<string>();
-        while (i < lines.Length && !string.IsNullOrWhiteSpace(lines[i]))
+        // TED and some other sources concatenate cues without a blank separator, so a
+        // timing line can appear in the middle of a block. Treat it as the next cue.
+        while (i < lines.Length &&
+               !string.IsNullOrWhiteSpace(lines[i]) &&
+               ParseTimingLine(lines[i]) is null)
         {
             textLines.Add(lines[i]);
             i++;

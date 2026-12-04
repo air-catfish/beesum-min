@@ -1,7 +1,7 @@
 # CLI
 
 ```powershell
-# Transcript only (any yt-dlp site: YouTube, VK, Rutube, Twitch, Vimeo, ...)
+# Transcript only (any yt-dlp site: YouTube, Vimeo, TED, Twitch, ...)
 beesum-min "https://www.youtube.com/watch?v=..."
 
 # Local Ollama

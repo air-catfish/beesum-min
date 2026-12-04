@@ -1,8 +1,8 @@
 # beesum-min
 
 Local-first CLI and MCP server for **token-efficient transcript extraction and AI
-summarization**: yt-dlp + WebVTT + local or API LLMs. Works with YouTube, VK,
-Rutube, Twitch, Vimeo and any other site yt-dlp supports.
+summarization**: yt-dlp + WebVTT + local or API LLMs. Works with YouTube, Vimeo,
+TED, Twitch and any other site yt-dlp supports.
 
 ```bash
 dotnet tool install -g beesum-min
@@ -13,9 +13,10 @@ beesum-min "https://www.youtube.com/watch?v=..." --timestamps
 opt-in. YouTube-style rolling captions shrink by up to ~88 % before a model
 sees them; `--json` exposes the measured `stats`.
 
-Real `--json` runs on 2026-12-04: YouTube (9:51) saved 32.5 % of characters,
-Rutube (1:32:55) 56.7 %, a short VK clip 86.6 %. The full table with token counts
-is in the [README](https://github.com/air-catfish/beesum-min#readme).
+Real `--json` runs on 2026-12-04: YouTube auto captions (25:41) saved 90.1 % of
+characters, a 3blue1brown video (9:51) 32.5 %, a TED talk (18:32) 46.1 %. The full
+table with token counts is in the
+[README](https://github.com/air-catfish/beesum-min#readme).
 
 ## Start
 

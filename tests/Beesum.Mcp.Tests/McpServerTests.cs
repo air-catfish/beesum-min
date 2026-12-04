@@ -81,7 +81,7 @@ public class McpServerTests
 
         var response = Assert.Single(await RunWithServicesAsync(
             services => services.AddSingleton<IYtDlpService>(fake),
-            """{"jsonrpc":"2.0","id":17,"method":"tools/call","params":{"name":"get_transcript","arguments":{"url":"https://vk.com/video-123_456"}}}"""));
+            """{"jsonrpc":"2.0","id":17,"method":"tools/call","params":{"name":"get_transcript","arguments":{"url":"https://vimeo.com/123456789"}}}"""));
 
         Assert.True(fake.Called);
         var result = response.RootElement.GetProperty("result");

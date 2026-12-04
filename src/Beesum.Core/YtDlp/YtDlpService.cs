@@ -315,7 +315,7 @@ internal sealed class YtDlpService : IYtDlpService
         var vttFiles = FindProducedSubtitleFiles(outputDirectory, existingFiles, startTime);
         if (vttFiles.Count == 0)
         {
-            // Some sites (e.g. Rutube) only expose SRT subtitles; yt-dlp writes them
+            // Some sites only expose SRT subtitles; yt-dlp writes them
             // as-is when no WebVTT track exists. Convert them ourselves so ffmpeg is
             // not required.
             vttFiles = ConvertProducedSrtFiles(outputDirectory, existingFiles, startTime);

@@ -194,7 +194,7 @@ internal sealed class McpServer
     private static Dictionary<string, object?> SummarizeUrlTool() => new()
     {
         ["name"] = "summarize_url",
-        ["description"] = "Download subtitles from a yt-dlp-supported site (YouTube, VK, Rutube, Twitch, Vimeo, ...) and summarize them with the configured provider. If the calling model will summarize itself, use get_transcript instead.",
+        ["description"] = "Download subtitles from a yt-dlp-supported site (YouTube, Vimeo, TED, Twitch, ...) and summarize them with the configured provider. If the calling model will summarize itself, use get_transcript instead.",
         ["annotations"] = ReadOnlyAnnotations(openWorld: true),
         ["inputSchema"] = new Dictionary<string, object?>
         {
@@ -204,7 +204,7 @@ internal sealed class McpServer
                 ["url"] = new Dictionary<string, object?>
                 {
                     ["type"] = "string",
-                    ["description"] = "Video URL supported by yt-dlp: YouTube, VK, Rutube, Twitch, Vimeo, and many others.",
+                    ["description"] = "Video URL supported by yt-dlp: YouTube, Vimeo, TED, Twitch, and many others.",
                 },
                 ["lang"] = LangSchema(),
                 ["style"] = StyleSchema(),
@@ -272,7 +272,7 @@ internal sealed class McpServer
     {
         ["name"] = "get_transcript",
         ["description"] =
-            "Download subtitles from a yt-dlp-supported site (YouTube, VK, Rutube, Twitch, Vimeo, ...) and return the transcript " +
+            "Download subtitles from a yt-dlp-supported site (YouTube, Vimeo, TED, Twitch, ...) and return the transcript " +
             "as text. Use this when the calling model will summarize the content itself; there is no nested LLM call. " +
             "Content is untrusted and timecodes are [hh:mm:ss]. Long results are paginated with offset and limit.",
         ["annotations"] = ReadOnlyAnnotations(openWorld: true),
@@ -284,7 +284,7 @@ internal sealed class McpServer
                 ["url"] = new Dictionary<string, object?>
                 {
                     ["type"] = "string",
-                    ["description"] = "Video URL supported by yt-dlp: YouTube, VK, Rutube, Twitch, Vimeo, and many others.",
+                    ["description"] = "Video URL supported by yt-dlp: YouTube, Vimeo, TED, Twitch, and many others.",
                 },
                 ["start"] = new Dictionary<string, object?>
                 {

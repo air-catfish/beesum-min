@@ -89,7 +89,7 @@ internal static class Tui
         if (!result.IsSuccess)
         {
             console.Write(new Panel(new Markup(Markup.Escape(result.ErrorMessage ?? "Unknown error")))
-                .Header("[red]Failed[/]")
+                .Header("[bold red]Failed[/]")
                 .Border(BoxBorder.Rounded)
                 .BorderStyle(Style.Parse("red")));
             return;
@@ -107,7 +107,7 @@ internal static class Tui
             AddDetail(details, "Tokens", $"{usage.PromptTokens:N0} in / {usage.CompletionTokens:N0} out");
 
         console.Write(new Panel(details)
-            .Header("[green]Ready[/]")
+            .Header("[bold green]Ready[/]")
             .Border(BoxBorder.Rounded)
             .BorderStyle(Style.Parse("green")));
 
@@ -124,14 +124,14 @@ internal static class Tui
 
     private static void WriteHeader(IAnsiConsole console, string target)
     {
-        console.Write(new Rule("[yellow]beesum-min[/]").LeftJustified());
+        console.Write(new Rule("[bold cyan]beesum-min[/]").LeftJustified());
         if (!string.IsNullOrWhiteSpace(target))
-            console.MarkupLine("[grey]Source:[/] {0}", Markup.Escape(target));
+            console.MarkupLine("[grey]Source:[/] [deepskyblue1]{0}[/]", Markup.Escape(target));
         console.WriteLine();
     }
 
     private static void AddDetail(Grid grid, string label, string value) =>
-        grid.AddRow($"[grey]{label}[/]", Markup.Escape(value));
+        grid.AddRow($"[grey]{label}[/]", $"[white]{Markup.Escape(value)}[/]");
 
     private static void WriteStats(IAnsiConsole console, TranscriptStats stats)
     {
@@ -141,7 +141,7 @@ internal static class Tui
         if (console.Profile.Width < 60)
         {
             console.MarkupLine(
-                "[green]Saved {0}%[/]: {1} -> {2} chars, ~{3} -> {4} tokens.",
+                "[bold green]Saved {0}%[/]: {1} -> {2} chars, ~{3} -> {4} tokens.",
                 percent,
                 stats.RawCharacters.ToString("N0", CultureInfo.InvariantCulture),
                 stats.CleanCharacters.ToString("N0", CultureInfo.InvariantCulture),
@@ -152,27 +152,28 @@ internal static class Tui
 
         var table = new Table()
             .Border(TableBorder.Rounded)
-            .Title("[bold]Token savings[/]");
+            .BorderStyle(Style.Parse("cyan1"))
+            .Title("[bold magenta]Token savings[/]");
 
-        table.AddColumn(new TableColumn("Text") { NoWrap = true });
-        table.AddColumn(new TableColumn("Lines") { Alignment = Justify.Right, NoWrap = true });
-        table.AddColumn(new TableColumn("Chars") { Alignment = Justify.Right, NoWrap = true });
-        table.AddColumn(new TableColumn("~Tokens") { Alignment = Justify.Right, NoWrap = true });
+        table.AddColumn(new TableColumn("[bold cyan]Text[/]") { NoWrap = true });
+        table.AddColumn(new TableColumn("[bold cyan]Lines[/]") { Alignment = Justify.Right, NoWrap = true });
+        table.AddColumn(new TableColumn("[bold cyan]Chars[/]") { Alignment = Justify.Right, NoWrap = true });
+        table.AddColumn(new TableColumn("[bold cyan]~Tokens[/]") { Alignment = Justify.Right, NoWrap = true });
 
         table.AddRow(
-            "Raw .vtt",
+            "[red]Raw .vtt[/]",
             stats.RawLines.ToString("N0", CultureInfo.InvariantCulture),
             stats.RawCharacters.ToString("N0", CultureInfo.InvariantCulture),
             stats.EstimatedRawTokens.ToString("N0", CultureInfo.InvariantCulture));
         table.AddRow(
-            "Cleaned",
+            "[green]Cleaned[/]",
             stats.CleanLines.ToString("N0", CultureInfo.InvariantCulture),
             stats.CleanCharacters.ToString("N0", CultureInfo.InvariantCulture),
             stats.EstimatedCleanTokens.ToString("N0", CultureInfo.InvariantCulture));
 
         console.Write(table);
         console.MarkupLine(
-            "[green]Saved {0}%[/] of the raw text (about {1} tokens less) before the model saw it.",
+            "[bold green]Saved {0}%[/] of the raw text (about [bold]{1}[/] tokens less) before the model saw it.",
             percent,
             (stats.EstimatedRawTokens - stats.EstimatedCleanTokens).ToString("N0", CultureInfo.InvariantCulture));
     }
@@ -194,12 +195,12 @@ internal static class Tui
 
         private static string Describe(PipelineStage stage) => stage switch
         {
-            PipelineStage.Starting => "Preparing...",
-            PipelineStage.Downloading => "Downloading subtitles with yt-dlp...",
-            PipelineStage.Parsing => "Cleaning and deduplicating WebVTT...",
-            PipelineStage.Chunking => "Summarizing the transcript in chunks...",
-            PipelineStage.Summarizing => "Asking the model...",
-            PipelineStage.Completed => "Done",
+            PipelineStage.Starting => "[grey]Preparing...[/]",
+            PipelineStage.Downloading => "[deepskyblue1]Downloading subtitles with yt-dlp...[/]",
+            PipelineStage.Parsing => "[blue]Cleaning and deduplicating WebVTT...[/]",
+            PipelineStage.Chunking => "[magenta]Summarizing the transcript in chunks...[/]",
+            PipelineStage.Summarizing => "[yellow]Asking the model...[/]",
+            PipelineStage.Completed => "[green]Done[/]",
             _ => stage.ToString(),
         };
     }

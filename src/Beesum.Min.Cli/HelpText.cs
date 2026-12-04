@@ -11,8 +11,8 @@ public static class HelpText
         Usage: beesum-min <url> [options]
                beesum-min --local-vtt <path> [options]
 
-        Any http(s) URL supported by yt-dlp works: YouTube, VK, Rutube, Twitch,
-        Vimeo, and many others.
+        Any http(s) URL supported by yt-dlp works: YouTube, Vimeo, TED, Twitch,
+        and many others.
 
         Options:
           --style <historian|programmer|neutral>   Summary style (default: neutral)
@@ -72,7 +72,7 @@ public static class HelpText
 
         Examples:
           beesum-min https://www.youtube.com/watch?v=abc
-          beesum-min https://vk.com/video-123_456 --provider ollama --style programmer
+          beesum-min https://www.ted.com/talks/chimamanda_ngozi_adichie_the_danger_of_a_single_story --provider ollama --style programmer
           beesum-min https://www.youtube.com/watch?v=abc --proxy socks5://127.0.0.1:1080
           beesum-min https://www.youtube.com/watch?v=abc --cookies-from-browser firefox
           beesum-min --local-vtt ./captions.vtt --format markdown -o summary.md
@@ -83,8 +83,8 @@ public static class HelpText
         Использование: beesum-min <url> [опции]
                        beesum-min --local-vtt <путь> [опции]
 
-        Поддерживается любой http(s)-URL, который умеет yt-dlp: YouTube, VK,
-        Rutube, Twitch, Vimeo и многие другие.
+        Поддерживается любой http(s)-URL, который умеет yt-dlp: YouTube, Vimeo,
+        TED, Twitch и многие другие.
 
         Опции:
           --style <historian|programmer|neutral>   Стиль пересказа (по умолчанию: neutral)
@@ -144,7 +144,7 @@ public static class HelpText
 
         Примеры:
           beesum-min https://www.youtube.com/watch?v=abc
-          beesum-min https://vk.com/video-123_456 --provider ollama --style programmer
+          beesum-min https://www.ted.com/talks/chimamanda_ngozi_adichie_the_danger_of_a_single_story --provider ollama --style programmer
           beesum-min https://www.youtube.com/watch?v=abc --proxy socks5://127.0.0.1:1080
           beesum-min https://www.youtube.com/watch?v=abc --cookies-from-browser firefox
           beesum-min --local-vtt ./captions.vtt --format markdown -o summary.md

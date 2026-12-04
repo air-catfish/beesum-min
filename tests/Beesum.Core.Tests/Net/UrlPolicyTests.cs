@@ -7,8 +7,8 @@ public class UrlPolicyTests
 {
     [Theory]
     [InlineData("https://www.youtube.com/watch?v=abc")]
-    [InlineData("https://vk.com/video-123_456")]
-    [InlineData("https://rutube.ru/video/abc/")]
+    [InlineData("https://vimeo.com/123456789")]
+    [InlineData("https://www.ted.com/talks/some_talk")]
     [InlineData("http://vimeo.com/12345")]
     [InlineData("https://example.org/a/b?c=d")]
     public void UntrustedClient_AcceptsPublicHttpUrls(string url)

@@ -3,8 +3,8 @@
 ![beesum-min](docs/logo.png)
 
 **Local-first CLI & MCP server for token-efficient transcript extraction and AI
-summarization.** yt-dlp + WebVTT + local or cloud LLMs. Works with YouTube, VK,
-Rutube, Twitch, Vimeo and any other site yt-dlp supports.
+summarization.** yt-dlp + WebVTT + local or cloud LLMs. Works with YouTube,
+Vimeo, TED, Twitch and any other site yt-dlp supports.
 
 [![CI](https://github.com/air-catfish/beesum-min/actions/workflows/ci.yml/badge.svg)](https://github.com/air-catfish/beesum-min/actions/workflows/ci.yml)
 [![NuGet](https://img.shields.io/nuget/v/beesum-min.svg)](https://www.nuget.org/packages/beesum-min)
@@ -30,15 +30,15 @@ Measured on 2026-12-04 with `--json` (yt-dlp 2026.11.23):
 
 | Source | Video | Chars (raw → clean) | Saved | ~Tokens (raw → clean) |
 | --- | --- | ---: | ---: | ---: |
-| YouTube | [Vectors, 3blue1brown](https://www.youtube.com/watch?v=fNk_zzaMoSs) (9:51) | 15,078 → 10,174 | 32.5 % | 5,026 → 3,392 |
-| Rutube | [Нашествие Батыя…, Клим Жуков](https://rutube.ru/video/912ee014df2b1be2419976019f3cb8f4/) (1:32:55) | 172,056 → 74,554 | 56.7 % | 57,352 → 24,852 |
-| VK | [VK Звонки](https://vk.com/video-22822305_456241864) (0:20) | 2,229 → 299 | 86.6 % | 743 → 100 |
+| YouTube, auto captions | [$456,000 Squid Game In Real Life!](https://www.youtube.com/watch?v=0e3GPea1Tyg) (25:41) | 199,338 → 19,645 | 90.1 % | 66,446 → 6,549 |
+| YouTube, manual | [Vectors, 3blue1brown](https://www.youtube.com/watch?v=fNk_zzaMoSs) (9:51) | 15,078 → 10,174 | 32.5 % | 5,026 → 3,392 |
+| TED | [The danger of a single story](https://www.ted.com/talks/chimamanda_ngozi_adichie_the_danger_of_a_single_story) (18:32) | 29,678 → 15,990 | 46.1 % | 9,893 → 5,330 |
 
-<img src="docs/demos/tui.gif" width="760" alt="beesum-min TUI: live stage spinner and token-savings table for a VK video">
+<img src="docs/demos/tui.gif" width="760" alt="beesum-min TUI: live stage spinner and token-savings table for a TED talk">
 
 ## Features
 
-- **Any yt-dlp site** — YouTube, VK, Rutube, Twitch, Vimeo, …; `--local-vtt` and
+- **Any yt-dlp site** — YouTube, Vimeo, TED, Twitch, …; `--local-vtt` and
   `--stdin` cover everything else.
 - **Deterministic cleanup** — inline tag stripping, HTML entity decoding,
   rolling-window deduplication, 15-minute markers, cue settings.
@@ -68,7 +68,7 @@ dotnet tool install -g beesum-mcp   # optional MCP server
 beesum-min "https://www.youtube.com/watch?v=..." --timestamps
 
 # Summary with local Ollama
-beesum-min "https://vk.com/video-..." --provider ollama --ollama-model qwen3:1.7b
+beesum-min "https://www.ted.com/talks/chimamanda_ngozi_adichie_the_danger_of_a_single_story" --provider ollama --ollama-model qwen3:1.7b
 
 # JSON for scripts and agents (includes the token-savings stats)
 beesum-min "https://www.youtube.com/watch?v=..." --json

@@ -1,8 +1,8 @@
 # MCP server
 
 `beesum-mcp` is a small Model Context Protocol server over stdio. Its main tool,
-`get_transcript`, downloads subtitles from any site yt-dlp supports (YouTube, VK,
-Rutube, Twitch, Vimeo, …) and returns clean, timestamped text so the calling model
+`get_transcript`, downloads subtitles from any site yt-dlp supports (YouTube,
+Vimeo, TED, Twitch, …) and returns clean, timestamped text so the calling model
 can summarize it itself. When `BEESUM_PROVIDER` selects a real LLM provider, two
 more tools appear: `summarize_url` and `summarize_transcript`, which run the same
 pipeline as the CLI.
@@ -43,7 +43,7 @@ Calling them without a provider returns an error that points to `get_transcript`
 
 | Argument | Type | Meaning |
 | --- | --- | --- |
-| `url` | string, required | Video URL supported by yt-dlp: YouTube, VK, Rutube, Twitch, Vimeo, and many others. |
+| `url` | string, required | Video URL supported by yt-dlp: YouTube, Vimeo, TED, Twitch, and many others. |
 | `start`, `end` | string | Optional clip range: `ss`, `mm:ss` or `hh:mm:ss`. |
 | `lang` | string | Optional subtitle language code(s), comma-separated (up to 5), e.g. `ru` or `ru,en`. Defaults to `BEESUM_SUB_LANGS`. A missing language returns the languages the video does have. |
 | `offset` | integer | Character offset into the transcript (default 0). |

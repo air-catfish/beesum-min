@@ -9,12 +9,13 @@ All notable changes are documented here. The format follows
 ### Added
 
 - **Any yt-dlp site, not just YouTube.** The CLI and `beesum-mcp` accept any
-  absolute `http(s)` URL that yt-dlp supports (VK, Rutube, Twitch, Vimeo, …).
+  absolute `http(s)` URL that yt-dlp supports (Vimeo, TED, Twitch, …).
   MCP tool descriptions and instructions were updated accordingly.
-- **Interactive TUI on Spectre.Console.** Rounded panels, a live stage spinner and
-  a raw-vs-cleaned token-savings table. It turns itself off when stdout/stderr is
-  redirected and for `--json`, `--jsonl` and `--batch`; `BEESUM_NO_TUI=1` forces
-  it off. The summary itself still goes to stdout only.
+- **Interactive TUI on Spectre.Console.** Rounded panels, a color-coded live
+  stage spinner and a raw-vs-cleaned token-savings table (colors respect
+  `NO_COLOR`). It turns itself off when stdout/stderr is redirected and for
+  `--json`, `--jsonl` and `--batch`; `BEESUM_NO_TUI=1` forces it off. The summary
+  itself still goes to stdout only.
 - **Transcript statistics.** `SummaryResult.Stats` reports raw and cleaned
   characters/lines, the saved percentage and estimated token counts. `--json`
   exposes the same data as a new `stats` object.
@@ -48,8 +49,10 @@ All notable changes are documented here. The format follows
 - A persistent subtitle directory can no longer supply a stale `.vtt` file when a
   download fails: only files written by the current run are considered, and
   `--force-overwrites` keeps repeated runs honest.
-- Sites that only publish SRT subtitles (for example Rutube) now work without
-  ffmpeg: the SRT file is converted to WebVTT before parsing.
+- Sites that only publish SRT subtitles now work without ffmpeg: the SRT file is
+  converted to WebVTT before parsing.
+- WebVTT cues concatenated without a blank separator (TED's player) no longer leak
+  timing lines into the transcript.
 - `beesum-mcp` reads and writes UTF-8 on stdin/stdout explicitly instead of using the
   console code page, which could garble non-ASCII text on Windows.
 - `Beesum.Testing` is no longer packed or published (test doubles for this repo only).

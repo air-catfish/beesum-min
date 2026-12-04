@@ -1,50 +1,43 @@
 # Handoff
 
-_Updated: 2026-12-04._
+_Updated: 2026-12-04, after the v0.3.0 release._
 
-- Branch: `feat/v0.3-tui-and-mcp`
-- PR: [#28](https://github.com/air-catfish/beesum-min/pull/28) → `main`
-- CI (GitHub Actions `ci` + CodeQL): green on the latest push
+## Status
 
-## Done in this pass
+- `main` is at `f7b22b5` (squashed PR [#28](https://github.com/air-catfish/beesum-min/pull/28)).
+- Tag `v0.3.0` is pushed; the `NuGet`, `Release`, `CI` and `CodeQL` workflows are green.
+- GitHub release `v0.3.0` is published with the two tool packages and `SHA256SUMS`.
+- nuget.org received `beesum-min` and `beesum-mcp` 0.3.0 (index propagation can lag
+  a few minutes); GitHub Packages and the GHCR Docker image were pushed too.
 
-- Merged `origin/main` (PR #24, CodeQL/dependency updates) into the feature branch.
-- SRT-only sites now work without ffmpeg: produced `.srt` files are converted to
-  WebVTT before parsing, with unit tests for conversion and stale-file handling.
-- WebVTT cues concatenated without a blank separator (TED's player) no longer leak
-  timing lines into the transcript (regression test added).
-- Real measurements taken on 2026-12-04 with `--json` and yt-dlp 2026.11.23:
+## What shipped
 
-  | Source | Video | Chars | Saved | ~Tokens |
-  | --- | --- | ---: | ---: | ---: |
-  | YouTube, auto captions | `0e3GPea1Tyg` (25:41) | 199,338 → 19,645 | 90.1 % | 66,446 → 6,549 |
-  | YouTube, manual | `fNk_zzaMoSs` (9:51) | 15,078 → 10,174 | 32.5 % | 5,026 → 3,392 |
-  | TED | The danger of a single story (18:32) | 29,678 → 15,990 | 46.1 % | 9,893 → 5,330 |
-
-- README and `docs/index.md` show the measurements; Russian services were removed
-  from user-facing docs, help text, package descriptions and MCP tool descriptions.
-- TUI now uses color-coded stages, panels and table rows (cyan rule, green Ready
-  panel, magenta table title, red raw / green cleaned rows). `NO_COLOR` disables
-  the colors, as usual.
-- New TUI GIF recorded in Windows Terminal: `docs/demos/tui.gif`
-  (820×509, 6 s, ~53 KiB) and linked from the README.
-- Verification: `dotnet build` 0 warnings; 348 tests green
-  (Core 254, Mcp 28, Min.Cli 58, Testing 8).
+- Multi-platform extraction (any yt-dlp site) for the CLI and MCP, plus SRT-only
+  sites working without ffmpeg (SRT is converted to WebVTT).
+- Colorized Spectre.Console TUI with a stage spinner and token-savings table
+  (respects `NO_COLOR`); `--json` gains an additive `stats` object.
+- Shared `UrlPolicy` (http(s) only, no embedded credentials, private/metadata
+  hosts blocked unless `BEESUM_ALLOW_PRIVATE_URLS=1`).
+- Fixes: stale `.vtt` reuse, stdout/stderr drain race, UTF-8 MCP stdio, Ollama
+  `num_ctx`, truncated summaries, TED-style concatenated WebVTT cues.
+- Real measurements on 2026-12-04 (yt-dlp 2026.11.23): YouTube auto captions
+  90.1 % saved (199,338 → 19,645 chars), YouTube manual 32.5 %, TED 46.1 %.
+- **Packages:** only the `beesum-min` and `beesum-mcp` dotnet tools are published
+  now. `Beesum.Core` and `Beesum.Testing` are source-only; `scripts/pack.sh` no
+  longer packs them.
 
 ## Next up
 
-1. **MCP Streamable HTTP**: evaluate the official C# SDK vs a minimal Kestrel or
-   `HttpListener` host; `--http`/`--port`, bearer-token auth, localhost bind by
-   default, reuse `UrlPolicy` for SSRF, Docker instructions, tests; keep stdio
-   working.
-2. **v0.3.0 release**: bump `Directory.Build.props` and `.mcp/server.json`, add
-   `docs/release-notes/v0.3.0.md`, set `CHANGELOG [0.3.0] - <date>`, tag after
-   CI, verify the `nuget.yml` tag-validate job.
-3. **Promotion**: r/mcp and r/LocalLLaMA posts, PR to awesome-mcp-servers, repo
+1. **MCP Streamable HTTP** (v0.4): evaluate the official C# SDK vs a minimal
+   Kestrel/`HttpListener` host; `--http`/`--port`, bearer-token auth, localhost
+   bind by default, reuse `UrlPolicy` for SSRF, Docker instructions, tests; keep
+   stdio working.
+2. **Promotion**: r/mcp and r/LocalLLaMA posts, PR to awesome-mcp-servers, repo
    topics.
-4. **Small items**: OpenCode/Claude config examples in
+3. **Small items**: OpenCode/Claude config examples in
    `docs/package-readme-mcp.md`; `--help` in ru/en; `dotnet test` on .NET 10 SDK;
-   tidy `.aider`/`.opencode` artifacts.
+   tidy `.aider`/`.opencode` artifacts; deploy the MkDocs site from `gh-pages`
+   (no workflow currently does it).
 
 ## Environment
 
@@ -53,11 +46,8 @@ _Updated: 2026-12-04._
   Testing). `dotnet test` may be unavailable; see
   `docs/troubleshooting/vstest-low-integrity.md`.
 - yt-dlp is installed user-local under `%APPDATA%\Python\Python315\Scripts`
-  (not on the default PATH). ffmpeg was installed via winget for experiments but
-  the app does not need it; TED and SRT-only sites work without it.
+  (not on the default PATH). ffmpeg is not needed by the app.
 - `NO_COLOR=1` is set in the harness environment, so TUI screenshots there are
-  monochrome; the demo clears it to show colors.
-- The TUI GIF is a real `ffmpeg -f gdigrab` screen recording (not a generated
-  cast): a cmd window in Windows Terminal, moved to 40,40 1400×900, cropped to
-  1372×852 at (10,32) and rendered with a palette.
+  monochrome; the demo clears it.
+- Pack locally with Git Bash: `"C:\Program Files\Git\bin\bash.exe" -c "bash scripts/pack.sh"`.
 - WSL2 is available (`openSUSE-Tumbleweed`); it has no .NET SDK/yt-dlp yet.

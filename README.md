@@ -37,10 +37,10 @@ This transcript outlines an introductory explanation of neural networks, focusin
 *   **Future Content:** Subsequent videos will cover the learning process of neural networks. Resources and code for further exploration will be provided.
 ```
 
-The live HUD tracks progress, provider/model, timing, and token usage:
+A real end-to-end run (progress, then the full result):
 
 <p align="center">
-  <img src="docs/demos/tui.gif" alt="beesum-min TUI" width="720">
+  <img src="docs/demos/gemma3.gif" alt="beesum-min summarizing a real video with gemma3:4b" width="720">
 </p>
 
 ## Install

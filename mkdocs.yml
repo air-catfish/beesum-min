@@ -1,32 +1,42 @@
 site_name: beesum-min
+site_description: Local-first CLI and MCP server for token-efficient transcripts and AI summaries.
 site_url: https://air-catfish.github.io/beesum-min/
 repo_url: https://github.com/air-catfish/beesum-min
 repo_name: air-catfish/beesum-min
 edit_uri: edit/main/docs/
 docs_dir: docs
 site_dir: artifacts/docs-site
+use_directory_urls: true
+copyright: MIT-licensed. Transcripts stay on your machine unless you choose a cloud provider.
+
 extra_css:
   - assets/stylesheets/suprematism.css
-use_directory_urls: true
 
 theme:
   name: material
   language: en
+  logo: logo.png
+  favicon: logo.png
   features:
     - navigation.sections
     - navigation.top
+    - navigation.tracking
     - content.code.copy
+    - content.action.edit
     - search.highlight
+    - search.suggest
   palette:
-    - scheme: default
-      primary: deep orange
-      accent: amber
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: black
+      accent: red
       toggle:
         icon: material/weather-night
         name: Switch to dark mode
-    - scheme: slate
-      primary: deep orange
-      accent: amber
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: black
+      accent: red
       toggle:
         icon: material/weather-sunny
         name: Switch to light mode
@@ -38,33 +48,59 @@ markdown_extensions:
   - tables
   - toc:
       permalink: true
-  - pymdownx.highlight
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
   - pymdownx.superfences
   - pymdownx.tabbed:
       alternate_style: true
+
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
 
 nav:
   - Home: index.md
   - Install: install.md
   - CLI: cli.md
   - MCP: mcp.md
-  - Library: embedding.md
+  - Library:
+      - Overview: embedding.md
+      - Chunking & token budget: chunking.md
+      - API providers: api-providers.md
+      - Prompts: prompts.md
   - Security: security.md
+  - Benchmarks: benchmarks.md
+  - For agents:
+      - JSON output: json-output.md
+      - Agent and script guide: for-agents.md
+  - Reference:
+      - Editors and pipes: editors.md
+      - Subtitle languages: languages.md
+      - Troubleshooting: troubleshooting/vstest-low-integrity.md
+      - "%TEMP% access bug": bugs/BEESUM-001.md
+  - Project:
+      - Roadmap & scope: roadmap.md
+      - Testing: testing.md
+      - Packaging: packaging.md
+      - Versioning: versioning.md
+      - Adding a provider: adding-a-provider.md
+      - Good first issues: good-first-issues.md
+      - Release notes:
+          - Overview: release-notes/index.md
+          - v0.5.0: release-notes/v0.5.0.md
+          - v0.4.0: release-notes/v0.4.0.md
+          - v0.3.0: release-notes/v0.3.0.md
+          - v0.2.3: release-notes/v0.2.3.md
+          - v0.2.2: release-notes/v0.2.2.md
+          - v0.2.1: release-notes/v0.2.1.md
+          - v0.2.0: release-notes/v0.2.0.md
 
 exclude_docs: |
+  quality-audit.md
+  HANDOFF.md
+  experimental*.md
   package-readme*.md
-  bugs/BEESUM-001.md
-  adding-a-provider.md
-  api-providers.md
-  chunking.md
-  editors.md
-  for-agents.md
-  good-first-issues.md
-  json-output.md
-  languages.md
-  packaging.md
-  prompts.md
-  release-notes/
-  testing.md
-  troubleshooting/
-  versioning.md

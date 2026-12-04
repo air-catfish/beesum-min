@@ -47,7 +47,7 @@ dotnet run --project samples\01-quick-start -- samples\demo\smoke.vtt
   (3blue1brown, `fNk_zzaMoSs`) through a SOCKS5 proxy.
 - Live API calls: the provider tests use fake HTTP; real keys are not part of CI.
 - Mutation testing: Stryker.NET is not wired in yet, so there is no mutation score.
-- GUI: it lives in a separate private repository.
+- GUI: not part of this repository; the CLI and MCP server are the supported hosts.
 
 ## Why no mocking library
 

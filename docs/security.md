@@ -1,7 +1,7 @@
 # Security
 
-The canonical policy is [SECURITY.md](https://codeberg.org/air-catfish/beesum-min/src/branch/main/SECURITY.md)
-in the repository.
+The canonical policy is
+[SECURITY.md](https://github.com/air-catfish/beesum-min/blob/main/SECURITY.md).
 
 ## Short version
 

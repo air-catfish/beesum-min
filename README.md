@@ -71,8 +71,9 @@ beesum-min "URL" --provider ollama --ollama-model gemma3:4b   # local summary
 
 Also ships an [MCP server](docs/mcp.md) (`beesum-mcp`) and an
 [embedding API](docs/embedding.md) (`Beesum.Core`). More:
-[CLI](docs/cli.md) · [JSON output](docs/json-output.md) · [Security](SECURITY.md) ·
-[Docs site](https://air-catfish.github.io/beesum-min/).
+[CLI](docs/cli.md) · [JSON output](docs/json-output.md) ·
+[Chunking](docs/chunking.md) · [Benchmarks](docs/benchmarks.md) ·
+[Security](SECURITY.md) · [Docs site](https://air-catfish.github.io/beesum-min/).
 
 ## License
 

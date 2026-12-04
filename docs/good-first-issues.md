@@ -99,19 +99,7 @@ argument per line, `#` comments), backslash escapes such as `\"` work in
 
 ---
 
-## 8. Batch mode (M)
-
-**Goal.** Summarize a list of URLs in one invocation.
-
-**Where.** `src/Beesum.Min.Cli/`, `src/Beesum.Core/Pipeline/`.
-
-**Done when.** `--batch <file>` accepts one URL per line, reports per-item success
-and failure, supports `--json` as JSON Lines or an array, keeps a single provider
-instance, and is covered by tests.
-
----
-
-## 9. Docker image smoke test in CI (S)
+## 8. Docker image smoke test in CI (S)
 
 **Goal.** Turn the local `Dockerfile` into a tested artifact.
 
@@ -119,16 +107,3 @@ instance, and is covered by tests.
 
 **Done when.** CI builds the Linux image, runs `docker run --rm beesum-min --help`
 and a local `.vtt` smoke test, and the README shows the real image size.
-
----
-
-## 10. JSON contract test (S)
-
-**Goal.** Lock the `--json` shape so scripts do not break silently.
-
-**Where.** `tests/Beesum.Min.Cli.Tests/JsonOutputTests.cs`, new
-`fixtures/json/*.json`.
-
-**Done when.** Serialized output is compared against reviewed golden files for
-success, failure, and metadata-present cases, and the expected field set is
-asserted explicitly.

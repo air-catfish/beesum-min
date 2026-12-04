@@ -17,7 +17,7 @@ internal sealed class YtDlpService : IYtDlpService
     private static readonly TimeSpan UpdateTimeout = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan DownloadTimeout = TimeSpan.FromMinutes(5);
     private const string NotFoundMessage =
-        "yt-dlp not found. Install it in PATH, place it in tools/ next to the app, or set 'ytdlp.path' in settings.";
+        "yt-dlp not found. Install it in PATH, place it in tools/ next to the app, or pass --yt-dlp.";
 
     private readonly IProcessRunner _runner;
     private readonly IYtDlpPathResolver _pathResolver;

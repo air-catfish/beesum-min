@@ -77,7 +77,10 @@ public sealed class BeesumOptions
     /// <summary>Provider used by the default pipeline, e.g. <c>transcript-only</c>.</summary>
     public string LlmProviderId { get; set; } = "transcript-only";
 
-    /// <summary>Persistent subtitle directory; <c>null</c> uses a temp directory.</summary>
+    /// <summary>
+    /// Staging root for downloaded subtitles. Each call gets a private subdirectory
+    /// that is cleaned up afterwards; <c>null</c> uses the system temp directory.
+    /// </summary>
     public string? SubtitlesDirectory { get; set; }
 
     /// <summary>Storage root for settings, secrets, cache, and history.</summary>

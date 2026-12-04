@@ -38,7 +38,8 @@ Remove `BEESUM_PROXY` unless you need one. `BEESUM_PROVIDER` defaults to
 
 With the default `transcript-only` provider the server lists only `get_transcript`.
 `summarize_url` and `summarize_transcript` are listed (and callable) only when
-`BEESUM_PROVIDER` is set to `ollama`, `openai-compatible`, `anthropic` or `gemini`.
+`BEESUM_PROVIDER` is set to `ollama`, `openai-compatible` (alias `openai`),
+`anthropic` (alias `claude`) or `gemini` (alias `google`).
 Calling them without a provider returns an error that points to `get_transcript`.
 
 ### `get_transcript`
@@ -59,6 +60,7 @@ longer than `limit`, the result ends with the `offset` to request next.
 | Argument | Type | Meaning |
 | --- | --- | --- |
 | `url` | string, required | Video URL supported by yt-dlp. |
+| `lang` | string | Optional subtitle language code(s), comma-separated (up to 5), for example `ru` or `ru,en`. Defaults to `BEESUM_SUB_LANGS`. |
 | `style` | `historian` \| `programmer` \| `neutral` | Built-in prompt shortcut. |
 | `format` | `markdown` \| `plaintext` \| `mindmap` | Output format. |
 | `instructions` | string | Extra instructions appended to the prompt. |
@@ -85,6 +87,8 @@ to parse stderr.
 | `BEESUM_PROVIDER` | `transcript-only` | Default provider id. |
 | `BEESUM_OLLAMA_URL` | `http://localhost:11434` | Ollama base URL. |
 | `BEESUM_OLLAMA_MODEL` | `llama3.2` | Ollama model. |
+| `BEESUM_OLLAMA_NUM_CTX` | `8192` | Ollama context window in tokens. |
+| `BEESUM_MAX_TOKENS` | `1024` | Output token limit for cloud providers. |
 | `BEESUM_PROXY` | unset | Passed to yt-dlp as `--proxy`. |
 | `BEESUM_SUB_LANGS` | `en` | Comma-separated subtitle languages. |
 | `BEESUM_HTTP_TOKEN` | unset | Bearer token for `--http`; required when binding a non-loopback address. |
@@ -92,7 +96,9 @@ to parse stderr.
 | `OPENAI_API_KEY` | unset | Enables the OpenAI-compatible provider. |
 | `BEESUM_OPENAI_URL` / `BEESUM_OPENAI_MODEL` | OpenAI / `gpt-4o-mini` | Override endpoint. |
 | `ANTHROPIC_API_KEY` | unset | Enables Anthropic. |
+| `BEESUM_ANTHROPIC_URL` / `BEESUM_ANTHROPIC_MODEL` | Anthropic / `claude-sonnet-4-5` | Override endpoint. |
 | `GEMINI_API_KEY` / `GOOGLE_API_KEY` | unset | Enables Gemini. |
+| `BEESUM_GEMINI_URL` / `BEESUM_GEMINI_MODEL` | Google API / `gemini-2.5-flash` | Override endpoint. |
 
 API keys are read from the server environment only; they never appear in tool
 arguments or protocol messages.
@@ -101,7 +107,8 @@ arguments or protocol messages.
 
 Some clients cannot spawn a stdio process. `beesum-mcp --http` serves the same
 tools at `POST /mcp` using the MCP Streamable HTTP transport
-(protocol versions `2025-03-26` and `2025-06-18`). stdio remains the default.
+(protocol versions `2024-11-05`, `2025-03-26` and `2025-06-18`). stdio remains
+the default.
 
 ```powershell
 # Loopback only, no token (same trust model as stdio).
@@ -123,9 +130,9 @@ The transport is stateless: no `Mcp-Session-Id` is issued, and `GET`/`DELETE`
 return `405` because this server has no server-initiated messages. A POST carries
 one JSON-RPC message and returns `application/json`; notifications return `202`.
 When a token is configured, every request must send
-`Authorization: Bearer <token>`. `Origin` and `Host` headers are restricted to
-loopback addresses to blunt DNS-rebinding attacks. Request bodies are capped at
-1 MiB and per-request work at 10 minutes.
+`Authorization: Bearer <token>`. `Origin` must be loopback when present, and
+`Host` is checked when the listener itself is loopback. Request bodies are
+capped at 1 MiB and per-request work at 10 minutes.
 
 ```bash
 curl -s http://127.0.0.1:8080/mcp \

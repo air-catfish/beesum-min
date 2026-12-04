@@ -9,10 +9,12 @@ and no user accounts.
 
 ## Secrets
 
-API keys come from environment variables or the platform secret store. Windows
-uses DPAPI. Unix uses a user-only `0o600` file; it is **not encrypted yet**, so
-the OS account is the boundary. Do not run it under a shared account, and do not
-put keys in command-line arguments or committed files.
+API keys come from environment variables in the CLI and MCP server. The
+`Beesum.Core` library can read the platform secret store when no key provider
+callback is supplied. Windows uses DPAPI. Unix uses a user-only `0o600` file; it
+is **not encrypted yet**, so the OS account is the boundary. Do not run it under
+a shared account, and do not put keys in command-line arguments or committed
+files.
 
 ## Data
 
@@ -39,8 +41,9 @@ through beesum-min.
 `beesum-mcp --http` listens on `127.0.0.1:8080` by default and is stateless. If a
 bearer token is configured, it is compared in constant time; a non-loopback bind
 (refused without a token) is the only supported way to reach it from another host,
-and even then only behind TLS you terminate yourself. `Origin` and `Host` are
-checked against loopback to reduce DNS-rebinding risk. Request bodies are capped at
+and even then only behind TLS you terminate yourself. `Origin` is checked against
+loopback when present, and `Host` is checked when the listener is loopback; a
+non-loopback bind relies on the bearer token and your TLS proxy. Request bodies are capped at
 1 MiB, requests time out after 10 minutes, and at most 16 requests run at once.
 The transport has no TLS, no CORS and no rate limiting; it is meant for a local MCP
 client.

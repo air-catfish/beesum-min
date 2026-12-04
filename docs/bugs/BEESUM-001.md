@@ -38,7 +38,7 @@ Fallback directories are deleted after the run; a configured directory is kept.
 ## Tests
 
 - `RunAsync_ConfiguredSubtitlesDirectoryNotWritable_FallsBackToWritableDirectory`
-- `RunAsync_ConfiguredSubtitlesDirectoryWritable_IsUsedAndKept`
+- `RunAsync_ConfiguredSubtitlesDirectoryWritable_IsUsedAsStagingRoot`
 
 Manual check: run the CLI with `TEMP`/`TMP` pointing at a regular file; the
 pipeline falls back to `%APPDATA%\Beesum\temp` and reaches the download stage.
@@ -46,7 +46,6 @@ pipeline falls back to `%APPDATA%\Beesum\temp` and reaches the download stage.
 ## Notes
 
 - Not an administrator-rights issue.
-- Choosing a shared persistent `subtitlesDirectory` now would be unsafe:
-  `DownloadSubtitlesAsync` picks the first `*.vtt` in the directory, so a shared
-  cache could return a subtitle file from another video. Persistent caching is
-  planned for v0.1.1 together with `ITranscriptCache`.
+- Each call now gets a private staging subdirectory under a configured
+  `subtitlesDirectory`, so concurrent runs cannot return another video's file.
+  Persistent caching remains a separate, host-owned concern (`ITranscriptCache`).

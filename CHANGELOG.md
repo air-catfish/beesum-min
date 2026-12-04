@@ -28,6 +28,10 @@ All notable changes are documented here. The format follows
 - **MCP Registry publishing.** The `MCP Registry` workflow publishes
   `io.github.air-catfish/beesum-min` to the official registry from release tags
   using GitHub OIDC (no long-lived token); this also feeds directory listings.
+- **`language` on results.** `SummaryResult.Language` and the CLI JSON `language`
+  field report the subtitle language that was used, when known.
+- **`ProviderIds.Normalize`** maps the `openai`/`claude`/`google` aliases once, so
+  the CLI and MCP server agree on provider ids.
 
 ### Changed
 
@@ -35,6 +39,32 @@ All notable changes are documented here. The format follows
   contents and behavior; the library packages are added alongside them, not
   bundled into them. `docs/packaging.md` and `docs/versioning.md` describe the
   four-package release.
+- `BeesumOptions.SubtitlesDirectory` is a **staging root**: each call gets a
+  private subdirectory that is cleaned up, so concurrent calls cannot read each
+  other's downloads. Use `--save-vtt`/`SaveVttPath` to keep a file.
+- CI now runs `dotnet format --verify-no-changes` and a production line coverage
+  floor (`scripts/coverage.sh`, 70 %). The committed formatting defects and the
+  stale README/docs claims were fixed.
+
+### Fixed
+
+- Settings and secret stores no longer treat an unreadable/corrupt file as empty
+  and overwrite every key on the next write; they fail explicitly and leave the
+  file untouched.
+- Concurrent cache/settings/history writes use unique temporary files and a
+  per-store lock; the stores are disposable.
+- Subtitle selection is deterministic; `--sub-langs all` asks for a specific
+  language when several were downloaded instead of silently picking one, and
+  dotted video ids keep their full source id.
+- The update check receives an `HttpClient` from DI and is covered by a test.
+- OpenAI-compatible and Ollama providers retry 429/5xx with `Retry-After`, like
+  Anthropic and Gemini.
+- MCP tool failures are logged and returned as sanitized text; HTTP response
+  writes honor cancellation and shutdown is bounded; yt-dlp stderr is stripped of
+  ANSI and truncated.
+- `doctor` no longer reports the same yt-dlp failure twice, honors cancellation
+  during `--check-updates`, and checks the variable selected by `--api-key-env`.
+
 
 ## [0.4.0] - 2026-12-04
 

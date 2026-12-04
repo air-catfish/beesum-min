@@ -1,9 +1,12 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Beesum.Core.Abstractions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Beesum.Core.Models;
+using Beesum.Core.Net;
 
 namespace Beesum.Core.YtDlp;
 
@@ -60,7 +63,7 @@ internal sealed class YtDlpService : IYtDlpService
         string url,
         CancellationToken cancellationToken = default)
     {
-        if (!IsHttpUrl(url)) return null;
+        if (!IsSupportedUrl(url)) return null;
 
         var resolution = await SafeResolveAsync(cancellationToken).ConfigureAwait(false);
         if (resolution is null) return null;
@@ -228,8 +231,8 @@ internal sealed class YtDlpService : IYtDlpService
     {
         if (string.IsNullOrWhiteSpace(url))
             return new SubtitleDownloadResult(false, ErrorMessage: "URL is empty.");
-        if (!IsHttpUrl(url))
-            return new SubtitleDownloadResult(false, ErrorMessage: "Only http(s) URLs are supported.");
+        if (!UrlPolicy.TryValidate(url, UrlPolicyOptions.LocalUser, out _, out var urlError))
+            return new SubtitleDownloadResult(false, ErrorMessage: urlError);
         if (string.IsNullOrWhiteSpace(outputDirectory))
             return new SubtitleDownloadResult(false, ErrorMessage: "Output directory is empty.");
 
@@ -257,6 +260,12 @@ internal sealed class YtDlpService : IYtDlpService
 
         Directory.CreateDirectory(outputDirectory);
 
+        // A persistent subtitle directory may already contain files from earlier runs.
+        // Only files written by this invocation are eligible, so a failed download can
+        // never silently return another video's transcript.
+        var startTime = DateTime.UtcNow.AddSeconds(-2); // tolerate coarse file-system timestamps
+        var existingFiles = SnapshotSubtitleFiles(outputDirectory);
+
         var args = new List<string>
         {
             "--write-subs",
@@ -265,6 +274,7 @@ internal sealed class YtDlpService : IYtDlpService
             "--sub-langs", string.Join(",", selectors),
             "--skip-download",
             "--no-playlist",
+            "--force-overwrites",
             "-o", "%(id)s.%(ext)s",
         };
         args.AddRange(_extraArgs);
@@ -302,13 +312,19 @@ internal sealed class YtDlpService : IYtDlpService
             return new SubtitleDownloadResult(false, ErrorMessage: err);
         }
 
-        var vttFiles = Directory
-            .EnumerateFiles(outputDirectory, "*.vtt", SearchOption.TopDirectoryOnly)
-            .ToList();
+        var vttFiles = FindProducedSubtitleFiles(outputDirectory, existingFiles, startTime);
+        if (vttFiles.Count == 0)
+        {
+            // Some sites only expose SRT subtitles; yt-dlp writes them
+            // as-is when no WebVTT track exists. Convert them ourselves so ffmpeg is
+            // not required.
+            vttFiles = ConvertProducedSrtFiles(outputDirectory, existingFiles, startTime);
+        }
+
         var vttFile = SelectSubtitleFile(vttFiles, selectors);
         if (vttFile is null)
         {
-            _logger.LogWarning("yt-dlp produced no .vtt file.");
+            _logger.LogWarning("yt-dlp produced no new .vtt file.");
             var hint = await DescribeAvailableLanguagesAsync(resolution.Path, url, selectors, cancellationToken)
                 .ConfigureAwait(false);
             return new SubtitleDownloadResult(false, ErrorMessage: "No .vtt file was produced." + hint);
@@ -412,9 +428,87 @@ internal sealed class YtDlpService : IYtDlpService
         return $" No subtitles for '{asked}'. Available: {string.Join("; ", parts)}. Pass one of these as the language.";
     }
 
-    private static bool IsHttpUrl(string value) =>
-        Uri.TryCreate(value, UriKind.Absolute, out var uri) &&
-        uri.Scheme is "http" or "https";
+    private static bool IsSupportedUrl(string value) =>
+        UrlPolicy.TryValidate(value, UrlPolicyOptions.LocalUser, out _, out _);
+
+    /// <summary>Absolute paths of the subtitle files that already existed before a run.</summary>
+    private static HashSet<string> SnapshotSubtitleFiles(string directory) =>
+        Directory.EnumerateFiles(directory, "*", SearchOption.TopDirectoryOnly)
+            .Where(IsSubtitleFile)
+            .Select(Path.GetFullPath)
+            .ToHashSet(PathComparer);
+
+    private static bool IsSubtitleFile(string path) =>
+        path.EndsWith(".vtt", StringComparison.OrdinalIgnoreCase) ||
+        path.EndsWith(".srt", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Converts SRT files written by the current invocation to WebVTT and returns
+    /// their absolute paths.
+    /// </summary>
+    private List<string> ConvertProducedSrtFiles(
+        string directory,
+        HashSet<string> existingFiles,
+        DateTime startTimeUtc)
+    {
+        var converted = new List<string>();
+
+        foreach (var srtPath in Directory.EnumerateFiles(directory, "*.srt", SearchOption.TopDirectoryOnly))
+        {
+            var fullPath = Path.GetFullPath(srtPath);
+            if (existingFiles.Contains(fullPath) && File.GetLastWriteTimeUtc(fullPath) < startTimeUtc)
+                continue;
+
+            var vttPath = Path.ChangeExtension(fullPath, ".vtt");
+            try
+            {
+                var vtt = ConvertSrtToVtt(File.ReadAllText(fullPath));
+                File.WriteAllText(vttPath, vtt, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+                converted.Add(vttPath);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                _logger.LogWarning(ex, "Failed to convert an SRT subtitle to WebVTT.");
+            }
+        }
+
+        return converted;
+    }
+
+    private static string ConvertSrtToVtt(string srt)
+    {
+        if (srt.TrimStart('\uFEFF', ' ', '\t', '\r', '\n')
+                .StartsWith("WEBVTT", StringComparison.Ordinal))
+        {
+            return srt;
+        }
+
+        var normalized = srt.Replace("\r\n", "\n").Replace('\r', '\n');
+        // "00:00:01,000 --> 00:00:02,500" becomes "00:00:01.000 --> 00:00:02.500".
+        var timestamps = Regex.Replace(
+            normalized,
+            @"(\d{2}:\d{2}:\d{2}),(\d{3})",
+            "$1.$2");
+        return "WEBVTT\n\n" + timestamps;
+    }
+
+    /// <summary>
+    /// Returns the <c>.vtt</c> files written by the current invocation: new names, or
+    /// existing names whose timestamp is not older than the run.
+    /// </summary>
+    private static List<string> FindProducedSubtitleFiles(
+        string directory,
+        HashSet<string> existingFiles,
+        DateTime startTimeUtc) =>
+        Directory.EnumerateFiles(directory, "*.vtt", SearchOption.TopDirectoryOnly)
+            .Select(Path.GetFullPath)
+            .Where(path =>
+                !existingFiles.Contains(path) ||
+                File.GetLastWriteTimeUtc(path) >= startTimeUtc)
+            .ToList();
+
+    private static readonly StringComparer PathComparer =
+        OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
 
     private async Task<YtDlpResolution?> SafeResolveAsync(CancellationToken cancellationToken)
     {

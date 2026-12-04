@@ -30,6 +30,29 @@ public class VttParserTests
     }
 
     [Fact]
+    public void Parse_ConcatenatedCuesWithoutBlankLine_DoesNotLeakTimingLines()
+    {
+        const string vtt = """
+            WEBVTT
+
+            00:00:30.000 --> 00:00:33.976
+            and when I began to write,
+            at about the age of seven,
+            00:00:34.000 --> 00:00:36.048
+            stories in pencil
+            with crayon illustrations
+            """;
+
+        var transcript = _parser.Parse(vtt, SourceId);
+        var texts = transcript.Segments.Select(s => s.Text).ToList();
+
+        Assert.DoesNotContain(texts, t => t.Contains("-->", StringComparison.Ordinal));
+        Assert.Contains("and when I began to write,", texts);
+        Assert.Contains("stories in pencil", texts);
+        Assert.Contains("with crayon illustrations", texts);
+    }
+
+    [Fact]
     public void Parse_MultipleCues_ReturnsSegmentsInOrder()
     {
         const string vtt = """

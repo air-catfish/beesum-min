@@ -38,6 +38,7 @@ public class YtDlpServiceLanguageTests
                     "--sub-format", "vtt",
                     "--sub-langs", "ru,en",
                     "--skip-download", "--no-playlist",
+                    "--force-overwrites",
                     "-o", "%(id)s.%(ext)s",
                     "--", Url,
                 },

@@ -25,10 +25,13 @@ Cookies, browser profiles, and proxies are opt-in.
 
 ## MCP
 
-`summarize_url` accepts only YouTube hosts; `file://`, arbitrary hosts, and local
-paths are rejected. MCP tools do not write files. The agent still controls the
-prompt, so treat model output as untrusted text: prompt injection in a transcript
-can change what the summary says, but cannot execute commands through beesum-min.
+Tool URLs must be absolute `http(s)` URLs (any host yt-dlp supports). Embedded
+credentials are rejected, and loopback, private, link-local and cloud-metadata
+addresses are blocked by default; `BEESUM_ALLOW_PRIVATE_URLS=1` opts in. `file://`
+and local paths are rejected. MCP tools do not write files. The agent still
+controls the prompt, so treat model output as untrusted text: prompt injection in
+a transcript can change what the summary says, but cannot execute commands
+through beesum-min.
 
 ## Hashes and signatures
 
@@ -48,6 +51,8 @@ images are pinned by digest, and GitHub Actions are pinned to commit SHAs.
 
 - Unix secrets are permission-protected, not encrypted.
 - No package signing or SBOM yet; checksums only. NuGet packages are not signed.
+- URL validation is syntactic: DNS resolution is not checked, so a public host name
+  that resolves to a private address is not caught. Keep the MCP server local.
 - No rate limiting; a local caller can submit a very large transcript.
 - Prompt-injected summaries can be misleading; verify important claims.
 

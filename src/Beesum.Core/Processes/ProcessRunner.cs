@@ -50,6 +50,11 @@ internal sealed class ProcessRunner : IProcessRunner
 
             await process.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
 
+            // WaitForExitAsync returns when the process exits, but the asynchronous output
+            // handlers may still hold buffered data. WaitForExit() ensures the redirected
+            // streams have been drained before the buffers are read.
+            process.WaitForExit();
+
             return new ProcessResult(process.ExitCode, stdout.ToString(), stderr.ToString());
         }
         finally

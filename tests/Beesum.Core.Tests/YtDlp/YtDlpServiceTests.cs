@@ -135,6 +135,53 @@ public class YtDlpServiceTests
     }
 
     [Fact]
+    public async Task DownloadSubtitlesAsync_SrtOnly_ConvertsToVtt()
+    {
+        var tempDir = CreateTempDir();
+        try
+        {
+            File.WriteAllText(
+                Path.Combine(tempDir, "abc123.ru.srt"),
+                "1\r\n00:00:01,000 --> 00:00:02,500\r\nПривет\r\n");
+            var runner = new InMemoryProcessRunner().EnqueueResult(0);
+
+            var result = await CreateService(runner).DownloadSubtitlesAsync(Url, tempDir, CancellationToken.None);
+
+            Assert.True(result.IsSuccess);
+            Assert.NotNull(result.FilePath);
+            Assert.EndsWith("abc123.ru.vtt", result.FilePath);
+            Assert.Equal("ru", result.Language);
+
+            var vtt = File.ReadAllText(result.FilePath);
+            Assert.StartsWith("WEBVTT", vtt, StringComparison.Ordinal);
+            Assert.Contains("00:00:01.000 --> 00:00:02.500", vtt, StringComparison.Ordinal);
+        }
+        finally { Directory.Delete(tempDir, recursive: true); }
+    }
+
+    [Fact]
+    public async Task DownloadSubtitlesAsync_DoesNotConvertStaleSrt()
+    {
+        var tempDir = CreateTempDir();
+        try
+        {
+            var stale = Path.Combine(tempDir, "old123.ru.srt");
+            File.WriteAllText(stale, "1\r\n00:00:01,000 --> 00:00:02,500\r\nПривет\r\n");
+            File.SetLastWriteTimeUtc(stale, DateTime.UtcNow.AddMinutes(-10));
+
+            var runner = new InMemoryProcessRunner()
+                .EnqueueResult(0)   // yt-dlp exits successfully but produces nothing
+                .EnqueueResult(1);  // language probe for the error hint
+
+            var result = await CreateService(runner).DownloadSubtitlesAsync(Url, tempDir, CancellationToken.None);
+
+            Assert.False(result.IsSuccess);
+            Assert.False(File.Exists(Path.Combine(tempDir, "old123.ru.vtt")));
+        }
+        finally { Directory.Delete(tempDir, recursive: true); }
+    }
+
+    [Fact]
     public async Task DownloadSubtitlesAsync_NonZeroExit_ReturnsFailureWithStderr()
     {
         var tempDir = CreateTempDir();
@@ -232,6 +279,29 @@ public class YtDlpServiceTests
         }
         finally { Directory.Delete(tempDir, recursive: true); }
     }
+    [Fact]
+    public async Task DownloadSubtitlesAsync_IgnoresStaleFilesFromEarlierRuns()
+    {
+        var tempDir = CreateTempDir();
+        try
+        {
+            var stale = Path.Combine(tempDir, "old123.en.vtt");
+            File.WriteAllText(stale, "WEBVTT\n\n");
+            File.SetLastWriteTimeUtc(stale, DateTime.UtcNow.AddMinutes(-10));
+
+            var runner = new InMemoryProcessRunner()
+                .EnqueueResult(0)   // yt-dlp exits successfully but produces nothing
+                .EnqueueResult(1);  // language probe for the error hint
+
+            var result = await CreateService(runner).DownloadSubtitlesAsync(Url, tempDir, CancellationToken.None);
+
+            Assert.False(result.IsSuccess);
+            Assert.Contains("No .vtt file was produced", result.ErrorMessage, StringComparison.Ordinal);
+            Assert.Null(result.FilePath);
+        }
+        finally { Directory.Delete(tempDir, recursive: true); }
+    }
+
     private static string CreateTempDir()
     {
         var dir = Path.Combine(Path.GetTempPath(), "beesum-tests-" + Guid.NewGuid().ToString("N"));

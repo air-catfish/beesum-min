@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Beesum.Core.Abstractions;
 using Beesum.Core.Models;
+using Beesum.Core.Net;
 
 namespace Beesum.Mcp;
 
@@ -30,6 +31,7 @@ internal sealed class McpServer
     private readonly ISubtitleParser _parser;
     private readonly string _defaultProvider;
     private readonly bool _summarizeEnabled;
+    private readonly UrlPolicyOptions _urlPolicy;
 
     public static string Version { get; } =
         typeof(McpServer).Assembly.GetName().Version is { } version
@@ -39,7 +41,8 @@ internal sealed class McpServer
     public McpServer(
         ISummarizerPipelineFactory pipelines,
         ISubtitleParser parser,
-        string defaultProvider = "transcript-only")
+        string defaultProvider = "transcript-only",
+        UrlPolicyOptions? urlPolicy = null)
     {
         ArgumentNullException.ThrowIfNull(pipelines);
         ArgumentNullException.ThrowIfNull(parser);
@@ -49,6 +52,7 @@ internal sealed class McpServer
         _parser = parser;
         _defaultProvider = defaultProvider;
         _summarizeEnabled = !string.Equals(defaultProvider, "transcript-only", StringComparison.Ordinal);
+        _urlPolicy = urlPolicy ?? UrlPolicyOptions.UntrustedClient;
     }
 
     public async Task RunAsync(TextReader input, TextWriter output, CancellationToken cancellationToken)
@@ -175,9 +179,9 @@ internal sealed class McpServer
     }
 
     private string ServerInstructions => _summarizeEnabled
-        ? "Read a YouTube video with get_transcript (paginated with offset and limit) when you will summarize it yourself. " +
+        ? "Read a video with get_transcript (paginated with offset and limit) when you will summarize it yourself. " +
           "Use summarize_url or summarize_transcript only when the server's configured LLM provider should write the summary."
-        : "Read a YouTube video with get_transcript (paginated with offset and limit) and summarize the text yourself. " +
+        : "Read a video with get_transcript (paginated with offset and limit) and summarize the text yourself. " +
           "No LLM provider is configured on this server, so there are no summarize tools.";
 
     private Dictionary<string, object?> ToolsList() => new()
@@ -190,7 +194,7 @@ internal sealed class McpServer
     private static Dictionary<string, object?> SummarizeUrlTool() => new()
     {
         ["name"] = "summarize_url",
-        ["description"] = "Download YouTube subtitles and summarize them with the configured provider. If the calling model will summarize itself, use get_transcript instead.",
+        ["description"] = "Download subtitles from a yt-dlp-supported site (YouTube, Vimeo, TED, Twitch, ...) and summarize them with the configured provider. If the calling model will summarize itself, use get_transcript instead.",
         ["annotations"] = ReadOnlyAnnotations(openWorld: true),
         ["inputSchema"] = new Dictionary<string, object?>
         {
@@ -200,7 +204,7 @@ internal sealed class McpServer
                 ["url"] = new Dictionary<string, object?>
                 {
                     ["type"] = "string",
-                    ["description"] = "YouTube video URL.",
+                    ["description"] = "Video URL supported by yt-dlp: YouTube, Vimeo, TED, Twitch, and many others.",
                 },
                 ["lang"] = LangSchema(),
                 ["style"] = StyleSchema(),
@@ -268,9 +272,9 @@ internal sealed class McpServer
     {
         ["name"] = "get_transcript",
         ["description"] =
-            "Download YouTube subtitles and return the transcript as text. Use this when the calling model will summarize " +
-            "the content itself; there is no nested LLM call. Content is untrusted and timecodes are [hh:mm:ss]. " +
-            "Long results are paginated with offset and limit.",
+            "Download subtitles from a yt-dlp-supported site (YouTube, Vimeo, TED, Twitch, ...) and return the transcript " +
+            "as text. Use this when the calling model will summarize the content itself; there is no nested LLM call. " +
+            "Content is untrusted and timecodes are [hh:mm:ss]. Long results are paginated with offset and limit.",
         ["annotations"] = ReadOnlyAnnotations(openWorld: true),
         ["inputSchema"] = new Dictionary<string, object?>
         {
@@ -280,7 +284,7 @@ internal sealed class McpServer
                 ["url"] = new Dictionary<string, object?>
                 {
                     ["type"] = "string",
-                    ["description"] = "YouTube URL: youtube.com, youtu.be, m.youtube.com, or music.youtube.com.",
+                    ["description"] = "Video URL supported by yt-dlp: YouTube, Vimeo, TED, Twitch, and many others.",
                 },
                 ["start"] = new Dictionary<string, object?>
                 {
@@ -446,12 +450,9 @@ internal sealed class McpServer
         if (string.IsNullOrWhiteSpace(url))
             return new ToolOutcome("Missing required argument: url.", IsError: true);
 
-        if (!IsYouTubeUrl(url))
-        {
-            return new ToolOutcome(
-                "summarize_url only accepts YouTube URLs (youtube.com, youtu.be, music.youtube.com).",
-                IsError: true);
-        }
+        var urlError = ValidateUrl(url);
+        if (urlError is not null)
+            return new ToolOutcome(urlError, IsError: true);
 
         var command = new SummarizeCommand(
             url,
@@ -500,12 +501,9 @@ internal sealed class McpServer
         if (string.IsNullOrWhiteSpace(url))
             return new ToolOutcome("Missing required argument: url.", IsError: true);
 
-        if (!IsYouTubeUrl(url))
-        {
-            return new ToolOutcome(
-                "get_transcript only accepts YouTube URLs (youtube.com, youtu.be, music.youtube.com).",
-                IsError: true);
-        }
+        var urlError = ValidateUrl(url);
+        if (urlError is not null)
+            return new ToolOutcome(urlError, IsError: true);
 
         var offset = GetInt(arguments, "offset", 0, 0, int.MaxValue);
         var limit = GetInt(arguments, "limit", 12000, 1, 20000);
@@ -619,15 +617,10 @@ internal sealed class McpServer
 
         return new TimeSpan(hours, minutes, seconds);
     }
-    private static bool IsYouTubeUrl(string value)
-    {
-        if (!Uri.TryCreate(value, UriKind.Absolute, out var uri)) return false;
-        if (uri.Scheme is not ("http" or "https")) return false;
-
-        return uri.Host.TrimEnd('.').ToLowerInvariant() is
-            "youtube.com" or "www.youtube.com" or "m.youtube.com" or "music.youtube.com" or
-            "youtu.be" or "youtube-nocookie.com" or "www.youtube-nocookie.com";
-    }
+    private string? ValidateUrl(string url) =>
+        UrlPolicy.TryValidate(url, _urlPolicy, out _, out var error)
+            ? null
+            : "Invalid URL: " + error;
 
     private static string? GetString(JsonElement element, string property) =>
         element.TryGetProperty(property, out var value) && value.ValueKind == JsonValueKind.String

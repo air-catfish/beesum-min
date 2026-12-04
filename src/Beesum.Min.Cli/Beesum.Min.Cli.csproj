@@ -9,8 +9,8 @@
     <ToolCommandName>beesum-min</ToolCommandName>
     <PackageId>beesum-min</PackageId>
     <Title>beesum-min</Title>
-    <Description>Transcript-first YouTube summarizer CLI. Keeps the transcript on your machine; summarizes with a local LLM when asked.</Description>
-    <PackageTags>youtube;subtitles;transcript;summarizer;yt-dlp;webvtt;ollama;llm;cli</PackageTags>
+    <Description>Local-first CLI for token-efficient transcript extraction and AI summarization: any yt-dlp site, WebVTT cleanup, local or cloud LLMs. Keeps the transcript on your machine.</Description>
+    <PackageTags>youtube;subtitles;transcript;summarizer;yt-dlp;webvtt;ollama;llm;cli;token-efficiency;mcp</PackageTags>
     <PackageIcon>beesum-min-128.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Spectre.Console" />
   </ItemGroup>
 
   <ItemGroup>

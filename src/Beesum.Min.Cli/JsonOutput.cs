@@ -38,7 +38,8 @@ internal static class JsonOutput
                 item.Result.ErrorMessage,
                 item.Result.ModelName,
                 ToUsage(item.Result),
-                item.Result.Duration?.TotalMilliseconds))
+                item.Result.Duration?.TotalMilliseconds,
+                ToStats(item.Result)))
             .ToList();
 
         return lines
@@ -54,7 +55,20 @@ internal static class JsonOutput
             result.ErrorMessage,
             result.ModelName,
             ToUsage(result),
-            result.Duration?.TotalMilliseconds);
+            result.Duration?.TotalMilliseconds,
+            ToStats(result));
+
+    private static JsonStats? ToStats(SummaryResult result) =>
+        result.Stats is not { } stats
+            ? null
+            : new JsonStats(
+                stats.RawCharacters,
+                stats.RawLines,
+                stats.CleanCharacters,
+                stats.CleanLines,
+                stats.SavedPercent,
+                stats.EstimatedRawTokens,
+                stats.EstimatedCleanTokens);
 
     private static JsonUsage? ToUsage(SummaryResult result) =>
         result.Usage is null
@@ -71,7 +85,8 @@ internal static class JsonOutput
         string? ErrorMessage,
         string? ModelName,
         JsonUsage? Usage,
-        double? DurationMs);
+        double? DurationMs,
+        JsonStats? Stats);
 
     private sealed record JsonBatchItem(
         string Url,
@@ -81,7 +96,17 @@ internal static class JsonOutput
         string? ErrorMessage,
         string? ModelName,
         JsonUsage? Usage,
-        double? DurationMs);
+        double? DurationMs,
+        JsonStats? Stats);
+
+    private sealed record JsonStats(
+        int RawCharacters,
+        int RawLines,
+        int CleanCharacters,
+        int CleanLines,
+        double SavedPercent,
+        int EstimatedRawTokens,
+        int EstimatedCleanTokens);
 
     private sealed record JsonUsage(int PromptTokens, int CompletionTokens, int TotalTokens);
 }

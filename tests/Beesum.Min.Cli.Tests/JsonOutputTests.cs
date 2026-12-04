@@ -56,7 +56,8 @@ public class JsonOutputTests
             "    \"completionTokens\": 2,",
             "    \"totalTokens\": 3",
             "  },",
-            "  \"durationMs\": 12.5",
+            "  \"durationMs\": 12.5,",
+            "  \"stats\": null",
             "}",
         });
 
@@ -75,6 +76,23 @@ public class JsonOutputTests
         Assert.Equal(JsonValueKind.Null, root.GetProperty("usage").ValueKind);
         Assert.Equal(JsonValueKind.Null, root.GetProperty("durationMs").ValueKind);
     }
+    [Fact]
+    public void Serialize_WithStats_IncludesStatsObject()
+    {
+        var result = new SummaryResult(true, "Hi", "transcript-only")
+        {
+            Stats = new TranscriptStats(100, 10, 40, 4),
+        };
+
+        using var doc = JsonDocument.Parse(JsonOutput.Serialize(result));
+        var stats = doc.RootElement.GetProperty("stats");
+
+        Assert.Equal(100, stats.GetProperty("rawCharacters").GetInt32());
+        Assert.Equal(40, stats.GetProperty("cleanCharacters").GetInt32());
+        Assert.Equal(60.0, stats.GetProperty("savedPercent").GetDouble(), 3);
+        Assert.Equal(14, stats.GetProperty("estimatedCleanTokens").GetInt32());
+    }
+
     [Fact]
     public void SerializeBatch_MatchesGoldenArray()
     {
@@ -96,7 +114,8 @@ public class JsonOutputTests
             "      \"completionTokens\": 2,",
             "      \"totalTokens\": 3",
             "    },",
-            "    \"durationMs\": 12.5",
+            "    \"durationMs\": 12.5,",
+            "    \"stats\": null",
             "  },",
             "  {",
             "    \"url\": \"https://b\",",
@@ -106,7 +125,8 @@ public class JsonOutputTests
             "    \"errorMessage\": \"nope\",",
             "    \"modelName\": null,",
             "    \"usage\": null,",
-            "    \"durationMs\": null",
+            "    \"durationMs\": null,",
+            "    \"stats\": null",
             "  }",
             "]",
         });

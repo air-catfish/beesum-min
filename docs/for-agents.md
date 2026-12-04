@@ -6,7 +6,8 @@ prints is either the summary or a line of progress on stderr.
 ## Contract
 
 - `--json` prints one object; `--jsonl` prints one compact object per batch item.
-- Exit codes: `0` success, `1` runtime failure, `2` invalid arguments.
+- Exit codes: `0` success, `1` runtime failure, `2` invalid arguments, `130` cancelled
+  with Ctrl+C.
 - Progress goes to stderr; stdout stays parseable.
 - `--stdin --input text|vtt` accepts a transcript from another tool.
 - `--batch <file>` takes one URL per line, skips blanks and `#` comments.

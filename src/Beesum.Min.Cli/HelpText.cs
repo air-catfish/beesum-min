@@ -11,6 +11,9 @@ public static class HelpText
         Usage: beesum-min <url> [options]
                beesum-min --local-vtt <path> [options]
 
+        Any http(s) URL supported by yt-dlp works: YouTube, Vimeo, TED, Twitch,
+        and many others.
+
         Options:
           --style <historian|programmer|neutral>   Summary style (default: neutral)
           --format <markdown|plaintext|mindmap>    Output format (default: plaintext)
@@ -55,6 +58,7 @@ public static class HelpText
           --cookies-from-browser <name>            Cookies from a browser profile
         Environment:
           BEESUM_LANG=en|ru                        UI language (default: system, English fallback)
+          BEESUM_NO_TUI=1                          Disable the interactive terminal UI
           BEESUM_OLLAMA_NUM_CTX=<n>                Ollama context window in tokens (default: 8192)
           API keys are read from environment variables, never from arguments.
           yt-dlp is looked up at ./tools/yt-dlp[.exe] next to the executable;
@@ -68,7 +72,7 @@ public static class HelpText
 
         Examples:
           beesum-min https://www.youtube.com/watch?v=abc
-          beesum-min https://www.youtube.com/watch?v=abc --provider ollama --style programmer
+          beesum-min https://www.ted.com/talks/chimamanda_ngozi_adichie_the_danger_of_a_single_story --provider ollama --style programmer
           beesum-min https://www.youtube.com/watch?v=abc --proxy socks5://127.0.0.1:1080
           beesum-min https://www.youtube.com/watch?v=abc --cookies-from-browser firefox
           beesum-min --local-vtt ./captions.vtt --format markdown -o summary.md
@@ -78,6 +82,9 @@ public static class HelpText
     internal const string Russian = """
         Использование: beesum-min <url> [опции]
                        beesum-min --local-vtt <путь> [опции]
+
+        Поддерживается любой http(s)-URL, который умеет yt-dlp: YouTube, Vimeo,
+        TED, Twitch и многие другие.
 
         Опции:
           --style <historian|programmer|neutral>   Стиль пересказа (по умолчанию: neutral)
@@ -123,6 +130,7 @@ public static class HelpText
           --cookies-from-browser <браузер>         Взять cookies из профиля браузера
         Окружение:
           BEESUM_LANG=en|ru                        Язык интерфейса (по умолчанию: системный)
+          BEESUM_NO_TUI=1                          Отключить интерактивный интерфейс
           BEESUM_OLLAMA_NUM_CTX=<n>                Контекст Ollama в токенах (по умолчанию: 8192)
           API-ключи читаются только из переменных окружения, не из аргументов.
           yt-dlp ищется в ./tools/yt-dlp[.exe] рядом с приложением;
@@ -136,7 +144,7 @@ public static class HelpText
 
         Примеры:
           beesum-min https://www.youtube.com/watch?v=abc
-          beesum-min https://www.youtube.com/watch?v=abc --provider ollama --style programmer
+          beesum-min https://www.ted.com/talks/chimamanda_ngozi_adichie_the_danger_of_a_single_story --provider ollama --style programmer
           beesum-min https://www.youtube.com/watch?v=abc --proxy socks5://127.0.0.1:1080
           beesum-min https://www.youtube.com/watch?v=abc --cookies-from-browser firefox
           beesum-min --local-vtt ./captions.vtt --format markdown -o summary.md

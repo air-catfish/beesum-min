@@ -17,7 +17,8 @@ await using var provider = services.BuildServiceProvider();
 var server = new McpServer(
     provider.GetRequiredService<ISummarizerPipelineFactory>(),
     provider.GetRequiredService<ISubtitleParser>(),
-    McpOptions.DefaultProvider);
+    McpOptions.DefaultProvider,
+    McpOptions.UrlPolicy);
 
 Console.Error.WriteLine($"beesum-mcp {McpServer.Version} ready on stdio");
 

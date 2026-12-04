@@ -12,6 +12,15 @@ try
 
     var options = CliOptionsParser.Parse(args);
 
+    using var cancellation = new CancellationTokenSource();
+    Console.CancelKeyPress += (_, eventArgs) =>
+    {
+        // The first Ctrl+C cancels gracefully; a second one falls through and terminates.
+        if (cancellation.IsCancellationRequested) return;
+        eventArgs.Cancel = true;
+        cancellation.Cancel();
+    };
+
     if (options.ShowHelp)
     {
         Console.WriteLine(HelpText.Text);
@@ -34,7 +43,7 @@ try
         });
 
         await using var doctorProvider = doctorServices.BuildServiceProvider();
-        return await Doctor.RunAsync(options, doctorProvider, Console.Out, CancellationToken.None);
+        return await Doctor.RunAsync(options, doctorProvider, Console.Out, cancellation.Token);
     }
 
     var config = CliConfiguration.Resolve(options);
@@ -46,7 +55,7 @@ try
         if (!File.Exists(options.PromptFile))
             throw new ArgumentException($"Prompt file not found: {options.PromptFile}");
 
-        systemPrompt = await File.ReadAllTextAsync(options.PromptFile);
+        systemPrompt = await File.ReadAllTextAsync(options.PromptFile, cancellation.Token);
         if (string.IsNullOrWhiteSpace(systemPrompt))
             throw new ArgumentException($"Prompt file is empty: {options.PromptFile}");
     }
@@ -117,6 +126,7 @@ try
         var items = new List<BatchItem>(urls.Count);
         for (var index = 0; index < urls.Count; index++)
         {
+            cancellation.Token.ThrowIfCancellationRequested();
             Console.Error.WriteLine($"[{index + 1}/{urls.Count}] {urls[index]}");
 
             var batchCommand = new SummarizeCommand(
@@ -129,7 +139,7 @@ try
                 From: options.From,
                 To: options.To);
 
-            var batchResult = await pipeline.RunAsync(batchCommand, null, CancellationToken.None);
+            var batchResult = await pipeline.RunAsync(batchCommand, null, cancellation.Token);
             if (batchResult.IsSuccess && batchResult.Truncated)
                 Console.Error.WriteLine(TruncationWarning);
             items.Add(new BatchItem(urls[index], batchResult));
@@ -141,7 +151,7 @@ try
 
         if (!string.IsNullOrEmpty(options.OutputPath))
         {
-            await File.WriteAllTextAsync(options.OutputPath, output);
+            await File.WriteAllTextAsync(options.OutputPath, output, cancellation.Token);
             Console.Error.WriteLine($"Results written to {options.OutputPath}");
         }
         else
@@ -155,7 +165,8 @@ try
     Transcript? transcript = null;
     if (options.Stdin)
     {
-        var text = await Console.In.ReadToEndAsync(CancellationToken.None);
+        var text = await Console.In.ReadToEndAsync(cancellation.Token);
+        cancellation.Token.ThrowIfCancellationRequested();
         text = text.TrimStart('\uFEFF'); // some Windows pipes prepend a BOM
         if (string.IsNullOrWhiteSpace(text))
             throw new ArgumentException("No transcript on stdin.");
@@ -182,11 +193,25 @@ try
         SaveVttPath: options.SaveVttPath,
         SaveTranscriptPath: options.SaveTranscriptPath);
 
-    IProgress<PipelineStage>? progress = options.Json ? null : new ConsoleProgress();
+    var useTui = Tui.IsEnabled(options);
 
-    var result = await pipeline.RunAsync(command, progress, CancellationToken.None);
+    SummaryResult result;
+    if (useTui)
+    {
+        var tui = Tui.CreateConsole();
+        result = await Tui.RunAsync(
+            tui,
+            options.Url ?? options.LocalVttPath ?? string.Empty,
+            progress => pipeline.RunAsync(command, progress, cancellation.Token));
+        Tui.RenderResult(tui, result);
+    }
+    else
+    {
+        IProgress<PipelineStage>? progress = options.Json ? null : new ConsoleProgress();
+        result = await pipeline.RunAsync(command, progress, cancellation.Token);
+    }
 
-    if (result.IsSuccess && result.Truncated)
+    if (!useTui && result.IsSuccess && result.Truncated)
         Console.Error.WriteLine(TruncationWarning);
 
     if (result.IsSuccess && !string.IsNullOrWhiteSpace(options.SaveTranscriptPath))
@@ -200,7 +225,7 @@ try
         var json = JsonOutput.Serialize(result);
         if (!string.IsNullOrEmpty(options.OutputPath))
         {
-            await File.WriteAllTextAsync(options.OutputPath, json);
+            await File.WriteAllTextAsync(options.OutputPath, json, cancellation.Token);
             Console.Error.WriteLine($"JSON written to {options.OutputPath}");
         }
         else
@@ -213,13 +238,14 @@ try
 
     if (!result.IsSuccess)
     {
-        Console.Error.WriteLine($"Error: {result.ErrorMessage}");
+        if (!useTui)
+            Console.Error.WriteLine($"Error: {result.ErrorMessage}");
         return 1;
     }
 
     if (!string.IsNullOrEmpty(options.OutputPath))
     {
-        await File.WriteAllTextAsync(options.OutputPath, result.Content);
+        await File.WriteAllTextAsync(options.OutputPath, result.Content, cancellation.Token);
         Console.Error.WriteLine($"Summary written to {options.OutputPath}");
     }
     else
@@ -228,6 +254,11 @@ try
     }
 
     return 0;
+}
+catch (OperationCanceledException)
+{
+    Console.Error.WriteLine("Cancelled.");
+    return 130;
 }
 catch (ArgumentException ex)
 {

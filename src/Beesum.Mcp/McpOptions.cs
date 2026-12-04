@@ -1,4 +1,5 @@
 using Beesum.Core;
+using Beesum.Core.Net;
 
 namespace Beesum.Mcp;
 
@@ -9,6 +10,18 @@ internal static class McpOptions
         Environment.GetEnvironmentVariable("BEESUM_PROVIDER") is { Length: > 0 } value
             ? value
             : "transcript-only";
+
+    /// <summary>
+    /// URL policy for tool arguments. Tool calls are model-controlled, so loopback,
+    /// private networks and local host names are blocked unless
+    /// <c>BEESUM_ALLOW_PRIVATE_URLS=1</c> explicitly opts in.
+    /// </summary>
+    public static UrlPolicyOptions UrlPolicy =>
+        AllowPrivateUrls ? UrlPolicyOptions.LocalUser : UrlPolicyOptions.UntrustedClient;
+
+    private static bool AllowPrivateUrls =>
+        Env("BEESUM_ALLOW_PRIVATE_URLS") is { } value &&
+        (value == "1" || value.Equals("true", StringComparison.OrdinalIgnoreCase));
 
     public static void Configure(BeesumOptions options)
     {

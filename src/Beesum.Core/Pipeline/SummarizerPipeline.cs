@@ -117,7 +117,8 @@ internal sealed class SummarizerPipeline : ISummarizerPipeline
                 clipped,
                 command,
                 progress,
-                cancellationToken).ConfigureAwait(false);
+                cancellationToken,
+                stats: null).ConfigureAwait(false);
         }
 
         var createdTempDir = false;
@@ -202,10 +203,13 @@ internal sealed class SummarizerPipeline : ISummarizerPipeline
                 }
             }
 
+            var rawText = await TryReadAllTextAsync(vttPath, cancellationToken).ConfigureAwait(false);
+
             progress?.Report(PipelineStage.Parsing);
             var transcript = await _parser
                 .ParseFileAsync(vttPath, sourceId, language, cancellationToken)
                 .ConfigureAwait(false);
+            var stats = ComputeStats(rawText, transcript);
 
             var clipped = transcript.Slice(command.From, command.To);
             if ((command.From is not null || command.To is not null) && clipped.Segments.Count == 0)
@@ -231,7 +235,8 @@ internal sealed class SummarizerPipeline : ISummarizerPipeline
                 clipped,
                 command,
                 progress,
-                cancellationToken).ConfigureAwait(false);
+                cancellationToken,
+                stats).ConfigureAwait(false);
         }
         finally
         {
@@ -252,7 +257,8 @@ internal sealed class SummarizerPipeline : ISummarizerPipeline
         Transcript transcript,
         SummarizeCommand command,
         IProgress<PipelineStage>? progress,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        TranscriptStats? stats = null)
     {
         if (transcript.Segments.Count == 0 || string.IsNullOrWhiteSpace(transcript.ToPlainText()))
         {
@@ -288,7 +294,7 @@ internal sealed class SummarizerPipeline : ISummarizerPipeline
             result = result with { Content = Beesum.Core.Formatting.MindMapFormatter.Normalize(result.Content) };
         }
 
-        return result;
+        return stats is null ? result : result with { Stats = stats };
     }
 
     private async Task<SummaryResult> SummarizeChunkedAsync(
@@ -587,6 +593,42 @@ internal sealed class SummarizerPipeline : ISummarizerPipeline
         var name = Path.GetFileNameWithoutExtension(vttPath);
         var dot = name.IndexOf('.');
         return dot > 0 ? name[..dot] : name;
+    }
+
+    private static async Task<string?> TryReadAllTextAsync(string path, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await File.ReadAllTextAsync(path, cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) { throw; }
+        catch (IOException) { return null; }
+        catch (UnauthorizedAccessException) { return null; }
+    }
+
+    private static TranscriptStats? ComputeStats(string? rawText, Transcript transcript)
+    {
+        if (rawText is null) return null;
+
+        var cleanText = transcript.ToPlainText(timestamps: false);
+        return new TranscriptStats(
+            rawText.Length,
+            CountLines(rawText),
+            cleanText.Length,
+            CountLines(cleanText));
+    }
+
+    private static int CountLines(string text)
+    {
+        if (text.Length == 0) return 0;
+
+        var lines = 1;
+        foreach (var ch in text)
+        {
+            if (ch == '\n') lines++;
+        }
+
+        return lines;
     }
 
     /// <summary>

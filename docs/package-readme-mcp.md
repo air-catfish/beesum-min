@@ -42,6 +42,19 @@ dotnet tool install -g beesum-mcp
 Then ask your agent: *"Get the transcript of https://www.youtube.com/watch?v=VIDEO_ID
 and list the key points."*
 
+**HTTP transport**
+
+For clients that cannot spawn a stdio process:
+
+```powershell
+$env:BEESUM_HTTP_TOKEN = '<long random token>'
+beesum-mcp --http --port 8080
+```
+
+Point the client at `http://127.0.0.1:8080/mcp` and send
+`Authorization: Bearer <token>`. The listener is loopback-only by default;
+`--bind 0.0.0.0` is allowed only together with a token.
+
 ## Tools
 
 | Tool | Available | Purpose |

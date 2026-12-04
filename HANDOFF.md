@@ -1,37 +1,49 @@
 # Handoff
 
-_Updated: 2026-12-04, after the v0.3.0 release._
+_Updated: 2026-12-04._
 
 ## Status
 
-- `main` is at `f7b22b5` (squashed PR [#28](https://github.com/air-catfish/beesum-min/pull/28)).
-- Tag `v0.3.0` is pushed; the `NuGet`, `Release`, `CI` and `CodeQL` workflows are green.
-- GitHub release `v0.3.0` is published with the two tool packages and `SHA256SUMS`.
-- nuget.org received `beesum-min` and `beesum-mcp` 0.3.0 (index propagation can lag
-  a few minutes); GitHub Packages and the GHCR Docker image were pushed too.
+- `main` is at `41fd1ac`; tag `v0.3.0` is published (NuGet, GitHub Packages,
+  GHCR, GitHub release) and the release workflows are green.
+- Branch `feat/mcp-http` adds the MCP Streamable HTTP transport and prepares
+  **v0.4.0** (version bump, release notes). Merge it, tag `v0.4.0`, and the
+  release workflow publishes the new `mcp` Docker image.
 
-## What shipped
+## What shipped in v0.3.0
 
-- Multi-platform extraction (any yt-dlp site) for the CLI and MCP, plus SRT-only
-  sites working without ffmpeg (SRT is converted to WebVTT).
-- Colorized Spectre.Console TUI with a stage spinner and token-savings table
-  (respects `NO_COLOR`); `--json` gains an additive `stats` object.
-- Shared `UrlPolicy` (http(s) only, no embedded credentials, private/metadata
-  hosts blocked unless `BEESUM_ALLOW_PRIVATE_URLS=1`).
-- Fixes: stale `.vtt` reuse, stdout/stderr drain race, UTF-8 MCP stdio, Ollama
-  `num_ctx`, truncated summaries, TED-style concatenated WebVTT cues.
-- Real measurements on 2026-12-04 (yt-dlp 2026.11.23): YouTube auto captions
-  90.1 % saved (199,338 → 19,645 chars), YouTube manual 32.5 %, TED 46.1 %.
-- **Packages:** only the `beesum-min` and `beesum-mcp` dotnet tools are published
-  now. `Beesum.Core` and `Beesum.Testing` are source-only; `scripts/pack.sh` no
-  longer packs them.
+- Multi-platform extraction (any yt-dlp site), SRT-only sites without ffmpeg.
+- Colorized Spectre.Console TUI, `--json` `stats`, shared `UrlPolicy`.
+- Fixes: stale `.vtt`, process-runner drain race, UTF-8 MCP stdio, Ollama
+  `num_ctx`, truncated summaries, TED concatenated WebVTT cues.
+- Real measurements: YouTube auto captions 90.1 % saved, YouTube manual 32.5 %,
+  TED 46.1 %.
+- Only the two dotnet tools are published; `Beesum.Core`/`Beesum.Testing` are
+  source-only.
+
+## In progress: MCP Streamable HTTP
+
+- Hand-written transport on `HttpListener` (no ASP.NET Core runtime dependency, so
+  a plain `dotnet tool` install works). `McpServer` gained
+  `HandleMessageAsync`, reused by stdio and HTTP.
+- `beesum-mcp --http [--port 8080] [--bind 127.0.0.1] [--http-token ...]`;
+  token can come from `BEESUM_HTTP_TOKEN` and is mandatory for non-loopback binds.
+- Loopback bind by default; `Origin`/`Host` must be loopback; bearer compared in
+  constant time; 1 MiB body cap; 10 min request timeout; 16 concurrent requests;
+  batch arrays rejected with 400; GET/DELETE 405 (stateless, no session id).
+- stdio is unchanged and remains the default. `--help` documents the flags.
+- Dockerfile is now multi-target: `--target cli` (default, unchanged behaviour)
+  and `--target mcp` (`/opt/beesum-mcp/beesum-mcp`). The release workflow builds
+  both and publishes `:latest`/`:vX.Y.Z` plus `:mcp`/`:vX.Y.Z-mcp`. Both targets
+  were built and smoke-tested locally with Docker.
+- Tests: 368 total (Core 254, Mcp 48, Min.Cli 58, Testing 8), build 0 warnings.
+  HTTP integration tests cover initialize, tools/list, notifications, auth, 405,
+  origin, path, protocol version, content type, batch and 415.
 
 ## Next up
 
-1. **MCP Streamable HTTP** (v0.4): evaluate the official C# SDK vs a minimal
-   Kestrel/`HttpListener` host; `--http`/`--port`, bearer-token auth, localhost
-   bind by default, reuse `UrlPolicy` for SSRF, Docker instructions, tests; keep
-   stdio working.
+1. Merge `feat/mcp-http`, then prepare **v0.4.0** (version bump, release notes,
+   tag; the release workflow will publish the `mcp` image).
 2. **Promotion**: r/mcp and r/LocalLLaMA posts, PR to awesome-mcp-servers, repo
    topics.
 3. **Small items**: OpenCode/Claude config examples in
@@ -50,4 +62,6 @@ _Updated: 2026-12-04, after the v0.3.0 release._
 - `NO_COLOR=1` is set in the harness environment, so TUI screenshots there are
   monochrome; the demo clears it.
 - Pack locally with Git Bash: `"C:\Program Files\Git\bin\bash.exe" -c "bash scripts/pack.sh"`.
+- Docker Desktop is available; `docker build --target mcp .` and
+  `docker build .` (CLI) were verified locally.
 - WSL2 is available (`openSUSE-Tumbleweed`); it has no .NET SDK/yt-dlp yet.

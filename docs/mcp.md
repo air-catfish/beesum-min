@@ -1,6 +1,8 @@
 # MCP server
 
-`beesum-mcp` is a small Model Context Protocol server over stdio. Its main tool,
+`beesum-mcp` is a small Model Context Protocol server. By default it speaks
+newline-delimited JSON-RPC over stdio; `--http` serves the same tools over the
+Streamable HTTP transport. Its main tool,
 `get_transcript`, downloads subtitles from any site yt-dlp supports (YouTube,
 Vimeo, TED, Twitch, …) and returns clean, timestamped text so the calling model
 can summarize it itself. When `BEESUM_PROVIDER` selects a real LLM provider, two
@@ -85,6 +87,7 @@ to parse stderr.
 | `BEESUM_OLLAMA_MODEL` | `llama3.2` | Ollama model. |
 | `BEESUM_PROXY` | unset | Passed to yt-dlp as `--proxy`. |
 | `BEESUM_SUB_LANGS` | `en` | Comma-separated subtitle languages. |
+| `BEESUM_HTTP_TOKEN` | unset | Bearer token for `--http`; required when binding a non-loopback address. |
 | `BEESUM_ALLOW_PRIVATE_URLS` | unset | Set to `1` to allow loopback, private and local-network URLs (blocked by default). |
 | `OPENAI_API_KEY` | unset | Enables the OpenAI-compatible provider. |
 | `BEESUM_OPENAI_URL` / `BEESUM_OPENAI_MODEL` | OpenAI / `gpt-4o-mini` | Override endpoint. |
@@ -94,13 +97,80 @@ to parse stderr.
 API keys are read from the server environment only; they never appear in tool
 arguments or protocol messages.
 
+## HTTP transport (Streamable HTTP)
+
+Some clients cannot spawn a stdio process. `beesum-mcp --http` serves the same
+tools at `POST /mcp` using the MCP Streamable HTTP transport
+(protocol versions `2025-03-26` and `2025-06-18`). stdio remains the default.
+
+```powershell
+# Loopback only, no token (same trust model as stdio).
+beesum-mcp --http --port 8080
+
+# Token-protected; needed when the listener is reachable from another interface.
+$env:BEESUM_HTTP_TOKEN = '<long random token>'
+beesum-mcp --http --bind 0.0.0.0 --port 8080
+```
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `--http` | off | Enable Streamable HTTP. |
+| `--port` | `8080` | TCP port. |
+| `--bind` | `127.0.0.1` | IP address to listen on. Non-loopback binds require a token. |
+| `--http-token` | `BEESUM_HTTP_TOKEN` | Bearer token. Prefer the environment variable so it does not show up in the process list. |
+
+The transport is stateless: no `Mcp-Session-Id` is issued, and `GET`/`DELETE`
+return `405` because this server has no server-initiated messages. A POST carries
+one JSON-RPC message and returns `application/json`; notifications return `202`.
+When a token is configured, every request must send
+`Authorization: Bearer <token>`. `Origin` and `Host` headers are restricted to
+loopback addresses to blunt DNS-rebinding attacks. Request bodies are capped at
+1 MiB and per-request work at 10 minutes.
+
+```bash
+curl -s http://127.0.0.1:8080/mcp \
+  -H "Authorization: Bearer $BEESUM_HTTP_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"curl","version":"1"}}}'
+```
+
+A Streamable HTTP client config looks like this (the exact shape depends on the
+client; some call the transport `http`):
+
+```json
+{
+  "mcpServers": {
+    "beesum-min": {
+      "type": "streamable-http",
+      "url": "http://127.0.0.1:8080/mcp",
+      "headers": { "Authorization": "Bearer <token>" }
+    }
+  }
+}
+```
+
+Docker (the release image publishes both the CLI as `latest` and the MCP server
+as `mcp`):
+
+```bash
+docker run --rm -p 127.0.0.1:8080:8080 \
+  -e BEESUM_HTTP_TOKEN='<long random token>' \
+  ghcr.io/air-catfish/beesum-min:mcp \
+  --http --bind 0.0.0.0 --port 8080
+```
+
+The container binds `0.0.0.0` internally, so a token is mandatory; the `-p`
+mapping keeps it on loopback on the host. The server speaks plain HTTP: if you
+expose it beyond loopback, terminate TLS in a reverse proxy and keep a token on.
+
 ## Protocol
 
-- newline-delimited JSON-RPC 2.0 on stdio;
+- newline-delimited JSON-RPC 2.0 on stdio; stateless JSON request/response on
+  `POST /mcp` with `--http`;
 - `initialize`, `ping`, `shutdown`, `tools/list`, `tools/call`;
 - supported protocol versions: `2024-11-05`, `2025-03-26`, `2025-06-18`;
 - stdout carries protocol messages only; logs go to stderr;
-- no resources, prompts, sampling, or HTTP transport.
+- no resources, prompts, sampling, or server-initiated messages.
 
 Tool arguments are model-controlled, so URLs are validated before they reach
 yt-dlp: only `http`/`https` is accepted, embedded credentials are rejected, and

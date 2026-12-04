@@ -2,9 +2,10 @@
 
 ## Model
 
-`beesum-min` is a local command-line tool. `beesum-mcp` is a local stdio MCP
-server: one user, one process, no network listener, no authentication. Do not
-expose either to an untrusted network.
+`beesum-min` is a local command-line tool. `beesum-mcp` is a local MCP server:
+stdio by default, or a loopback HTTP listener when started with `--http`. Do not
+expose either to an untrusted network; the HTTP transport deliberately has no TLS
+and no user accounts.
 
 ## Secrets
 
@@ -33,6 +34,17 @@ controls the prompt, so treat model output as untrusted text: prompt injection i
 a transcript can change what the summary says, but cannot execute commands
 through beesum-min.
 
+### HTTP transport
+
+`beesum-mcp --http` listens on `127.0.0.1:8080` by default and is stateless. If a
+bearer token is configured, it is compared in constant time; a non-loopback bind
+(refused without a token) is the only supported way to reach it from another host,
+and even then only behind TLS you terminate yourself. `Origin` and `Host` are
+checked against loopback to reduce DNS-rebinding risk. Request bodies are capped at
+1 MiB, requests time out after 10 minutes, and at most 16 requests run at once.
+The transport has no TLS, no CORS and no rate limiting; it is meant for a local MCP
+client.
+
 ## Hashes and signatures
 
 Git commit hashes are integrity checks, not proof of authorship. Release assets
@@ -53,6 +65,8 @@ images are pinned by digest, and GitHub Actions are pinned to commit SHAs.
 - No package signing or SBOM yet; checksums only. NuGet packages are not signed.
 - URL validation is syntactic: DNS resolution is not checked, so a public host name
   that resolves to a private address is not caught. Keep the MCP server local.
+- The HTTP transport has no TLS and no rate limiting; put it behind a reverse proxy
+  if you bind it beyond loopback, and use a long random token.
 - No rate limiting; a local caller can submit a very large transcript.
 - Prompt-injected summaries can be misleading; verify important claims.
 

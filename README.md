@@ -10,6 +10,30 @@ rolling-window duplicates, and you can optionally summarize the result with
 Ollama or a cloud provider. The transcript stays on your machine unless you pick
 a cloud model.
 
+## See it work
+
+A real run on the first 2½ minutes of 3Blue1Brown's *But what is a neural
+network?* — summarized locally with **gemma3:4b** via Ollama:
+
+```bash
+beesum-min "https://www.youtube.com/watch?v=aircAruvnKk" \
+  --provider ollama --ollama-model gemma3:4b \
+  --from 0:00 --to 2:30 --format markdown
+```
+
+```text
+## Summary of Transcript
+
+This transcript outlines an introductory explanation of neural networks, focusing on their structure. Here’s a breakdown of the key points:
+
+*   **Human Perception:** The initial discussion highlights the remarkable ability of the human brain to recognize patterns (specifically the digit "3") despite variations in image quality and pixel data.
+*   **Problem Definition:** The speaker contrasts the ease of visual recognition with the complexity of creating a computer program to achieve the same result using a neural network.
+*   **Neural Network Introduction:** The video aims to explain the fundamental structure of a neural network, avoiding buzzwords and presenting it as mathematical concepts.
+*   **Handwritten Digit Example:**  The focus will be on building a neural network to recognize handwritten digits, a commonly used and accessible example.
+*   **Simplified Approach:** The introduction will utilize a basic, “vanilla” neural network design to avoid overwhelming viewers with advanced concepts.
+*   **Future Content:** Subsequent videos will cover the learning process of neural networks. Resources and code for further exploration will be provided.
+```
+
 On the bundled sample: **4,266 → 529 characters (87.6 %)** and
 **~1,422 → 177 tokens**.
 

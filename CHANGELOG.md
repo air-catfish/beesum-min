@@ -6,6 +6,18 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-04
+
+### Added
+
+- **MCP Streamable HTTP.** `beesum-mcp --http` serves the same tools over
+  `POST /mcp` (protocol `2025-03-26`/`2025-06-18`). It binds `127.0.0.1:8080` by
+  default, supports `--port`, `--bind` and a bearer token
+  (`BEESUM_HTTP_TOKEN` or `--http-token`, required for non-loopback binds), and
+  validates `Origin`/`Host` against loopback. The transport is stateless (no
+  session id; GET/DELETE return 405); stdio remains the default. The release
+  workflow now also publishes an `mcp` Docker tag built from the same Dockerfile.
+
 ## [0.3.0] - 2026-12-04
 
 ### Added
@@ -170,4 +182,5 @@ All notable changes are documented here. The format follows
   the public surface.
 
 [Unreleased]: https://github.com/air-catfish/beesum-min/compare/main...HEAD
+[0.4.0]: https://github.com/air-catfish/beesum-min/releases/tag/v0.4.0
 [0.3.0]: https://github.com/air-catfish/beesum-min/releases/tag/v0.3.0

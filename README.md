@@ -10,6 +10,10 @@ Vimeo, TED, Twitch and any other site yt-dlp supports.
 [![NuGet](https://img.shields.io/nuget/v/beesum-min.svg)](https://www.nuget.org/packages/beesum-min)
 [![License: MIT](https://img.shields.io/badge/license-MIT-d71920.svg)](LICENSE)
 
+I originally wrote this for myself: download the subtitles of a lecture, clean
+the noise, and turn the text into notes. It is shared in case the same trick is
+useful to someone else.
+
 Auto-generated captions are noisy: YouTube's rolling window repeats every line
 two or three times and wraps words in timing tags. beesum-min strips the markup,
 drops the duplicates, and only then hands the text to a model. The bundled
@@ -47,7 +51,9 @@ Measured on 2026-12-04 with `--json` (yt-dlp 2026.11.23):
   `--json`, `--jsonl` and `--batch`; `BEESUM_NO_TUI=1` forces it off.
 - **MCP server** (`beesum-mcp`) — `get_transcript` with `offset`/`limit`, time
   clipping and prompt-injection-aware output; `summarize_url` and
-  `summarize_transcript` appear when an LLM provider is configured.
+  `summarize_transcript` appear when an LLM provider is configured. stdio by
+  default; `--http` serves the same tools over Streamable HTTP, loopback-bound and
+  optionally behind a bearer token.
 - **Local first** — Ollama out of the box; OpenAI, Anthropic and Gemini are
   opt-in and read keys from the environment or the platform secret store.
 
@@ -96,6 +102,17 @@ and `--batch` — see [CLI docs](docs/cli.md) or `--help`.
 link-local addresses are blocked by default because tool arguments are
 model-controlled; set `BEESUM_ALLOW_PRIVATE_URLS=1` to opt in. See
 [MCP docs](docs/mcp.md).
+
+For clients that cannot spawn a stdio process, start the HTTP transport instead:
+
+```bash
+beesum-mcp --http --port 8080                  # loopback, no token
+BEESUM_HTTP_TOKEN=... beesum-mcp --http --bind 0.0.0.0   # token required
+```
+
+`POST http://127.0.0.1:8080/mcp` with `Content-Type: application/json`; see
+[HTTP transport](docs/mcp.md#http-transport-streamable-http) for the curl example
+and client config.
 
 ## Source
 

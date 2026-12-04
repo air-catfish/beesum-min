@@ -71,89 +71,101 @@ internal sealed class McpServer
             line = line.TrimStart('\uFEFF');
             if (string.IsNullOrWhiteSpace(line)) continue;
 
-            JsonDocument document;
-            try
-            {
-                document = JsonDocument.Parse(line);
-            }
-            catch (JsonException)
-            {
-                await WriteErrorAsync(output, null, -32700, "Parse error", cancellationToken).ConfigureAwait(false);
-                continue;
-            }
+            var message = await HandleMessageAsync(line, cancellationToken).ConfigureAwait(false);
+            if (message.ShouldExit) return;
+            if (message.ResponseJson is null) continue;
 
-            using (document)
-            {
-                var root = document.RootElement;
-                if (root.ValueKind != JsonValueKind.Object)
-                {
-                    await WriteErrorAsync(output, null, -32600, "Invalid Request", cancellationToken).ConfigureAwait(false);
-                    continue;
-                }
-
-                var hasId = root.TryGetProperty("id", out var idElement);
-                var id = hasId ? idElement.Clone() : (JsonElement?)null;
-
-                var method = root.TryGetProperty("method", out var methodElement) &&
-                             methodElement.ValueKind == JsonValueKind.String
-                    ? methodElement.GetString()
-                    : null;
-
-                if (method is null)
-                {
-                    if (hasId)
-                        await WriteErrorAsync(output, id, -32600, "Invalid Request", cancellationToken).ConfigureAwait(false);
-                    continue;
-                }
-
-                if (method == "exit") return;
-
-                JsonElement? parameters =
-                    root.TryGetProperty("params", out var parametersElement) &&
-                    parametersElement.ValueKind == JsonValueKind.Object
-                        ? parametersElement
-                        : null;
-
-                if (method.StartsWith("notifications/", StringComparison.Ordinal))
-                    continue;
-
-                if (!hasId)
-                    continue;
-
-                switch (method)
-                {
-                    case "initialize":
-                        await WriteResultAsync(output, id, InitializeResult(parameters), cancellationToken).ConfigureAwait(false);
-                        break;
-
-                    case "ping":
-                        await WriteResultAsync(output, id, new Dictionary<string, object?>(), cancellationToken).ConfigureAwait(false);
-                        break;
-
-                    case "shutdown":
-                        await WriteResultAsync(output, id, null, cancellationToken).ConfigureAwait(false);
-                        break;
-
-                    case "tools/list":
-                        await WriteResultAsync(output, id, ToolsList(), cancellationToken).ConfigureAwait(false);
-                        break;
-
-                    case "tools/call":
-                        await HandleToolCallAsync(output, id, parameters, cancellationToken).ConfigureAwait(false);
-                        break;
-
-                    default:
-                        await WriteErrorAsync(
-                            output,
-                            id,
-                            -32601,
-                            $"Method not found: {method}",
-                            cancellationToken).ConfigureAwait(false);
-                        break;
-                }
-            }
+            await output.WriteLineAsync(message.ResponseJson).ConfigureAwait(false);
+            await output.FlushAsync().ConfigureAwait(false);
         }
     }
+
+    /// <summary>
+    /// Handles one JSON-RPC message. Returns the serialized response for requests and
+    /// <c>null</c> for notifications; <see cref="MessageResult.ShouldExit"/> is set by
+    /// the stdio-only <c>exit</c> extension.
+    /// </summary>
+    internal async Task<MessageResult> HandleMessageAsync(string line, CancellationToken cancellationToken)
+    {
+        JsonDocument document;
+        try
+        {
+            document = JsonDocument.Parse(line);
+        }
+        catch (JsonException)
+        {
+            return new MessageResult(ErrorJson(null, -32700, "Parse error"), ShouldExit: false);
+        }
+
+        using (document)
+        {
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object)
+                return new MessageResult(ErrorJson(null, -32600, "Invalid Request"), ShouldExit: false);
+
+            var hasId = root.TryGetProperty("id", out var idElement);
+            var id = hasId ? idElement.Clone() : (JsonElement?)null;
+
+            var method = root.TryGetProperty("method", out var methodElement) &&
+                         methodElement.ValueKind == JsonValueKind.String
+                ? methodElement.GetString()
+                : null;
+
+            if (method is null)
+            {
+                return hasId
+                    ? new MessageResult(ErrorJson(id, -32600, "Invalid Request"), ShouldExit: false)
+                    : new MessageResult(null, ShouldExit: false);
+            }
+
+            if (method == "exit")
+                return new MessageResult(null, ShouldExit: true);
+
+            JsonElement? parameters =
+                root.TryGetProperty("params", out var parametersElement) &&
+                parametersElement.ValueKind == JsonValueKind.Object
+                    ? parametersElement
+                    : null;
+
+            if (method.StartsWith("notifications/", StringComparison.Ordinal))
+                return new MessageResult(null, ShouldExit: false);
+
+            if (!hasId)
+                return new MessageResult(null, ShouldExit: false);
+
+            object? result;
+            switch (method)
+            {
+                case "initialize":
+                    result = InitializeResult(parameters);
+                    break;
+
+                case "ping":
+                    result = new Dictionary<string, object?>();
+                    break;
+
+                case "shutdown":
+                    result = null;
+                    break;
+
+                case "tools/list":
+                    result = ToolsList();
+                    break;
+
+                case "tools/call":
+                    return await HandleToolCallAsync(id, parameters, cancellationToken).ConfigureAwait(false);
+
+                default:
+                    return new MessageResult(
+                        ErrorJson(id, -32601, $"Method not found: {method}"),
+                        ShouldExit: false);
+            }
+
+            return new MessageResult(ResultJson(id, result), ShouldExit: false);
+        }
+    }
+
+    internal readonly record struct MessageResult(string? ResponseJson, bool ShouldExit);
 
     private Dictionary<string, object?> InitializeResult(JsonElement? parameters)
     {
@@ -373,18 +385,14 @@ internal sealed class McpServer
         ["description"] = "Provider id: transcript-only, ollama, openai-compatible, anthropic, gemini.",
     };
 
-    private async Task HandleToolCallAsync(
-        TextWriter output,
+    private async Task<MessageResult> HandleToolCallAsync(
         JsonElement? id,
         JsonElement? parameters,
         CancellationToken cancellationToken)
     {
         var name = GetString(parameters, "name");
         if (string.IsNullOrWhiteSpace(name))
-        {
-            await WriteErrorAsync(output, id, -32602, "Missing tool name", cancellationToken).ConfigureAwait(false);
-            return;
-        }
+            return new MessageResult(ErrorJson(id, -32602, "Missing tool name"), ShouldExit: false);
 
         JsonElement? arguments =
             parameters is { } call &&
@@ -410,7 +418,7 @@ internal sealed class McpServer
         if (outcome.IsError)
             result["isError"] = true;
 
-        await WriteResultAsync(output, id, result, cancellationToken).ConfigureAwait(false);
+        return new MessageResult(ResultJson(id, result), ShouldExit: false);
     }
 
     private async Task<ToolOutcome> CallToolAsync(
@@ -627,31 +635,16 @@ internal sealed class McpServer
             ? value.GetString()
             : null;
 
-    private static async Task WriteResultAsync(
-        TextWriter output,
-        JsonElement? id,
-        object? result,
-        CancellationToken cancellationToken)
-    {
-        var response = new Dictionary<string, object?>
+    private static string ResultJson(JsonElement? id, object? result) =>
+        JsonSerializer.Serialize(new Dictionary<string, object?>
         {
             ["jsonrpc"] = "2.0",
             ["id"] = id,
             ["result"] = result,
-        };
+        }, JsonOptions);
 
-        await output.WriteLineAsync(JsonSerializer.Serialize(response, JsonOptions)).ConfigureAwait(false);
-        await output.FlushAsync().ConfigureAwait(false);
-    }
-
-    private static async Task WriteErrorAsync(
-        TextWriter output,
-        JsonElement? id,
-        int code,
-        string message,
-        CancellationToken cancellationToken)
-    {
-        var response = new Dictionary<string, object?>
+    private static string ErrorJson(JsonElement? id, int code, string message) =>
+        JsonSerializer.Serialize(new Dictionary<string, object?>
         {
             ["jsonrpc"] = "2.0",
             ["id"] = id,
@@ -660,11 +653,7 @@ internal sealed class McpServer
                 ["code"] = code,
                 ["message"] = message,
             },
-        };
-
-        await output.WriteLineAsync(JsonSerializer.Serialize(response, JsonOptions)).ConfigureAwait(false);
-        await output.FlushAsync().ConfigureAwait(false);
-    }
+        }, JsonOptions);
 
     private sealed record ToolOutcome(string Text, bool IsError);
 }

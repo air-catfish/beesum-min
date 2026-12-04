@@ -22,8 +22,9 @@ table with token counts is in the
 
 - [Install](install.md)
 - [CLI](cli.md)
-- [MCP](mcp.md)
+- [MCP](mcp.md) — stdio or Streamable HTTP
 - [Library](embedding.md)
 - [Security](security.md)
 
-The local core is host-agnostic; a server layer is not part of this repository.
+The local core is host-agnostic; the MCP server can run over stdio or Streamable
+HTTP.

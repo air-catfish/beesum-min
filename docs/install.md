@@ -21,7 +21,15 @@ docker run --rm -v "$PWD:/out" ghcr.io/air-catfish/beesum-min:latest \
   "https://www.youtube.com/watch?v=..." -o /out/summary.md
 ```
 
-The image includes `yt-dlp` and `deno`.
+The image includes `yt-dlp` and `deno`. The same release publishes the MCP server
+as the `mcp` tag:
+
+```bash
+docker run --rm -p 127.0.0.1:8080:8080 \
+  -e BEESUM_HTTP_TOKEN='<long random token>' \
+  ghcr.io/air-catfish/beesum-min:mcp \
+  --http --bind 0.0.0.0 --port 8080
+```
 
 ## From source
 

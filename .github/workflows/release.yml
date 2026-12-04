@@ -63,17 +63,20 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build Docker image
+      - name: Build Docker images
         run: |
           image="ghcr.io/${{ github.repository }}"
-          docker build -t "$image:${GITHUB_REF_NAME}" -t "$image:latest" .
+          docker build --target cli -t "$image:${GITHUB_REF_NAME}" -t "$image:latest" .
+          docker build --target mcp -t "$image:${GITHUB_REF_NAME}-mcp" -t "$image:mcp" .
 
-      - name: Push Docker image
+      - name: Push Docker images
         continue-on-error: true
         run: |
           image="ghcr.io/${{ github.repository }}"
           docker push "$image:${GITHUB_REF_NAME}"
           docker push "$image:latest"
+          docker push "$image:${GITHUB_REF_NAME}-mcp"
+          docker push "$image:mcp"
 
       - name: Create GitHub release
         env:

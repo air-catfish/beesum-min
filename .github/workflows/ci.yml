@@ -44,6 +44,9 @@ jobs:
       - name: Build
         run: dotnet build beesum-min.slnx -c Release --no-restore
 
+      - name: Format
+        run: dotnet format beesum-min.slnx --verify-no-changes --no-restore
+
       - name: Test Core
         run: dotnet run --project tests/Beesum.Core.Tests -c Release --no-build
 
@@ -61,6 +64,10 @@ jobs:
 
       - name: Offline quick-start sample
         run: dotnet run --project samples/01-quick-start -c Release --no-build -- samples/demo/smoke.vtt
+
+      - name: Coverage
+        if: matrix.os == 'ubuntu-24.04'
+        run: bash scripts/coverage.sh
 
   pack:
     name: pack

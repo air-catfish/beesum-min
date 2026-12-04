@@ -1,8 +1,8 @@
-using Microsoft.Extensions.DependencyInjection;
-using Beesum.Min.Cli;
 using Beesum.Core.Abstractions;
 using Beesum.Core.DependencyInjection;
 using Beesum.Core.Models;
+using Beesum.Min.Cli;
+using Microsoft.Extensions.DependencyInjection;
 
 try
 {

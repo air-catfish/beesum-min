@@ -1,9 +1,9 @@
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 using Beesum.Core.Abstractions;
 using Beesum.Core.DependencyInjection;
 using Beesum.Core.Models;
 using Beesum.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Xunit;
 
 namespace Beesum.Core.Tests.DependencyInjection;

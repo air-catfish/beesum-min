@@ -178,7 +178,8 @@ public class CliOptionsParserYtDlpArgsTests
 
         Assert.Equal("five bullets", options.Instructions);
         Assert.Equal("prompts/ru.md", options.PromptFile);
-    }    [Fact]
+    }
+    [Fact]
     public void Parse_StdinFlags_MapToOptions()
     {
         var options = CliOptionsParser.Parse(new[] { "--stdin", "--input", "vtt" });
@@ -200,7 +201,8 @@ public class CliOptionsParserYtDlpArgsTests
     {
         Assert.Throws<ArgumentException>(
             () => CliOptionsParser.Parse(new[] { Url, "--input", "text" }));
-    }    [Fact]
+    }
+    [Fact]
     public void Parse_BatchFlags_MapToOptions()
     {
         var options = CliOptionsParser.Parse(new[] { "--batch", "urls.txt", "--jsonl" });
@@ -222,12 +224,14 @@ public class CliOptionsParserYtDlpArgsTests
     {
         Assert.Throws<ArgumentException>(
             () => CliOptionsParser.Parse(new[] { "--batch", "urls.txt", "--stdin" }));
-    }    [Fact]
+    }
+    [Fact]
     public void Parse_JsonLinesWithoutBatch_Throws()
     {
         Assert.Throws<ArgumentException>(
             () => CliOptionsParser.Parse(new[] { Url, "--jsonl" }));
-    }    [Fact]
+    }
+    [Fact]
     public void Parse_ChunkFlags_MapToOptions()
     {
         var options = CliOptionsParser.Parse(new[] { Url, "--no-chunk", "--chunk-tokens", "2048" });
@@ -244,7 +248,8 @@ public class CliOptionsParserYtDlpArgsTests
     {
         Assert.Throws<ArgumentException>(
             () => CliOptionsParser.Parse(new[] { Url, "--chunk-tokens", value }));
-    }    [Fact]
+    }
+    [Fact]
     public void Parse_SubtitleLanguages_SplitOnCommas()
     {
         var options = CliOptionsParser.Parse(new[] { Url, "--sub-langs", "ru, en" });
@@ -257,4 +262,5 @@ public class CliOptionsParserYtDlpArgsTests
     {
         Assert.Throws<ArgumentException>(
             () => CliOptionsParser.Parse(new[] { Url, "--sub-langs", ", ," }));
-    }}
+    }
+}

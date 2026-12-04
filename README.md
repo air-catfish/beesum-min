@@ -10,6 +10,10 @@ rolling-window duplicates, and you can optionally summarize the result with
 Ollama or a cloud provider. The transcript stays on your machine unless you pick
 a cloud model.
 
+<p align="center">
+  <img src="docs/demos/quick-start.gif" alt="beesum-min quick start" width="720">
+</p>
+
 ## See it work
 
 A real run on the first 2½ minutes of 3Blue1Brown's *But what is a neural
@@ -112,6 +116,16 @@ else Console.WriteLine(transcript.Content);
 
 The DI path, custom providers, and `Beesum.Testing` are in
 [docs/embedding.md](docs/embedding.md).
+
+## Demos
+
+| | |
+| --- | --- |
+| <img src="docs/demos/real-video.gif" alt="Real video" width="420"> | <img src="docs/demos/json.gif" alt="JSON output" width="420"> |
+| <img src="docs/demos/chunking.gif" alt="Chunking" width="420"> | <img src="docs/demos/tui.gif" alt="TUI" width="420"> |
+
+More in [`docs/demos/`](docs/demos/): `stdin`, `custom-prompt`, and
+`lecture-notes`.
 
 ## Docs
 

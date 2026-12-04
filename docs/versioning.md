@@ -32,6 +32,15 @@ by NuGet ranges.
 Only the latest minor of the current major gets security fixes. There are no
 maintained LTS branches before 1.0.
 
+## Dependencies
+
+The runtime target is .NET 10 (LTS), and the `Microsoft.Extensions.*` and
+`System.Security.Cryptography.*` packages, the Docker base images and the CI SDK
+follow that major. Dependabot keeps minor and patch updates enabled, but major
+bumps are applied deliberately together with a runtime upgrade (see
+`Directory.Build.props` and `global.json`), so `.github/dependabot.yml` ignores
+`version-update:semver-major` for those packages and images.
+
 ## Release cadence
 
 No fixed schedule. Patches when needed, minors when a feature set is coherent and

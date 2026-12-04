@@ -224,11 +224,13 @@ internal sealed class HttpMcpServer : IDisposable
                && uri.IsLoopback;
     }
 
-    private bool IsHostAllowed(HttpListenerRequest request)
-    {
-        if (!_options.IsLoopback) return true;
+    private bool IsHostAllowed(HttpListenerRequest request) =>
+        IsHostAllowed(request.Url?.Host, _options.IsLoopback);
 
-        var host = request.Url?.Host;
+    internal static bool IsHostAllowed(string? host, bool isLoopback)
+    {
+        if (!isLoopback) return true;
+
         if (string.IsNullOrEmpty(host)) return false;
 
         host = host.Trim('[', ']');

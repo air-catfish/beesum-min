@@ -415,7 +415,8 @@ public class SummarizerPipelineTests
         {
             Directory.Delete(Path.GetDirectoryName(tempVtt)!, true);
         }
-    }    [Fact]
+    }
+    [Fact]
     public async Task RunAsync_PreParsedTranscript_SkipsDownloadAndParsing()
     {
         var ytDlp = new InMemoryYtDlpService();
@@ -440,7 +441,8 @@ public class SummarizerPipelineTests
         Assert.Empty(ytDlp.DownloadCalls);
         Assert.Empty(parser.ParseFileCalls);
         Assert.Single(provider.Requests);
-    }    [Fact]
+    }
+    [Fact]
     public async Task RunAsync_LongTranscript_SplitsAndCombines()
     {
         var tempVtt = WriteTempVtt();
@@ -761,6 +763,56 @@ public class SummarizerPipelineTests
 
         Assert.True(result.IsSuccess);
         Assert.True(result.Truncated);
+    }
+
+    [Fact]
+    public async Task RunAsync_CancelDuringDownload_Throws()
+    {
+        using var cts = new CancellationTokenSource();
+        var download = new BlockingYtDlp();
+        var pipeline = new SummarizerPipeline(
+            download,
+            Parser(),
+            new[] { new InMemoryLlmProvider() });
+
+        var run = pipeline.RunAsync(Command(), cancellationToken: cts.Token);
+        await download.Started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        cts.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => run);
+    }
+
+    /// <summary>yt-dlp stand-in that blocks until the caller cancels.</summary>
+    private sealed class BlockingYtDlp : IYtDlpService
+    {
+        public TaskCompletionSource Started { get; } =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public Task<VideoInfo?> GetInfoAsync(string url, CancellationToken cancellationToken = default) =>
+            Task.FromResult<VideoInfo?>(null);
+
+        public Task<bool> CheckForUpdatesAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult(false);
+
+        public Task<bool> UpdateAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult(false);
+
+        public async Task<SubtitleDownloadResult> DownloadSubtitlesAsync(
+            string url,
+            string outputDirectory,
+            CancellationToken cancellationToken = default)
+        {
+            Started.TrySetResult();
+            await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+            throw new InvalidOperationException("unreachable");
+        }
+
+        public Task<SubtitleDownloadResult> DownloadSubtitlesAsync(
+            string url,
+            string outputDirectory,
+            IReadOnlyList<string>? languages,
+            CancellationToken cancellationToken = default) =>
+            DownloadSubtitlesAsync(url, outputDirectory, cancellationToken);
     }
 
     /// <summary>Reports the first reply as cut off and every later one as complete.</summary>

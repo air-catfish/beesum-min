@@ -6,6 +6,12 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **MCP Registry publishing.** The `MCP Registry` workflow publishes
+  `io.github.air-catfish/beesum-min` to the official registry from release tags
+  using GitHub OIDC (no long-lived token); this also feeds directory listings.
+
 ## [0.4.0] - 2026-12-04
 
 ### Added

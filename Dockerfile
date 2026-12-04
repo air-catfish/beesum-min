@@ -3,7 +3,7 @@
 # Build: self-contained Linux binaries. Two targets share the same runtime image:
 #   docker build --target cli .   -> CLI image (default)
 #   docker build --target mcp .   -> MCP server image (same yt-dlp/deno setup)
-FROM mcr.microsoft.com/dotnet/sdk:10.0.403@sha256:212fe4cb74627d5adf9817a4088906ae3edff1bd853bb27565d4b46731efe61e AS build-cli
+FROM mcr.microsoft.com/dotnet/sdk:10.0.404@sha256:cf3f65c82e25016f002204a1940137934f5a368b4fa7084b6b744b08a4832eff AS build-cli
 WORKDIR /src
 COPY Directory.Build.props Directory.Packages.props beesum-min.slnx ./
 COPY src/Beesum.Core/Beesum.Core.csproj src/Beesum.Core/
@@ -14,7 +14,7 @@ RUN dotnet publish src/Beesum.Min.Cli/Beesum.Min.Cli.csproj \
         -c Release -r linux-x64 --self-contained true \
         -p:NuGetAudit=false -o /app
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0.403@sha256:212fe4cb74627d5adf9817a4088906ae3edff1bd853bb27565d4b46731efe61e AS build-mcp
+FROM mcr.microsoft.com/dotnet/sdk:10.0.404@sha256:cf3f65c82e25016f002204a1940137934f5a368b4fa7084b6b744b08a4832eff AS build-mcp
 WORKDIR /src
 COPY Directory.Build.props Directory.Packages.props beesum-min.slnx ./
 COPY src/Beesum.Core/Beesum.Core.csproj src/Beesum.Core/
@@ -26,7 +26,7 @@ RUN dotnet publish src/Beesum.Mcp/Beesum.Mcp.csproj \
         -p:NuGetAudit=false -o /app
 
 # Runtime: no .NET runtime needed, the apps are self-contained.
-FROM mcr.microsoft.com/dotnet/runtime-deps:10.0.14@sha256:f87d6824cd56fa4ad117d06461e4eb0058f46a159872dbcc4a836a72efdd1bec AS runtime-base
+FROM mcr.microsoft.com/dotnet/runtime-deps:10.0.15@sha256:29940fa004965aebb98cf9629ecc139be9115c9469601111ed0a7830cb61b3d0 AS runtime-base
 ARG YTDLP_VERSION=2026.10.26
 ARG YTDLP_SHA256=767ba9dce7052aa196f8b12652f433d76de128ba168966fa84b6394d5e6c6795
 ARG DENO_VERSION=2.9.8

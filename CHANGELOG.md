@@ -6,6 +6,8 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-04
+
 ### Added
 
 - **Any yt-dlp site, not just YouTube.** The CLI and `beesum-mcp` accept any
@@ -61,6 +63,8 @@ All notable changes are documented here. The format follows
 
 ### Changed
 
+- Only the two dotnet tools are published now: `Beesum.Core` and `Beesum.Testing`
+  are built from source and are no longer shipped to NuGet or GitHub Packages.
 - MCP: tool URLs are no longer limited to YouTube hosts; the shared URL policy
   rejects non-http(s) schemes and embedded credentials (see Security).
 - `--json` output gains an additive `stats` field; existing fields are unchanged.
@@ -166,3 +170,4 @@ All notable changes are documented here. The format follows
   the public surface.
 
 [Unreleased]: https://github.com/air-catfish/beesum-min/compare/main...HEAD
+[0.3.0]: https://github.com/air-catfish/beesum-min/releases/tag/v0.3.0

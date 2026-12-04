@@ -2,12 +2,12 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
   "name": "io.github.air-catfish/beesum-min",
   "description": "Clean transcripts from any yt-dlp site for LLM agents; optional summaries.",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "packages": [
     {
       "registryType": "nuget",
       "identifier": "beesum-mcp",
-      "version": "0.2.3",
+      "version": "0.3.0",
       "transport": {
         "type": "stdio"
       },

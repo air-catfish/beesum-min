@@ -4,14 +4,19 @@ This guide shows how to use the Core library from your own application: register
 services, run the pipeline, read the result metadata, plug in a custom LLM provider,
 and test everything without network access.
 
-The package targets .NET 10 and follows `0.x` versioning: the public API may still
+The library targets .NET 10 and follows `0.x` versioning: the public API may still
 change between minor releases.
 
 ## 1. Install
 
-```powershell
-dotnet add package Beesum.Core
-dotnet add package Beesum.Testing   # in test projects
+`Beesum.Core` is not published to NuGet; reference the projects from source:
+
+```xml
+<ItemGroup>
+  <ProjectReference Include="..\..\src\Beesum.Core\Beesum.Core.csproj" />
+  <!-- in test projects -->
+  <ProjectReference Include="..\..\src\Beesum.Testing\Beesum.Testing.csproj" />
+</ItemGroup>
 ```
 
 ## 2. Register the services

@@ -113,6 +113,44 @@ public class YtDlpServiceLanguageTests
     }
 
     [Fact]
+    public async Task DownloadSubtitlesAsync_AllWithMultipleLanguages_AsksForOne()
+    {
+        var tempDir = CreateTempDir();
+        try
+        {
+            File.WriteAllText(Path.Combine(tempDir, "abc123.en.vtt"), "WEBVTT\n\n");
+            File.WriteAllText(Path.Combine(tempDir, "abc123.ru.vtt"), "WEBVTT\n\n");
+            var runner = new InMemoryProcessRunner().EnqueueResult(0);
+
+            var result = await CreateService(runner)
+                .DownloadSubtitlesAsync(Url, tempDir, new[] { "all" }, CancellationToken.None);
+
+            Assert.False(result.IsSuccess);
+            Assert.Contains("2 subtitle languages (en, ru)", result.ErrorMessage, StringComparison.Ordinal);
+            Assert.Contains("--sub-langs en", result.ErrorMessage, StringComparison.Ordinal);
+        }
+        finally { Directory.Delete(tempDir, recursive: true); }
+    }
+
+    [Fact]
+    public async Task DownloadSubtitlesAsync_AllWithOneLanguage_UsesIt()
+    {
+        var tempDir = CreateTempDir();
+        try
+        {
+            File.WriteAllText(Path.Combine(tempDir, "abc123.en.vtt"), "WEBVTT\n\n");
+            var runner = new InMemoryProcessRunner().EnqueueResult(0);
+
+            var result = await CreateService(runner)
+                .DownloadSubtitlesAsync(Url, tempDir, new[] { "all" }, CancellationToken.None);
+
+            Assert.True(result.IsSuccess);
+            Assert.Equal("en", result.Language);
+        }
+        finally { Directory.Delete(tempDir, recursive: true); }
+    }
+
+    [Fact]
     public async Task DownloadSubtitlesAsync_NoSubtitlesForLanguage_ListsAvailableOnes()
     {
         const string info =

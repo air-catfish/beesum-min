@@ -330,6 +330,25 @@ internal sealed class YtDlpService : IYtDlpService
             return new SubtitleDownloadResult(false, ErrorMessage: "No .vtt file was produced." + hint);
         }
 
+        if (selectors.Any(selector => string.Equals(selector, "all", StringComparison.OrdinalIgnoreCase)) &&
+            vttFiles.Count > 1)
+        {
+            var availableLanguages = vttFiles
+                .Select(ExtractLanguage)
+                .Where(language => !string.IsNullOrWhiteSpace(language))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(language => language, StringComparer.Ordinal)
+                .ToList();
+            if (availableLanguages.Count > 1)
+            {
+                return new SubtitleDownloadResult(
+                    false,
+                    ErrorMessage:
+                        $"yt-dlp downloaded {availableLanguages.Count} subtitle languages ({string.Join(", ", availableLanguages)}). " +
+                        $"Pick one with --sub-langs, for example --sub-langs {availableLanguages[0]}.");
+            }
+        }
+
         _logger.LogDebug("Subtitles downloaded from yt-dlp.");
         return new SubtitleDownloadResult(true, vttFile, ExtractLanguage(vttFile));
     }
@@ -529,15 +548,25 @@ internal sealed class YtDlpService : IYtDlpService
         IReadOnlyList<string> files,
         IReadOnlyList<string> languages)
     {
+        var ordered = files
+            .OrderBy(file => ExtractLanguage(file) ?? string.Empty, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(file => file, PathComparer)
+            .ToList();
+
         foreach (var language in languages)
         {
             var selector = language.Trim();
             if (selector.Length == 0) continue;
 
+            // "all" is handled by the caller: it is ambiguous when several languages
+            // were downloaded, so never pick one silently here.
+            if (string.Equals(selector, "all", StringComparison.OrdinalIgnoreCase))
+                continue;
+
             if (selector.EndsWith(".*", StringComparison.Ordinal))
             {
                 var prefix = selector[..^2];
-                var match = files.FirstOrDefault(file =>
+                var match = ordered.FirstOrDefault(file =>
                     ExtractLanguage(file) is { } actual &&
                     (string.Equals(actual, prefix, StringComparison.OrdinalIgnoreCase) ||
                      actual.StartsWith(prefix + "-", StringComparison.OrdinalIgnoreCase)));
@@ -546,13 +575,13 @@ internal sealed class YtDlpService : IYtDlpService
                 continue;
             }
 
-            var exact = files.FirstOrDefault(file =>
+            var exact = ordered.FirstOrDefault(file =>
                 string.Equals(ExtractLanguage(file), selector, StringComparison.OrdinalIgnoreCase));
 
             if (exact is not null) return exact;
         }
 
-        return files.Count > 0 ? files[0] : null;
+        return ordered.Count > 0 ? ordered[0] : null;
     }
 
     private static string? ExtractLanguage(string vttPath)

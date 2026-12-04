@@ -31,6 +31,16 @@ public class JsonOutputTests
     }
 
     [Fact]
+    public void Serialize_IncludesLanguageWhenKnown()
+    {
+        var result = new SummaryResult(true, "Hello", "transcript-only", Language: "en");
+
+        using var doc = JsonDocument.Parse(JsonOutput.Serialize(result));
+
+        Assert.Equal("en", doc.RootElement.GetProperty("language").GetString());
+    }
+
+    [Fact]
     public void Serialize_MatchesGoldenShape()
     {
         var result = new SummaryResult(
@@ -57,12 +67,15 @@ public class JsonOutputTests
             "    \"totalTokens\": 3",
             "  },",
             "  \"durationMs\": 12.5,",
-            "  \"stats\": null",
+            "  \"stats\": null,",
+            "  \"language\": null",
             "}",
         });
 
         Assert.Equal(expected, json);
-    }    [Fact]
+    }
+
+    [Fact]
     public void Serialize_Failure_IncludesErrorAndNullMetadata()
     {
         var result = new SummaryResult(false, string.Empty, "ollama", "HTTP 500");
@@ -115,7 +128,8 @@ public class JsonOutputTests
             "      \"totalTokens\": 3",
             "    },",
             "    \"durationMs\": 12.5,",
-            "    \"stats\": null",
+            "    \"stats\": null,",
+            "    \"language\": null",
             "  },",
             "  {",
             "    \"url\": \"https://b\",",
@@ -126,7 +140,8 @@ public class JsonOutputTests
             "    \"modelName\": null,",
             "    \"usage\": null,",
             "    \"durationMs\": null,",
-            "    \"stats\": null",
+            "    \"stats\": null,",
+            "    \"language\": null",
             "  }",
             "]",
         });
@@ -162,4 +177,5 @@ public class JsonOutputTests
             new BatchItem(
                 "https://b",
                 new SummaryResult(false, string.Empty, null, "nope")),
-        };}
+        };
+}

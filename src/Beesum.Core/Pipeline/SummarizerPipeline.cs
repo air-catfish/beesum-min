@@ -266,7 +266,8 @@ internal sealed class SummarizerPipeline : ISummarizerPipeline
                 false,
                 string.Empty,
                 provider.Id,
-                "No subtitle text found.");
+                "No subtitle text found.",
+                Language: NullIfEmpty(transcript.Language));
         }
 
         // transcript-only just hands the text back, so splitting it into chunks and
@@ -294,8 +295,14 @@ internal sealed class SummarizerPipeline : ISummarizerPipeline
             result = result with { Content = Beesum.Core.Formatting.MindMapFormatter.Normalize(result.Content) };
         }
 
+        if (!string.IsNullOrWhiteSpace(transcript.Language))
+            result = result with { Language = transcript.Language };
+
         return stats is null ? result : result with { Stats = stats };
     }
+
+    private static string? NullIfEmpty(string value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value;
 
     private async Task<SummaryResult> SummarizeChunkedAsync(
         ILlmProvider provider,
@@ -591,8 +598,30 @@ internal sealed class SummarizerPipeline : ISummarizerPipeline
     private static string DeriveSourceId(string vttPath)
     {
         var name = Path.GetFileNameWithoutExtension(vttPath);
-        var dot = name.IndexOf('.');
-        return dot > 0 ? name[..dot] : name;
+        var dot = name.LastIndexOf('.');
+        if (dot > 0 && IsLanguageTag(name[(dot + 1)..]))
+            return name[..dot];
+        return name;
+    }
+
+    private static bool IsLanguageTag(string value)
+    {
+        var parts = value.Split('-');
+        if (parts[0].Length is < 2 or > 3)
+            return false;
+
+        foreach (var part in parts)
+        {
+            if (part.Length is < 1 or > 8)
+                return false;
+            foreach (var ch in part)
+            {
+                if (!char.IsAsciiLetterOrDigit(ch))
+                    return false;
+            }
+        }
+
+        return true;
     }
 
     private static async Task<string?> TryReadAllTextAsync(string path, CancellationToken cancellationToken)
@@ -643,7 +672,16 @@ internal sealed class SummarizerPipeline : ISummarizerPipeline
         if (!string.IsNullOrWhiteSpace(_subtitlesDirectory) &&
             TryPrepareWritableDirectory(_subtitlesDirectory))
         {
-            return (_subtitlesDirectory, false);
+            // Downloads from concurrent calls must not share a directory: selection is
+            // language-based and would otherwise be able to pick another call's file.
+            try
+            {
+                var callDirectory = Path.Combine(_subtitlesDirectory, Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(callDirectory);
+                return (callDirectory, true);
+            }
+            catch (IOException) { /* fall through to the temp locations */ }
+            catch (UnauthorizedAccessException) { /* fall through to the temp locations */ }
         }
 
         try

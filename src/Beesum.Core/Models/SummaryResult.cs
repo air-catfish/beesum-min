@@ -12,6 +12,7 @@ namespace Beesum.Core.Models;
 /// <param name="ModelName">Model reported by the provider, when known.</param>
 /// <param name="Usage">Token usage reported by the provider, when available.</param>
 /// <param name="Duration">Time spent in the provider call, when measured.</param>
+/// <param name="Language">Subtitle language tag that was used, when known.</param>
 public sealed record SummaryResult(
     bool IsSuccess,
     string Content,
@@ -19,7 +20,8 @@ public sealed record SummaryResult(
     string? ErrorMessage = null,
     string? ModelName = null,
     TokenUsage? Usage = null,
-    TimeSpan? Duration = null)
+    TimeSpan? Duration = null,
+    string? Language = null)
 {
     /// <summary>
     /// <c>true</c> when the provider reported that the reply hit its output limit or that

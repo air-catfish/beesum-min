@@ -39,7 +39,8 @@ internal static class JsonOutput
                 item.Result.ModelName,
                 ToUsage(item.Result),
                 item.Result.Duration?.TotalMilliseconds,
-                ToStats(item.Result)))
+                ToStats(item.Result),
+                item.Result.Language))
             .ToList();
 
         return lines
@@ -56,7 +57,8 @@ internal static class JsonOutput
             result.ModelName,
             ToUsage(result),
             result.Duration?.TotalMilliseconds,
-            ToStats(result));
+            ToStats(result),
+            result.Language);
 
     private static JsonStats? ToStats(SummaryResult result) =>
         result.Stats is not { } stats
@@ -86,7 +88,8 @@ internal static class JsonOutput
         string? ModelName,
         JsonUsage? Usage,
         double? DurationMs,
-        JsonStats? Stats);
+        JsonStats? Stats,
+        string? Language);
 
     private sealed record JsonBatchItem(
         string Url,
@@ -97,7 +100,8 @@ internal static class JsonOutput
         string? ModelName,
         JsonUsage? Usage,
         double? DurationMs,
-        JsonStats? Stats);
+        JsonStats? Stats,
+        string? Language);
 
     private sealed record JsonStats(
         int RawCharacters,

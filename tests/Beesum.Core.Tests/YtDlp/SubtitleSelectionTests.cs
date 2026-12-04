@@ -31,6 +31,9 @@ public class SubtitleSelectionTests
     public void SelectSubtitleFile_FallsBackToFirstFile()
     {
         Assert.Equal("/tmp/abc.en.vtt", YtDlpService.SelectSubtitleFile(Files, new[] { "de" }));
+        Assert.Equal(
+            "/tmp/abc.en.vtt",
+            YtDlpService.SelectSubtitleFile(Files.Reverse().ToArray(), new[] { "de" }));
     }
 
     [Fact]

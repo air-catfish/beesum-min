@@ -272,7 +272,7 @@ public class SummarizerPipelineTests
     }
 
     [Fact]
-    public async Task RunAsync_ConfiguredSubtitlesDirectoryWritable_IsUsedAndKept()
+    public async Task RunAsync_ConfiguredSubtitlesDirectoryWritable_IsUsedAsStagingRoot()
     {
         var tempVtt = WriteTempVtt();
         var cacheDir = Path.Combine(
@@ -290,12 +290,98 @@ public class SummarizerPipelineTests
             var result = await pipeline.RunAsync(Command(), cancellationToken: CancellationToken.None);
 
             Assert.True(result.IsSuccess);
-            Assert.Equal(cacheDir, Assert.Single(ytDlp.DownloadCalls).OutputDirectory);
+            var workDir = Assert.Single(ytDlp.DownloadCalls).OutputDirectory;
+            Assert.StartsWith(cacheDir, workDir, StringComparison.Ordinal);
+            Assert.False(Directory.Exists(workDir)); // per-call staging directory is cleaned up
             Assert.True(Directory.Exists(cacheDir));
         }
         finally
         {
             Directory.Delete(cacheDir, recursive: true);
+            Directory.Delete(Path.GetDirectoryName(tempVtt)!, true);
+        }
+    }
+
+    [Fact]
+    public async Task RunAsync_ConcurrentCalls_UseSeparateStagingDirectories()
+    {
+        var tempVtt = WriteTempVtt();
+        var cacheDir = Path.Combine(
+            Path.GetTempPath(), "beesum-cache-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(cacheDir);
+        try
+        {
+            var firstYtDlp = new InMemoryYtDlpService { DownloadResult = new(true, tempVtt, "en") };
+            var secondYtDlp = new InMemoryYtDlpService { DownloadResult = new(true, tempVtt, "en") };
+            var first = new SummarizerPipeline(
+                firstYtDlp, Parser(), new[] { new InMemoryLlmProvider() }, subtitlesDirectory: cacheDir);
+            var second = new SummarizerPipeline(
+                secondYtDlp, Parser(), new[] { new InMemoryLlmProvider() }, subtitlesDirectory: cacheDir);
+
+            await Task.WhenAll(
+                first.RunAsync(Command(), cancellationToken: CancellationToken.None),
+                second.RunAsync(Command(), cancellationToken: CancellationToken.None));
+
+            var firstDir = Assert.Single(firstYtDlp.DownloadCalls).OutputDirectory;
+            var secondDir = Assert.Single(secondYtDlp.DownloadCalls).OutputDirectory;
+            Assert.NotEqual(firstDir, secondDir);
+            Assert.False(Directory.Exists(firstDir));
+            Assert.False(Directory.Exists(secondDir));
+        }
+        finally
+        {
+            Directory.Delete(cacheDir, recursive: true);
+            Directory.Delete(Path.GetDirectoryName(tempVtt)!, true);
+        }
+    }
+
+    [Fact]
+    public async Task RunAsync_DottedVideoId_KeepsEverythingBeforeLanguageSuffix()
+    {
+        var tempVtt = WriteTempVtt("my.video.en.vtt");
+        try
+        {
+            var parser = Parser();
+            var pipeline = new SummarizerPipeline(
+                new InMemoryYtDlpService { DownloadResult = new(true, tempVtt, "en") },
+                parser,
+                new[] { new InMemoryLlmProvider() });
+
+            await pipeline.RunAsync(Command(), cancellationToken: CancellationToken.None);
+
+            var parsed = Assert.Single(parser.ParseFileCalls);
+            Assert.Equal("my.video", parsed.SourceId);
+        }
+        finally
+        {
+            Directory.Delete(Path.GetDirectoryName(tempVtt)!, true);
+        }
+    }
+
+    [Fact]
+    public async Task RunAsync_Success_ExposesSubtitleLanguage()
+    {
+        var tempVtt = WriteTempVtt();
+        try
+        {
+            var pipeline = new SummarizerPipeline(
+                new InMemoryYtDlpService { DownloadResult = new(true, tempVtt, "ru") },
+                new InMemorySubtitleParser
+                {
+                    ParseResult = new Transcript("abc", "ru", new[]
+                    {
+                        new SubtitleSegment(TimeSpan.Zero, TimeSpan.FromSeconds(1), "Hi"),
+                    }),
+                },
+                new[] { new InMemoryLlmProvider() });
+
+            var result = await pipeline.RunAsync(Command(), cancellationToken: CancellationToken.None);
+
+            Assert.True(result.IsSuccess);
+            Assert.Equal("ru", result.Language);
+        }
+        finally
+        {
             Directory.Delete(Path.GetDirectoryName(tempVtt)!, true);
         }
     }

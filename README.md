@@ -26,6 +26,14 @@ YouTube-style sample shrinks from **4,326 to 529 characters (87.8 %)** — about
 local; cloud providers are opt-in. Run `--json` on your own videos to see the
 same numbers.
 
+Measured on 2026-12-04 with `--json` (yt-dlp 2026.11.23):
+
+| Source | Video | Chars (raw → clean) | Saved | ~Tokens (raw → clean) |
+| --- | --- | ---: | ---: | ---: |
+| YouTube | [Vectors, 3blue1brown](https://www.youtube.com/watch?v=fNk_zzaMoSs) (9:51) | 15,078 → 10,174 | 32.5 % | 5,026 → 3,392 |
+| Rutube | [Нашествие Батыя…, Клим Жуков](https://rutube.ru/video/912ee014df2b1be2419976019f3cb8f4/) (1:32:55) | 172,056 → 74,554 | 56.7 % | 57,352 → 24,852 |
+| VK | [VK Звонки](https://vk.com/video-22822305_456241864) (0:20) | 2,229 → 299 | 86.6 % | 743 → 100 |
+
 <img src="docs/demos/real-video.gif" width="760" alt="beesum-min on a 3blue1brown video">
 
 ## Features

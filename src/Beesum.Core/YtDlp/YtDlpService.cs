@@ -1,5 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Beesum.Core.Abstractions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -311,6 +313,14 @@ internal sealed class YtDlpService : IYtDlpService
         }
 
         var vttFiles = FindProducedSubtitleFiles(outputDirectory, existingFiles, startTime);
+        if (vttFiles.Count == 0)
+        {
+            // Some sites (e.g. Rutube) only expose SRT subtitles; yt-dlp writes them
+            // as-is when no WebVTT track exists. Convert them ourselves so ffmpeg is
+            // not required.
+            vttFiles = ConvertProducedSrtFiles(outputDirectory, existingFiles, startTime);
+        }
+
         var vttFile = SelectSubtitleFile(vttFiles, selectors);
         if (vttFile is null)
         {
@@ -421,11 +431,66 @@ internal sealed class YtDlpService : IYtDlpService
     private static bool IsSupportedUrl(string value) =>
         UrlPolicy.TryValidate(value, UrlPolicyOptions.LocalUser, out _, out _);
 
-    /// <summary>Absolute paths of the <c>.vtt</c> files that already existed before a run.</summary>
+    /// <summary>Absolute paths of the subtitle files that already existed before a run.</summary>
     private static HashSet<string> SnapshotSubtitleFiles(string directory) =>
-        Directory.EnumerateFiles(directory, "*.vtt", SearchOption.TopDirectoryOnly)
+        Directory.EnumerateFiles(directory, "*", SearchOption.TopDirectoryOnly)
+            .Where(IsSubtitleFile)
             .Select(Path.GetFullPath)
             .ToHashSet(PathComparer);
+
+    private static bool IsSubtitleFile(string path) =>
+        path.EndsWith(".vtt", StringComparison.OrdinalIgnoreCase) ||
+        path.EndsWith(".srt", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Converts SRT files written by the current invocation to WebVTT and returns
+    /// their absolute paths.
+    /// </summary>
+    private List<string> ConvertProducedSrtFiles(
+        string directory,
+        HashSet<string> existingFiles,
+        DateTime startTimeUtc)
+    {
+        var converted = new List<string>();
+
+        foreach (var srtPath in Directory.EnumerateFiles(directory, "*.srt", SearchOption.TopDirectoryOnly))
+        {
+            var fullPath = Path.GetFullPath(srtPath);
+            if (existingFiles.Contains(fullPath) && File.GetLastWriteTimeUtc(fullPath) < startTimeUtc)
+                continue;
+
+            var vttPath = Path.ChangeExtension(fullPath, ".vtt");
+            try
+            {
+                var vtt = ConvertSrtToVtt(File.ReadAllText(fullPath));
+                File.WriteAllText(vttPath, vtt, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+                converted.Add(vttPath);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                _logger.LogWarning(ex, "Failed to convert an SRT subtitle to WebVTT.");
+            }
+        }
+
+        return converted;
+    }
+
+    private static string ConvertSrtToVtt(string srt)
+    {
+        if (srt.TrimStart('\uFEFF', ' ', '\t', '\r', '\n')
+                .StartsWith("WEBVTT", StringComparison.Ordinal))
+        {
+            return srt;
+        }
+
+        var normalized = srt.Replace("\r\n", "\n").Replace('\r', '\n');
+        // "00:00:01,000 --> 00:00:02,500" becomes "00:00:01.000 --> 00:00:02.500".
+        var timestamps = Regex.Replace(
+            normalized,
+            @"(\d{2}:\d{2}:\d{2}),(\d{3})",
+            "$1.$2");
+        return "WEBVTT\n\n" + timestamps;
+    }
 
     /// <summary>
     /// Returns the <c>.vtt</c> files written by the current invocation: new names, or

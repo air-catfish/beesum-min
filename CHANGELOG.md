@@ -48,6 +48,8 @@ All notable changes are documented here. The format follows
 - A persistent subtitle directory can no longer supply a stale `.vtt` file when a
   download fails: only files written by the current run are considered, and
   `--force-overwrites` keeps repeated runs honest.
+- Sites that only publish SRT subtitles (for example Rutube) now work without
+  ffmpeg: the SRT file is converted to WebVTT before parsing.
 - `beesum-mcp` reads and writes UTF-8 on stdin/stdout explicitly instead of using the
   console code page, which could garble non-ASCII text on Windows.
 - `Beesum.Testing` is no longer packed or published (test doubles for this repo only).

@@ -364,6 +364,42 @@ public class McpServerTests
         Assert.Equal(JsonValueKind.Object, response.RootElement.GetProperty("result").ValueKind);
     }
 
+    [Fact]
+    public async Task GetTranscript_Success_PaginatesWithFooter()
+    {
+        var response = Assert.Single(await RunWithServicesAsync(
+            services => services.AddSingleton<IYtDlpService>(new SuccessfulYtDlp()),
+            """{"jsonrpc":"2.0","id":20,"method":"tools/call","params":{"name":"get_transcript","arguments":{"url":"https://youtu.be/abc","offset":11,"limit":5}}}"""));
+
+        var text = response.RootElement.GetProperty("result").GetProperty("content")[0].GetProperty("text").GetString();
+        Assert.Contains("Hello", text, StringComparison.Ordinal);
+        Assert.Contains("use offset=16", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task GetTranscript_OffsetPastEnd_ReturnsError()
+    {
+        var response = Assert.Single(await RunWithServicesAsync(
+            services => services.AddSingleton<IYtDlpService>(new SuccessfulYtDlp()),
+            """{"jsonrpc":"2.0","id":21,"method":"tools/call","params":{"name":"get_transcript","arguments":{"url":"https://youtu.be/abc","offset":100}}}"""));
+
+        var result = response.RootElement.GetProperty("result");
+        Assert.True(result.GetProperty("isError").GetBoolean());
+        Assert.Contains("past the transcript length", result.GetProperty("content")[0].GetProperty("text").GetString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ToolFailure_DoesNotLeakRawExceptionText()
+    {
+        var response = Assert.Single(await RunWithServicesAsync(
+            services => services.AddSingleton<IYtDlpService>(new ThrowingYtDlp()),
+            """{"jsonrpc":"2.0","id":22,"method":"tools/call","params":{"name":"get_transcript","arguments":{"url":"https://youtu.be/abc"}}}"""));
+
+        var text = response.RootElement.GetProperty("result").GetProperty("content")[0].GetProperty("text").GetString();
+        Assert.StartsWith("Tool failed:", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("\u001b", text, StringComparison.Ordinal);
+    }
+
     /// <summary>yt-dlp stand-in that records the requested languages and always fails.</summary>
     private sealed class CapturingYtDlp : IYtDlpService
     {
@@ -398,6 +434,67 @@ public class McpServerTests
             Languages = languages;
             return DownloadSubtitlesAsync(url, outputDirectory, cancellationToken);
         }
+    }
+
+    /// <summary>yt-dlp stand-in that writes a small transcript and reports success.</summary>
+    private sealed class SuccessfulYtDlp : IYtDlpService
+    {
+        public Task<VideoInfo?> GetInfoAsync(string url, CancellationToken cancellationToken = default) =>
+            Task.FromResult<VideoInfo?>(null);
+
+        public Task<bool> CheckForUpdatesAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult(false);
+
+        public Task<bool> UpdateAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult(false);
+
+        public Task<SubtitleDownloadResult> DownloadSubtitlesAsync(
+            string url,
+            string outputDirectory,
+            CancellationToken cancellationToken = default) =>
+            WriteAsync(outputDirectory);
+
+        public Task<SubtitleDownloadResult> DownloadSubtitlesAsync(
+            string url,
+            string outputDirectory,
+            IReadOnlyList<string>? languages,
+            CancellationToken cancellationToken = default) =>
+            WriteAsync(outputDirectory);
+
+        private static Task<SubtitleDownloadResult> WriteAsync(string outputDirectory)
+        {
+            Directory.CreateDirectory(outputDirectory);
+            var path = Path.Combine(outputDirectory, "abc.en.vtt");
+            File.WriteAllText(path, "WEBVTT\n\n00:00:00.000 --> 00:00:01.000\nHello world\n");
+            return Task.FromResult(new SubtitleDownloadResult(true, path, "en"));
+        }
+    }
+
+    /// <summary>yt-dlp stand-in that throws with text that should not reach the client raw.</summary>
+    private sealed class ThrowingYtDlp : IYtDlpService
+    {
+        public Task<VideoInfo?> GetInfoAsync(string url, CancellationToken cancellationToken = default) =>
+            Task.FromResult<VideoInfo?>(null);
+
+        public Task<bool> CheckForUpdatesAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult(false);
+
+        public Task<bool> UpdateAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult(false);
+
+        public Task<SubtitleDownloadResult> DownloadSubtitlesAsync(
+            string url,
+            string outputDirectory,
+            CancellationToken cancellationToken = default) =>
+            Task.FromException<SubtitleDownloadResult>(
+                new InvalidOperationException("\u001b[31mC:\\private\\boom\u001b[0m"));
+
+        public Task<SubtitleDownloadResult> DownloadSubtitlesAsync(
+            string url,
+            string outputDirectory,
+            IReadOnlyList<string>? languages,
+            CancellationToken cancellationToken = default) =>
+            DownloadSubtitlesAsync(url, outputDirectory, cancellationToken);
     }
 
     /// <summary>Fake LLM that returns the transcript text, standing in for a configured provider.</summary>

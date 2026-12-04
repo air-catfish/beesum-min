@@ -116,6 +116,25 @@ public class YtDlpServiceTests
     }
 
     [Fact]
+    public async Task CheckForUpdatesAsync_ManagedBinaryAndNewerRelease_ReturnsTrue()
+    {
+        var runner = new InMemoryProcessRunner().EnqueueResult(0, "2025.01.01");
+        var handler = new InMemoryHttpMessageHandler()
+            .EnqueueJson("""{"tag_name":"2026.01.01"}""");
+        using var http = new HttpClient(handler);
+        var service = new YtDlpService(
+            runner,
+            new InMemoryYtDlpPathResolver
+            {
+                Result = new YtDlpResolution(YtDlpPath, YtDlpSource.Managed),
+            },
+            httpClient: http);
+
+        Assert.True(await service.CheckForUpdatesAsync(CancellationToken.None));
+        Assert.Single(handler.Requests);
+    }
+
+    [Fact]
     public async Task DownloadSubtitlesAsync_Success_ReturnsFilePathAndLanguage()
     {
         var tempDir = CreateTempDir();
@@ -193,6 +212,26 @@ public class YtDlpServiceTests
 
             Assert.False(result.IsSuccess);
             Assert.Contains("video unavailable", result.ErrorMessage, StringComparison.Ordinal);
+        }
+        finally { Directory.Delete(tempDir, recursive: true); }
+    }
+
+    [Fact]
+    public async Task DownloadSubtitlesAsync_NonZeroExit_SanitizesAndTruncatesStderr()
+    {
+        var tempDir = CreateTempDir();
+        try
+        {
+            var stderr = "\u001b[31mERROR: boom\u001b[0m " + new string('x', 400);
+            var runner = new InMemoryProcessRunner().EnqueueResult(1, "", stderr);
+
+            var result = await CreateService(runner).DownloadSubtitlesAsync(Url, tempDir, CancellationToken.None);
+
+            Assert.False(result.IsSuccess);
+            Assert.DoesNotContain("\u001b", result.ErrorMessage, StringComparison.Ordinal);
+            Assert.StartsWith("ERROR: boom", result.ErrorMessage, StringComparison.Ordinal);
+            Assert.EndsWith("...", result.ErrorMessage, StringComparison.Ordinal);
+            Assert.True(result.ErrorMessage!.Length <= 304);
         }
         finally { Directory.Delete(tempDir, recursive: true); }
     }

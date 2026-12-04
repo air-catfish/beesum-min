@@ -195,6 +195,19 @@ public class AddBeesumTests
     }
 
     [Fact]
+    public void AddBeesum_RegistersYtDlpHttpClient()
+    {
+        var services = new ServiceCollection();
+        services.AddBeesum(options => options.OllamaBaseUrl = null);
+        using var provider = services.BuildServiceProvider();
+        var factory = provider.GetRequiredService<IHttpClientFactory>();
+
+        using var client = factory.CreateClient("ytdlp");
+
+        Assert.Equal(TimeSpan.FromSeconds(30), client.Timeout);
+    }
+
+    [Fact]
     public void AddBeesumCore_LegacyOverload_StillRegisters()
     {
         var services = new ServiceCollection();

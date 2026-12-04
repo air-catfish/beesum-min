@@ -102,6 +102,21 @@ public class OllamaLlmProviderTests
     }
 
     [Fact]
+    public async Task SummarizeAsync_RateLimited_RetriesAndSucceeds()
+    {
+        const string body = """{"model":"llama3.2","message":{"role":"assistant","content":"ok"},"done":true}""";
+        var handler = new InMemoryHttpMessageHandler()
+            .EnqueueJson("{}", statusCode: (int)HttpStatusCode.TooManyRequests)
+            .EnqueueJson(body);
+
+        var result = await CreateProvider(handler).SummarizeAsync(CreateRequest(), CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal("ok", result.Content);
+        Assert.Equal(2, handler.Requests.Count);
+    }
+
+    [Fact]
     public async Task SummarizeAsync_InvalidJson_ReturnsFailure()
     {
         var handler = new InMemoryHttpMessageHandler().EnqueueJson("not json");

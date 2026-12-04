@@ -136,13 +136,51 @@ public class HttpMcpServerTests
         Assert.Equal(HttpStatusCode.UnsupportedMediaType, response.StatusCode);
     }
 
+    [Fact]
+    public async Task LoopbackOrigin_IsAccepted()
+    {
+        await using var server = TestServer.Start();
+        using var response = await PostAsync(server.Client, InitializeJson, origin: "http://127.0.0.1:1234");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ForeignHost_Returns403()
+    {
+        await using var server = TestServer.Start();
+        using var response = await PostAsync(server.Client, InitializeJson, host: "attacker.example");
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ThirtyTwoConcurrentRequests_AllComplete()
+    {
+        await using var server = TestServer.Start();
+
+        var responses = await Task.WhenAll(Enumerable.Range(0, 32).Select(_ =>
+            PostAsync(server.Client, """{"jsonrpc":"2.0","id":2,"method":"tools/list"}""")));
+
+        try
+        {
+            Assert.All(responses, response => Assert.Equal(HttpStatusCode.OK, response.StatusCode));
+        }
+        finally
+        {
+            foreach (var response in responses)
+                response.Dispose();
+        }
+    }
+
     private static async Task<HttpResponseMessage> PostAsync(
         HttpClient client,
         string json,
         string? token = null,
         string path = "mcp",
         string? origin = null,
-        string? protocolVersion = null)
+        string? protocolVersion = null,
+        string? host = null)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, path);
         request.Content = new StringContent(json, Encoding.UTF8, "application/json");
@@ -154,6 +192,8 @@ public class HttpMcpServerTests
             request.Headers.TryAddWithoutValidation("Origin", origin);
         if (protocolVersion is not null)
             request.Headers.TryAddWithoutValidation("MCP-Protocol-Version", protocolVersion);
+        if (host is not null)
+            request.Headers.Host = host;
 
         return await client.SendAsync(request);
     }

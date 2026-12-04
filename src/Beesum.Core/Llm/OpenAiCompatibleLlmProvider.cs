@@ -136,28 +136,12 @@ internal sealed class OpenAiCompatibleLlmProvider : ILlmProvider
         try
         {
             var client = _httpClientFactory.CreateClient("openai");
-            var payload = new
-            {
-                model = _model,
-                messages = new[]
-                {
-                    new { role = "system", content = LlmPrompts.BuildSystemPrompt(request) },
-                    new { role = "user", content = request.Transcript.ToPlainText(request.Timestamps) },
-                },
-                stream = false,
-            };
-
-            using var httpRequest = new HttpRequestMessage(
-                HttpMethod.Post,
-                $"{_baseUrl}/v1/chat/completions")
-            {
-                Content = JsonContent.Create(payload),
-            };
-            if (!string.IsNullOrEmpty(key))
-                httpRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
 
             var stopwatch = Stopwatch.StartNew();
-            using var response = await client.SendAsync(httpRequest, cts.Token).ConfigureAwait(false);
+            using var response = await HttpRetry.SendAsync(
+                client,
+                () => CreateSummarizeRequest(key, request),
+                cts.Token).ConfigureAwait(false);
 
             if (!response.IsSuccessStatusCode)
             {
@@ -218,6 +202,30 @@ internal sealed class OpenAiCompatibleLlmProvider : ILlmProvider
         }
     }
 
+
+    private HttpRequestMessage CreateSummarizeRequest(string? key, SummaryRequest request)
+    {
+        var payload = new
+        {
+            model = _model,
+            messages = new[]
+            {
+                new { role = "system", content = LlmPrompts.BuildSystemPrompt(request) },
+                new { role = "user", content = request.Transcript.ToPlainText(request.Timestamps) },
+            },
+            stream = false,
+        };
+
+        var httpRequest = new HttpRequestMessage(
+            HttpMethod.Post,
+            $"{_baseUrl}/v1/chat/completions")
+        {
+            Content = JsonContent.Create(payload),
+        };
+        if (!string.IsNullOrEmpty(key))
+            httpRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
+        return httpRequest;
+    }
 
     private static TokenUsage? ReadUsage(JsonElement root)
     {

@@ -138,9 +138,13 @@ internal sealed class OllamaLlmProvider : ILlmProvider
             };
 
             var stopwatch = Stopwatch.StartNew();
-            using var response = await client
-                .PostAsJsonAsync($"{_baseUrl}/api/chat", payload, cts.Token)
-                .ConfigureAwait(false);
+            using var response = await HttpRetry.SendAsync(
+                client,
+                () => new HttpRequestMessage(HttpMethod.Post, $"{_baseUrl}/api/chat")
+                {
+                    Content = JsonContent.Create(payload),
+                },
+                cts.Token).ConfigureAwait(false);
 
             if (!response.IsSuccessStatusCode)
             {

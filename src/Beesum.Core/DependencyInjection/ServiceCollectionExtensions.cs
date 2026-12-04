@@ -136,6 +136,8 @@ public static class ServiceCollectionExtensions
 
         services.AddSingleton<ISubtitleParser, VttParser>();
         services.AddSingleton<IProcessRunner, ProcessRunner>();
+        services.AddHttpClient("ytdlp").ConfigureHttpClient(
+            client => client.Timeout = TimeSpan.FromSeconds(30));
 
         if (options.YtDlpPath is null)
         {
@@ -153,6 +155,7 @@ public static class ServiceCollectionExtensions
             new YtDlpService(
                 sp.GetRequiredService<IProcessRunner>(),
                 sp.GetRequiredService<IYtDlpPathResolver>(),
+                httpClient: sp.GetRequiredService<IHttpClientFactory>().CreateClient("ytdlp"),
                 extraArgs: options.YtDlpExtraArgs.ToArray(),
                 logger: sp.GetService<ILogger<YtDlpService>>(),
                 subtitleLanguages: options.SubtitleLanguages.ToArray()));

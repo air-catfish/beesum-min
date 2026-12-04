@@ -489,12 +489,3 @@ $RECYCLE.BIN/
 # Package/repository icons must be tracked (the generic 'Icon' rule above ignores them)
 !assets/icon/
 !assets/icon/**
-
-AGENTS.md
-
-.opencode/
-.aider*
-
-# Internal handoff and audit notes (kept locally, never published)
-HANDOFF.md
-docs/quality-audit.md

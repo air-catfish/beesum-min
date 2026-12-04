@@ -44,8 +44,18 @@ dotnet tool install -g beesum-min
 dotnet tool install -g beesum-mcp   # optional MCP server
 ```
 
-Requires the .NET 10 runtime and `yt-dlp` in `PATH`, in `tools/` next to the app,
-or via `--yt-dlp`. Run `beesum-min doctor` to check the setup.
+Requires the .NET 10 runtime and [yt-dlp](https://github.com/yt-dlp/yt-dlp) in
+`PATH`, in `tools/` next to the app, or via `--yt-dlp`.
+
+Install yt-dlp:
+
+```bash
+winget install yt-dlp.yt-dlp   # Windows
+brew install yt-dlp            # macOS
+pip install -U yt-dlp          # Linux / cross-platform
+```
+
+Run `beesum-min doctor` to check the setup.
 
 ## Quick start
 

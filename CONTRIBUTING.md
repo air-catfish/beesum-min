@@ -43,7 +43,7 @@ to game.
 - Update `CHANGELOG.md` for user-visible changes; update `HANDOFF.md` when the
   project state or release process changes.
 - The audit baseline and the remaining cleanup plan are in
-  [`docs/quality-audit.md`](quality-audit.md).
+  [`docs/quality-audit.md`](docs/quality-audit.md).
 
 ## Code style
 
@@ -54,4 +54,4 @@ JSON/YAML/XML, system usings first). Public API in `Beesum.Core` and
 ## Security
 
 Report vulnerabilities through GitHub Security Advisories, not public issues.
-See [`SECURITY.md`](../SECURITY.md).
+See [`SECURITY.md`](SECURITY.md).

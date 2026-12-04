@@ -99,4 +99,21 @@ public class FileTranscriptCacheTests
         }
         finally { Directory.Delete(dir, true); }
     }
+
+    [Fact]
+    public async Task ConcurrentSets_SameKey_LeaveOneValidFile()
+    {
+        var dir = NewDir();
+        try
+        {
+            var cache = new FileTranscriptCache(dir);
+            await Task.WhenAll(Enumerable.Range(0, 20).Select(_ =>
+                cache.SetAsync(Sample(id: "abc"))));
+
+            Assert.Single(Directory.GetFiles(dir, "*.json"));
+            Assert.Empty(Directory.GetFiles(dir, "*.tmp"));
+            Assert.NotNull(await cache.GetAsync("abc", "en"));
+        }
+        finally { Directory.Delete(dir, true); }
+    }
 }

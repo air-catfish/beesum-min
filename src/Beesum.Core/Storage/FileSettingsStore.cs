@@ -6,7 +6,7 @@ namespace Beesum.Core.Storage;
 /// <summary>
 /// <see cref="ISettingsStore"/> backed by a single JSON file with atomic writes.
 /// </summary>
-internal sealed class FileSettingsStore : ISettingsStore
+internal sealed class FileSettingsStore : ISettingsStore, IDisposable
 {
     private readonly string _filePath;
     private readonly SemaphoreSlim _lock = new(1, 1);
@@ -85,6 +85,7 @@ internal sealed class FileSettingsStore : ISettingsStore
     private async Task<Dictionary<string, JsonElement>> LoadAsync(CancellationToken cancellationToken)
     {
         if (_cache is not null) return _cache;
+
         if (!File.Exists(_filePath))
         {
             _cache = new();
@@ -99,8 +100,15 @@ internal sealed class FileSettingsStore : ISettingsStore
                 .ConfigureAwait(false)
                 ?? new();
         }
-        catch (JsonException) { _cache = new(); }
-        catch (IOException) { _cache = new(); }
+        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
+        {
+            // A missing file means "no settings"; an unreadable or corrupt file is a
+            // different condition. Treating it as empty would make the next write drop
+            // every existing key, so surface the failure instead.
+            throw new InvalidDataException(
+                $"Settings file '{_filePath}' could not be read. The file was left untouched.",
+                ex);
+        }
 
         return _cache;
     }
@@ -114,14 +122,29 @@ internal sealed class FileSettingsStore : ISettingsStore
             StoragePermissions.PrivateDirectory(dir);
         }
 
-        var tempPath = _filePath + ".tmp";
-        await using (var stream = File.Create(tempPath))
+        var tempPath = _filePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
         {
-            await JsonSerializer
-                .SerializeAsync(stream, dict, cancellationToken: cancellationToken)
-                .ConfigureAwait(false);
+            await using (var stream = File.Create(tempPath))
+            {
+                await JsonSerializer
+                    .SerializeAsync(stream, dict, cancellationToken: cancellationToken)
+                    .ConfigureAwait(false);
+            }
+
+            StoragePermissions.PrivateFile(tempPath);
+            File.Move(tempPath, _filePath, overwrite: true);
         }
-        StoragePermissions.PrivateFile(tempPath);
-        File.Move(tempPath, _filePath, overwrite: true);
+        finally
+        {
+            if (File.Exists(tempPath))
+            {
+                try { File.Delete(tempPath); }
+                catch (IOException) { /* best effort */ }
+                catch (UnauthorizedAccessException) { /* best effort */ }
+            }
+        }
     }
+
+    public void Dispose() => _lock.Dispose();
 }

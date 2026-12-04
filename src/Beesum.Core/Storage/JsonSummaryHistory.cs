@@ -8,7 +8,7 @@ namespace Beesum.Core.Storage;
 /// <see cref="ISummaryHistory"/> backed by an append-only JSONL file.
 /// Corrupt lines are skipped on read; removal rewrites the file.
 /// </summary>
-internal sealed class JsonSummaryHistory : ISummaryHistory
+internal sealed class JsonSummaryHistory : ISummaryHistory, IDisposable
 {
     private readonly string _filePath;
     private readonly SemaphoreSlim _lock = new(1, 1);
@@ -69,15 +69,27 @@ internal sealed class JsonSummaryHistory : ISummaryHistory
             var kept = all.Where(e => !string.Equals(e.Id, id, StringComparison.Ordinal)).ToList();
             if (kept.Count == all.Count) return; // nothing removed
 
-            var tempPath = _filePath + ".tmp";
-            await using (var stream = File.Create(tempPath))
-            await using (var writer = new StreamWriter(stream))
+            var tempPath = _filePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
             {
-                foreach (var e in kept)
-                    await writer.WriteLineAsync(JsonSerializer.Serialize(e)).ConfigureAwait(false);
+                await using (var stream = File.Create(tempPath))
+                await using (var writer = new StreamWriter(stream))
+                {
+                    foreach (var e in kept)
+                        await writer.WriteLineAsync(JsonSerializer.Serialize(e)).ConfigureAwait(false);
+                }
+                StoragePermissions.PrivateFile(tempPath);
+                File.Move(tempPath, _filePath, overwrite: true);
             }
-            StoragePermissions.PrivateFile(tempPath);
-            File.Move(tempPath, _filePath, overwrite: true);
+            finally
+            {
+                if (File.Exists(tempPath))
+                {
+                    try { File.Delete(tempPath); }
+                    catch (IOException) { /* best effort */ }
+                    catch (UnauthorizedAccessException) { /* best effort */ }
+                }
+            }
         }
         finally
         {
@@ -106,4 +118,6 @@ internal sealed class JsonSummaryHistory : ISummaryHistory
         }
         return result;
     }
+
+    public void Dispose() => _lock.Dispose();
 }

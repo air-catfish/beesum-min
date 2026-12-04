@@ -57,14 +57,34 @@ public class FileSettingsStoreTests
     }
 
     [Fact]
-    public async Task CorruptFile_ReturnsDefault()
+    public async Task CorruptFile_ThrowsAndPreservesFile()
     {
         var path = NewPath();
         try
         {
-            await File.WriteAllTextAsync(path, "not json at all");
+            const string original = "not json at all";
+            await File.WriteAllTextAsync(path, original);
             var store = new FileSettingsStore(path);
-            Assert.Null(await store.GetAsync<string>("k"));
+
+            await Assert.ThrowsAsync<InvalidDataException>(() => store.GetAsync<string>("k"));
+            await Assert.ThrowsAsync<InvalidDataException>(() => store.SetAsync("k", "v"));
+            Assert.Equal(original, await File.ReadAllTextAsync(path));
+        }
+        finally { Directory.Delete(Path.GetDirectoryName(path)!, true); }
+    }
+
+    [Fact]
+    public async Task ConcurrentWrites_KeepEveryKey()
+    {
+        var path = NewPath();
+        try
+        {
+            var store = new FileSettingsStore(path);
+            await Task.WhenAll(Enumerable.Range(0, 20).Select(i =>
+                store.SetAsync($"key{i}", i)));
+
+            for (var i = 0; i < 20; i++)
+                Assert.Equal(i, await store.GetAsync<int>($"key{i}"));
         }
         finally { Directory.Delete(Path.GetDirectoryName(path)!, true); }
     }

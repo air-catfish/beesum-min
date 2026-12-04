@@ -9,10 +9,10 @@ namespace Beesum.Core.Storage;
 /// <see cref="ISecretStore"/> encrypted with Windows DPAPI on Windows.
 /// <para>
 /// On non-Windows platforms the file is written as plain JSON with <c>0o600</c> permissions;
-/// replacing this with libsecret / macOS Keychain is planned for v0.2.
+/// replacing this with libsecret / macOS Keychain is planned for a later release.
 /// </para>
 /// </summary>
-internal sealed class DpapiSecretStore : ISecretStore
+internal sealed class DpapiSecretStore : ISecretStore, IDisposable
 {
     private readonly string _filePath;
     private readonly SemaphoreSlim _lock = new(1, 1);
@@ -98,9 +98,14 @@ internal sealed class DpapiSecretStore : ISecretStore
             var json = Encoding.UTF8.GetString(plain);
             _cache = JsonSerializer.Deserialize<Dictionary<string, string>>(json) ?? new();
         }
-        catch (JsonException) { _cache = new(); }
-        catch (CryptographicException) { _cache = new(); }
-        catch (IOException) { _cache = new(); }
+        catch (Exception ex) when (ex is JsonException or CryptographicException or IOException or UnauthorizedAccessException)
+        {
+            // The secret file exists but cannot be read. Returning an empty cache would
+            // make the next SetAsync overwrite every stored key, so fail loudly instead.
+            throw new InvalidDataException(
+                $"Secrets file '{_filePath}' could not be read. The file was left untouched.",
+                ex);
+        }
 
         return _cache;
     }
@@ -120,20 +125,34 @@ internal sealed class DpapiSecretStore : ISecretStore
             ? ProtectedData.Protect(plain, optionalEntropy: null, DataProtectionScope.CurrentUser)
             : plain;
 
-        var tempPath = _filePath + ".tmp";
-        await File.WriteAllBytesAsync(tempPath, bytes, cancellationToken).ConfigureAwait(false);
-
-        if (!OperatingSystem.IsWindows())
+        var tempPath = _filePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
         {
-            try
-            {
-                File.SetUnixFileMode(
-                    tempPath,
-                    UnixFileMode.UserRead | UnixFileMode.UserWrite);
-            }
-            catch (PlatformNotSupportedException) { /* not reachable in practice */ }
-        }
+            await File.WriteAllBytesAsync(tempPath, bytes, cancellationToken).ConfigureAwait(false);
 
-        File.Move(tempPath, _filePath, overwrite: true);
+            if (!OperatingSystem.IsWindows())
+            {
+                try
+                {
+                    File.SetUnixFileMode(
+                        tempPath,
+                        UnixFileMode.UserRead | UnixFileMode.UserWrite);
+                }
+                catch (PlatformNotSupportedException) { /* not reachable in practice */ }
+            }
+
+            File.Move(tempPath, _filePath, overwrite: true);
+        }
+        finally
+        {
+            if (File.Exists(tempPath))
+            {
+                try { File.Delete(tempPath); }
+                catch (IOException) { /* best effort */ }
+                catch (UnauthorizedAccessException) { /* best effort */ }
+            }
+        }
     }
+
+    public void Dispose() => _lock.Dispose();
 }

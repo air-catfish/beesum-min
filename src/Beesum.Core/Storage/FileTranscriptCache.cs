@@ -7,9 +7,10 @@ namespace Beesum.Core.Storage;
 /// <summary>
 /// <see cref="ITranscriptCache"/> storing one JSON file per transcript.
 /// </summary>
-internal sealed class FileTranscriptCache : ITranscriptCache
+internal sealed class FileTranscriptCache : ITranscriptCache, IDisposable
 {
     private readonly string _directory;
+    private readonly SemaphoreSlim _lock = new(1, 1);
 
     /// <summary>Creates a cache rooted at <paramref name="directory"/>.</summary>
     public FileTranscriptCache(string directory)
@@ -46,24 +47,49 @@ internal sealed class FileTranscriptCache : ITranscriptCache
         StoragePermissions.PrivateDirectory(_directory);
 
         var path = GetPath(transcript.SourceId, transcript.Language);
-        var tempPath = path + ".tmp";
-        await using (var stream = File.Create(tempPath))
+        var tempPath = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+
+        await _lock.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
         {
-            await JsonSerializer
-                .SerializeAsync(stream, transcript, cancellationToken: cancellationToken)
-                .ConfigureAwait(false);
+            await using (var stream = File.Create(tempPath))
+            {
+                await JsonSerializer
+                    .SerializeAsync(stream, transcript, cancellationToken: cancellationToken)
+                    .ConfigureAwait(false);
+            }
+            StoragePermissions.PrivateFile(tempPath);
+            File.Move(tempPath, path, overwrite: true);
         }
-        StoragePermissions.PrivateFile(tempPath);
-        File.Move(tempPath, path, overwrite: true);
+        finally
+        {
+            if (File.Exists(tempPath))
+            {
+                try { File.Delete(tempPath); }
+                catch (IOException) { /* best effort */ }
+                catch (UnauthorizedAccessException) { /* best effort */ }
+            }
+            _lock.Release();
+        }
     }
 
     /// <inheritdoc />
-    public Task RemoveAsync(string sourceId, string language, CancellationToken cancellationToken = default)
+    public async Task RemoveAsync(
+        string sourceId,
+        string language,
+        CancellationToken cancellationToken = default)
     {
-        var path = GetPath(sourceId, language);
-        if (File.Exists(path))
-            File.Delete(path);
-        return Task.CompletedTask;
+        await _lock.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            var path = GetPath(sourceId, language);
+            if (File.Exists(path))
+                File.Delete(path);
+        }
+        finally
+        {
+            _lock.Release();
+        }
     }
 
     private string GetPath(string sourceId, string language)
@@ -85,4 +111,6 @@ internal sealed class FileTranscriptCache : ITranscriptCache
         }
         return new string(chars);
     }
+
+    public void Dispose() => _lock.Dispose();
 }

@@ -39,6 +39,7 @@ jobs:
           dotnet run --project tests/Beesum.Min.Cli.Tests -c Release --no-build
           dotnet run --project tests/Beesum.Testing.Tests -c Release --no-build
           dotnet run --project tests/Beesum.Mcp.Tests -c Release --no-build
+          dotnet run --project tests/Beesum.Samples.Tests -c Release --no-build
 
       - name: Pack
         run: bash scripts/pack.sh

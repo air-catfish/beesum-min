@@ -9,6 +9,7 @@
     <Project Path="tests/Beesum.Core.Tests/Beesum.Core.Tests.csproj" />
     <Project Path="tests/Beesum.Mcp.Tests/Beesum.Mcp.Tests.csproj" />
     <Project Path="tests/Beesum.Min.Cli.Tests/Beesum.Min.Cli.Tests.csproj" />
+    <Project Path="tests/Beesum.Samples.Tests/Beesum.Samples.Tests.csproj" />
     <Project Path="tests/Beesum.Testing.Tests/Beesum.Testing.Tests.csproj" />
   </Folder>
   <Folder Name="/samples/">

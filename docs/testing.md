@@ -4,7 +4,7 @@ No coverage badges, no “100% tested” claims. The suite is small and opiniona
 
 ## What exists
 
-- **265 tests**: Core 192, CLI 53, Testing 8, MCP 12.
+- **378 tests**: Core 262, CLI 58, Testing 8, MCP 48, Samples 2.
 - **Provider contract tests**: every `ILlmProvider` must return a stable id, a
   non-null availability, throw on a null request, and produce consistent metadata.
 - **Golden tests**: exact prompt strings for all style/format combinations and an
@@ -12,6 +12,11 @@ No coverage badges, no “100% tested” claims. The suite is small and opiniona
 - **Deterministic fuzz**: 500 pseudo-random strings into the VTT parser, plus
   monotonic timestamps and CRLF/LF equivalence.
 - **MCP protocol tests**: initialize, tools/list, tools/call, unknown methods, malformed JSON, VTT input.
+- **Facade tests**: transcript-only routing, configured providers, option
+  forwarding, expected failures, cancellation, bounded concurrency, and provider
+  ownership.
+- **Sample test**: the offline quick-start sample is executed and its exit codes
+  and output are asserted.
 - **Real boundary tests**: cancellation, timeouts, missing yt-dlp, failed chunks,
   language preference, path traversal in cache keys.
 
@@ -26,10 +31,15 @@ dotnet run --project tests\Beesum.Core.Tests
 dotnet run --project tests\Beesum.Min.Cli.Tests
 dotnet run --project tests\Beesum.Testing.Tests
 dotnet run --project tests\Beesum.Mcp.Tests
+dotnet run --project tests\Beesum.Samples.Tests
 ```
 
 CI runs the same commands on `windows-latest` and `ubuntu-latest`, with warnings
-as errors.
+as errors, and then runs the sample itself:
+
+```powershell
+dotnet run --project samples\01-quick-start -- samples\demo\smoke.vtt
+```
 
 ## What is not tested
 

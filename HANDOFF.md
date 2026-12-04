@@ -1,46 +1,60 @@
 # Handoff
 
-_Updated: 2026-12-04, after the v0.4.0 release._
+_Updated: 2026-12-04, embedding facade and published library packages._
 
 ## Status
 
-- `main` is at `1f83905`; tag `v0.4.0` is published.
-- `NuGet`, `Release`, `CI` and `CodeQL` workflows are green.
-- nuget.org accepted `beesum-min` and `beesum-mcp` 0.4.0 (index propagation can
-  lag a few minutes). GitHub Packages, the GitHub release and the GHCR images are
-  published.
-- GHCR now carries both `:latest`/`:v0.4.0` (CLI) and `:mcp`/`:v0.4.0-mcp`
-  (MCP server).
+- `main` is at `4160b0b`; tag `v0.4.0` is the latest release.
+- PR #36 (`feat/embedding-facade`) is open against `main`:
+  <https://github.com/air-catfish/beesum-min/pull/36>. Nothing is merged or
+  released from it yet.
+- The branch bumps the shared version to `0.5.0`, so the next tag (after merge)
+  releases the tools and the two libraries together.
+- Local verification: `dotnet build` 0 warnings, 378 tests green (Core 262,
+  CLI 58, Testing 8, MCP 48, Samples 2), and the offline sample runs with no
+  keys.
 
-## What shipped in v0.4.0
+## What is on PR #36
 
-- **MCP Streamable HTTP**: `beesum-mcp --http` serves the same tools at
-  `POST /mcp` (protocol 2025-03-26 / 2025-06-18), stateless, loopback-bound by
-  default, bearer token for non-loopback binds, Origin/Host checks, 1 MiB body
-  cap, 10 min request timeout, 16 concurrent requests.
-- `McpServer.HandleMessageAsync` is shared by stdio and HTTP; stdio is unchanged
-  and remains the default. `--help` documents the flags.
-- Multi-target Dockerfile (`cli` default, `mcp` target); the release workflow
-  builds and pushes both.
-- Tests: 368 total (Core 254, Mcp 48, Min.Cli 58, Testing 8), build 0 warnings.
+- **Packaging policy changed back to publishing the libraries.** `Beesum.Core`
+  and `Beesum.Testing` are produced by `scripts/pack.sh`, verified by `CI` and
+  `NuGet`, and pushed by the existing `NuGet`/`Release` loops. The
+  `beesum-min` and `beesum-mcp` tool packages keep their contents and behavior.
+  This supersedes the 0.3.0 "only the tools are published" decision.
+- **`BeesumClient` facade** in `src/Beesum.Core/BeesumClient.cs`:
+  `Create(Action<BeesumOptions>)` or `new BeesumClient(IServiceProvider)`;
+  `GetTranscriptAsync`/`GetTranscriptFromFileAsync` (always transcript-only),
+  `SummarizeAsync`/`SummarizeFileAsync` (configured provider), plus
+  `SummarizeCommand` overloads, progress, and `CancellationToken`.
+- **Offline sample** `samples/01-quick-start` now goes through the facade and is
+  covered by `tests/Beesum.Samples.Tests`, which CI runs on Windows and Linux.
+- **Docs**: `docs/embedding.md` covers package install/source references, the
+  facade and DI paths, custom `ILlmProvider`s, expected failures, cancellation,
+  concurrency (MCP HTTP accepts 16 concurrent requests; the library imposes no
+  cap), and testing with `Beesum.Testing`.
+- **Release artifacts**: version `0.5.0` in `Directory.Build.props` and
+  `src/Beesum.Mcp/.mcp/server.json`, a `docs/release-notes/v0.5.0.md` draft, and
+  `CHANGELOG.md` `[Unreleased]` entries.
 
-## What shipped in v0.3.0
+## Packaging policy
 
-- Multi-platform extraction (any yt-dlp site), SRT-only sites without ffmpeg.
-- Colorized Spectre.Console TUI, `--json` `stats`, shared `UrlPolicy`.
-- Fixes: stale `.vtt`, process-runner drain race, UTF-8 MCP stdio, Ollama
-  `num_ctx`, truncated summaries, TED concatenated WebVTT cues.
-- Real measurements: YouTube auto captions 90.1 % saved, YouTube manual 32.5 %,
-  TED 46.1 %. Only the two dotnet tools are published.
+Four packages share one version: `beesum-min` (tool), `beesum-mcp` (tool),
+`Beesum.Core` (embedding library), `Beesum.Testing` (test-only library). The
+tools stay user-facing products; the libraries are the supported embedding
+surface. `Beesum.Testing` must not appear in production dependency graphs.
 
 ## Next up
 
-1. **Promotion**: r/mcp and r/LocalLLaMA posts (60–88 % token reduction,
+1. **Merge PR #36 and release `v0.5.0`.** Follow `docs/packaging.md`: move
+   `[Unreleased]` to `[0.5.0]`, tag, and let `NuGet`/`Release` publish the four
+   packages. Verify `dotnet add package Beesum.Core --version 0.5.0` after index
+   propagation.
+2. **Promotion**: r/mcp and r/LocalLLaMA posts (60–88 % token reduction,
    local-first, stdio + HTTP), PR to awesome-mcp-servers, repo topics.
-2. **Client examples**: OpenCode/Claude HTTP config examples in
+3. **Client examples**: OpenCode/Claude HTTP config examples in
    `docs/package-readme-mcp.md`; the standard configs use `"type": "http"` or
    `"streamable-http"` depending on the client.
-3. **Small items**: `--help` in ru/en; `dotnet test` on .NET 10 SDK; tidy
+4. **Small items**: `--help` in ru/en; `dotnet test` on .NET 10 SDK; tidy
    `.aider`/`.opencode` artifacts; deploy the MkDocs site from `gh-pages`
    (no workflow currently does it).
 
@@ -48,7 +62,7 @@ _Updated: 2026-12-04, after the v0.4.0 release._
 
 - Build: `dotnet build beesum-min.slnx -p:NuGetAudit=false -m:1 -nodeReuse:false`
 - Tests: `dotnet run --project tests\Beesum.Core.Tests` (same for Mcp, Min.Cli,
-  Testing). `dotnet test` may be unavailable; see
+  Testing, Samples). `dotnet test` may be unavailable; see
   `docs/troubleshooting/vstest-low-integrity.md`.
 - yt-dlp is installed user-local under `%APPDATA%\Python\Python315\Scripts`
   (not on the default PATH). ffmpeg is not needed by the app.

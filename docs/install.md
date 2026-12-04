@@ -11,8 +11,12 @@ dotnet tool install -g beesum-mcp
 
 ## Library
 
-`Beesum.Core` is not published to NuGet; reference it from source (see
-[embedding.md](embedding.md)).
+```powershell
+dotnet add package Beesum.Core
+dotnet add package Beesum.Testing   # test projects
+```
+
+See [embedding.md](embedding.md) for the facade, DI, and custom providers.
 
 ## Docker
 

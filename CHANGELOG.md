@@ -8,9 +8,33 @@ All notable changes are documented here. The format follows
 
 ### Added
 
+- **`Beesum.Core` and `Beesum.Testing` are published to NuGet.** Both libraries
+  ship with the same version as the tools, and `scripts/pack.sh`, the `NuGet`
+  workflow and the `Release` workflow pack and publish all four packages. This
+  supersedes the 0.3.0 decision to keep the libraries source-only.
+- **`BeesumClient` facade.** `Create(Action<BeesumOptions>)` or
+  `new BeesumClient(IServiceProvider)` with `GetTranscriptAsync`,
+  `GetTranscriptFromFileAsync`, `SummarizeAsync`, and `SummarizeFileAsync`, each
+  taking a `CancellationToken`, plus `SummarizeCommand` overloads for clipping,
+  language selection, saved files, and progress. The DI path is unchanged.
+- The offline quick-start sample now uses `BeesumClient`, and a new
+  `tests/Beesum.Samples.Tests` project runs it in CI on Windows and Linux.
+- Facade tests cover transcript-only routing, configured providers, option
+  forwarding, expected failures, cancellation, concurrency, and provider
+  ownership.
+- The embedding guide now covers install, DI, custom providers, error handling,
+  cancellation, concurrency (including the MCP HTTP transport's 16-request
+  limit), and testing with `Beesum.Testing`.
 - **MCP Registry publishing.** The `MCP Registry` workflow publishes
   `io.github.air-catfish/beesum-min` to the official registry from release tags
   using GitHub OIDC (no long-lived token); this also feeds directory listings.
+
+### Changed
+
+- Packaging policy: the `beesum-min` and `beesum-mcp` tool packages keep their
+  contents and behavior; the library packages are added alongside them, not
+  bundled into them. `docs/packaging.md` and `docs/versioning.md` describe the
+  four-package release.
 
 ## [0.4.0] - 2026-12-04
 

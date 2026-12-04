@@ -489,3 +489,8 @@ $RECYCLE.BIN/
 # Package/repository icons must be tracked (the generic 'Icon' rule above ignores them)
 !assets/icon/
 !assets/icon/**
+
+AGENTS.md
+
+.opencode/
+.aider*

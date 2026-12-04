@@ -4,8 +4,8 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageId>Beesum.Core</PackageId>
     <Title>Beesum.Core</Title>
-    <Description>Transcript-first YouTube summarizer core: WebVTT parsing, yt-dlp integration, pluggable LLM providers, and a DI-friendly pipeline.</Description>
-    <PackageTags>youtube;subtitles;transcript;summarizer;yt-dlp;webvtt;ollama;llm</PackageTags>
+    <Description>Core for token-efficient transcript extraction: WebVTT parsing and cleanup, yt-dlp integration for any supported site, pluggable LLM providers, and a DI-friendly pipeline.</Description>
+    <PackageTags>youtube;subtitles;transcript;summarizer;yt-dlp;webvtt;ollama;llm;token-efficiency</PackageTags>
     <PackageIcon>beesum-min-128.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>

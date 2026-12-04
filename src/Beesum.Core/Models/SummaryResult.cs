@@ -26,4 +26,7 @@ public sealed record SummaryResult(
     /// the input did not fit the context window, so the summary may be incomplete.
     /// </summary>
     public bool Truncated { get; init; }
+
+    /// <summary>Raw-versus-cleaned transcript measurements, when the pipeline could compute them.</summary>
+    public TranscriptStats? Stats { get; init; }
 }

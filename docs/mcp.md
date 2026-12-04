@@ -1,10 +1,11 @@
 # MCP server
 
 `beesum-mcp` is a small Model Context Protocol server over stdio. Its main tool,
-`get_transcript`, downloads YouTube subtitles and returns clean, timestamped text
-so the calling model can summarize it itself. When `BEESUM_PROVIDER` selects a
-real LLM provider, two more tools appear: `summarize_url` and
-`summarize_transcript`, which run the same pipeline as the CLI.
+`get_transcript`, downloads subtitles from any site yt-dlp supports (YouTube, VK,
+Rutube, Twitch, Vimeo, …) and returns clean, timestamped text so the calling model
+can summarize it itself. When `BEESUM_PROVIDER` selects a real LLM provider, two
+more tools appear: `summarize_url` and `summarize_transcript`, which run the same
+pipeline as the CLI.
 
 ## Install and configure
 
@@ -42,7 +43,7 @@ Calling them without a provider returns an error that points to `get_transcript`
 
 | Argument | Type | Meaning |
 | --- | --- | --- |
-| `url` | string, required | YouTube URL (youtube.com, youtu.be, m.youtube.com, music.youtube.com). |
+| `url` | string, required | Video URL supported by yt-dlp: YouTube, VK, Rutube, Twitch, Vimeo, and many others. |
 | `start`, `end` | string | Optional clip range: `ss`, `mm:ss` or `hh:mm:ss`. |
 | `lang` | string | Optional subtitle language code(s), comma-separated (up to 5), e.g. `ru` or `ru,en`. Defaults to `BEESUM_SUB_LANGS`. A missing language returns the languages the video does have. |
 | `offset` | integer | Character offset into the transcript (default 0). |
@@ -55,7 +56,7 @@ longer than `limit`, the result ends with the `offset` to request next.
 
 | Argument | Type | Meaning |
 | --- | --- | --- |
-| `url` | string, required | YouTube URL. |
+| `url` | string, required | Video URL supported by yt-dlp. |
 | `style` | `historian` \| `programmer` \| `neutral` | Built-in prompt shortcut. |
 | `format` | `markdown` \| `plaintext` \| `mindmap` | Output format. |
 | `instructions` | string | Extra instructions appended to the prompt. |
@@ -84,6 +85,7 @@ to parse stderr.
 | `BEESUM_OLLAMA_MODEL` | `llama3.2` | Ollama model. |
 | `BEESUM_PROXY` | unset | Passed to yt-dlp as `--proxy`. |
 | `BEESUM_SUB_LANGS` | `en` | Comma-separated subtitle languages. |
+| `BEESUM_ALLOW_PRIVATE_URLS` | unset | Set to `1` to allow loopback, private and local-network URLs (blocked by default). |
 | `OPENAI_API_KEY` | unset | Enables the OpenAI-compatible provider. |
 | `BEESUM_OPENAI_URL` / `BEESUM_OPENAI_MODEL` | OpenAI / `gpt-4o-mini` | Override endpoint. |
 | `ANTHROPIC_API_KEY` | unset | Enables Anthropic. |
@@ -100,7 +102,11 @@ arguments or protocol messages.
 - stdout carries protocol messages only; logs go to stderr;
 - no resources, prompts, sampling, or HTTP transport.
 
-The server is meant for a local MCP client: one process, one user, one session.
+Tool arguments are model-controlled, so URLs are validated before they reach
+yt-dlp: only `http`/`https` is accepted, embedded credentials are rejected, and
+loopback, private, link-local and cloud-metadata addresses are blocked unless
+`BEESUM_ALLOW_PRIVATE_URLS=1` is set. The server is meant for a local MCP client:
+one process, one user, one session.
 
 ## Try it by hand
 

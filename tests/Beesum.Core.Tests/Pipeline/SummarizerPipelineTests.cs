@@ -90,6 +90,33 @@ public class SummarizerPipelineTests
     }
 
     [Fact]
+    public async Task RunAsync_LocalVtt_ReportsTranscriptStats()
+    {
+        var tempVtt = WriteTempVtt();
+        try
+        {
+            var pipeline = new SummarizerPipeline(
+                new InMemoryYtDlpService(),
+                Parser(),
+                new[] { new InMemoryLlmProvider() });
+
+            var result = await pipeline.RunAsync(
+                Command(localVtt: tempVtt),
+                cancellationToken: CancellationToken.None);
+
+            Assert.True(result.IsSuccess);
+            Assert.NotNull(result.Stats);
+            Assert.True(result.Stats!.RawCharacters > result.Stats.CleanCharacters);
+            Assert.Equal(2, result.Stats.CleanCharacters);
+            Assert.True(result.Stats.EstimatedRawTokens >= result.Stats.EstimatedCleanTokens);
+        }
+        finally
+        {
+            Directory.Delete(Path.GetDirectoryName(tempVtt)!, true);
+        }
+    }
+
+    [Fact]
     public async Task RunAsync_LocalVttDoesNotExist_ReturnsFailure()
     {
         var ytDlp = new InMemoryYtDlpService();

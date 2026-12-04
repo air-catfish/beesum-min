@@ -53,25 +53,59 @@ public class McpServerTests
     }
 
     [Fact]
-    public async Task GetTranscript_RejectsNonYouTubeUrls()
+    public async Task GetTranscript_RejectsNonHttpUrls()
     {
         var response = Assert.Single(await RunAsync(
             """{"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"get_transcript","arguments":{"url":"file:///etc/passwd"}}}"""));
 
         var result = response.RootElement.GetProperty("result");
         Assert.True(result.GetProperty("isError").GetBoolean());
-        Assert.Contains("YouTube", result.GetProperty("content")[0].GetProperty("text").GetString(), StringComparison.Ordinal);
+        Assert.Contains("http", result.GetProperty("content")[0].GetProperty("text").GetString(), StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
-    public async Task SummarizeUrl_RejectsNonYouTubeUrls()
+    public async Task SummarizeUrl_RejectsNonHttpUrls()
     {
         var response = Assert.Single(await RunWithProviderAsync(
             """{"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"summarize_url","arguments":{"url":"file:///etc/passwd"}}}"""));
 
         var result = response.RootElement.GetProperty("result");
         Assert.True(result.GetProperty("isError").GetBoolean());
-        Assert.Contains("YouTube", result.GetProperty("content")[0].GetProperty("text").GetString(), StringComparison.Ordinal);
+        Assert.Contains("http", result.GetProperty("content")[0].GetProperty("text").GetString(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task GetTranscript_AcceptsNonYouTubeSiteSupportedByYtDlp()
+    {
+        var fake = new CapturingYtDlp();
+
+        var response = Assert.Single(await RunWithServicesAsync(
+            services => services.AddSingleton<IYtDlpService>(fake),
+            """{"jsonrpc":"2.0","id":17,"method":"tools/call","params":{"name":"get_transcript","arguments":{"url":"https://vk.com/video-123_456"}}}"""));
+
+        Assert.True(fake.Called);
+        var result = response.RootElement.GetProperty("result");
+        Assert.True(result.GetProperty("isError").GetBoolean());
+        Assert.Contains("captured", result.GetProperty("content")[0].GetProperty("text").GetString(), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("http://127.0.0.1:9000/video")]
+    [InlineData("http://localhost:9000/video")]
+    [InlineData("http://192.168.1.10/video")]
+    [InlineData("http://169.254.169.254/latest/meta-data")]
+    public async Task GetTranscript_RejectsPrivateAddressesByDefault(string url)
+    {
+        var fake = new CapturingYtDlp();
+
+        var response = Assert.Single(await RunWithServicesAsync(
+            services => services.AddSingleton<IYtDlpService>(fake),
+            "{\"jsonrpc\":\"2.0\",\"id\":18,\"method\":\"tools/call\",\"params\":{\"name\":\"get_transcript\",\"arguments\":{\"url\":\"" + url + "\"}}}"));
+
+        Assert.False(fake.Called);
+        var result = response.RootElement.GetProperty("result");
+        Assert.True(result.GetProperty("isError").GetBoolean());
+        Assert.Contains("blocked", result.GetProperty("content")[0].GetProperty("text").GetString(), StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]

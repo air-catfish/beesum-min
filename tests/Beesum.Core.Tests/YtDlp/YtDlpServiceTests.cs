@@ -232,6 +232,29 @@ public class YtDlpServiceTests
         }
         finally { Directory.Delete(tempDir, recursive: true); }
     }
+    [Fact]
+    public async Task DownloadSubtitlesAsync_IgnoresStaleFilesFromEarlierRuns()
+    {
+        var tempDir = CreateTempDir();
+        try
+        {
+            var stale = Path.Combine(tempDir, "old123.en.vtt");
+            File.WriteAllText(stale, "WEBVTT\n\n");
+            File.SetLastWriteTimeUtc(stale, DateTime.UtcNow.AddMinutes(-10));
+
+            var runner = new InMemoryProcessRunner()
+                .EnqueueResult(0)   // yt-dlp exits successfully but produces nothing
+                .EnqueueResult(1);  // language probe for the error hint
+
+            var result = await CreateService(runner).DownloadSubtitlesAsync(Url, tempDir, CancellationToken.None);
+
+            Assert.False(result.IsSuccess);
+            Assert.Contains("No .vtt file was produced", result.ErrorMessage, StringComparison.Ordinal);
+            Assert.Null(result.FilePath);
+        }
+        finally { Directory.Delete(tempDir, recursive: true); }
+    }
+
     private static string CreateTempDir()
     {
         var dir = Path.Combine(Path.GetTempPath(), "beesum-tests-" + Guid.NewGuid().ToString("N"));

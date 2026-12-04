@@ -1,0 +1,60 @@
+﻿WEBVTT
+Kind: captions
+Language: en
+
+00:00:00.000 --> 00:00:03.800 align:start position:0%
+<00:00:00.000><c>welcome</c> <00:00:00.250><c>back</c> <00:00:00.500><c>to</c> <00:00:00.750><c>the</c> <00:00:01.000><c>channel</c>
+
+00:00:04.000 --> 00:00:07.800 align:start position:0%
+welcome back to the channel
+<00:00:04.000><c>today</c> <00:00:04.250><c>we</c> <00:00:04.500><c>look</c> <00:00:04.750><c>at</c> <00:00:05.000><c>caching</c> <00:00:05.250><c>in</c> <00:00:05.500><c>a</c> <00:00:05.750><c>small</c> <00:00:06.000><c>api</c>
+
+00:00:08.000 --> 00:00:11.800 align:start position:0%
+welcome back to the channel
+today we look at caching in a small api
+<00:00:08.000><c>a</c> <00:00:08.250><c>cache</c> <00:00:08.500><c>is</c> <00:00:08.750><c>a</c> <00:00:09.000><c>copy</c> <00:00:09.250><c>of</c> <00:00:09.500><c>a</c> <00:00:09.750><c>decision</c>
+
+00:00:12.000 --> 00:00:15.800 align:start position:0%
+today we look at caching in a small api
+a cache is a copy of a decision
+<00:00:12.000><c>and</c> <00:00:12.250><c>the</c> <00:00:12.500><c>decision</c> <00:00:12.750><c>includes</c> <00:00:13.000><c>who</c> <00:00:13.250><c>may</c> <00:00:13.500><c>see</c> <00:00:13.750><c>the</c> <00:00:14.000><c>data</c>
+
+00:00:16.000 --> 00:00:19.800 align:start position:0%
+a cache is a copy of a decision
+and the decision includes who may see the data
+<00:00:16.000><c>our</c> <00:00:16.250><c>first</c> <00:00:16.500><c>version</c> <00:00:16.750><c>cached</c> <00:00:17.000><c>every</c> <00:00:17.250><c>response</c> <00:00:17.500><c>for</c> <00:00:17.750><c>sixty</c> <00:00:18.000><c>seconds</c>
+
+00:00:20.000 --> 00:00:23.800 align:start position:0%
+and the decision includes who may see the data
+our first version cached every response for sixty seconds
+<00:00:20.000><c>it</c> <00:00:20.250><c>broke</c> <00:00:20.500><c>when</c> <00:00:20.750><c>two</c> <00:00:21.000><c>users</c> <00:00:21.250><c>asked</c> <00:00:21.500><c>with</c> <00:00:21.750><c>different</c> <00:00:22.000><c>permissions</c>
+
+00:00:24.000 --> 00:00:27.800 align:start position:0%
+our first version cached every response for sixty seconds
+it broke when two users asked with different permissions
+<00:00:24.000><c>the</c> <00:00:24.250><c>fix</c> <00:00:24.500><c>was</c> <00:00:24.750><c>to</c> <00:00:25.000><c>build</c> <00:00:25.250><c>the</c> <00:00:25.500><c>key</c> <00:00:25.750><c>from</c> <00:00:26.000><c>the</c> <00:00:26.250><c>tenant</c> <00:00:26.500><c>and</c> <00:00:26.750><c>the</c> <00:00:27.000><c>scope</c>
+
+00:00:28.000 --> 00:00:31.800 align:start position:0%
+it broke when two users asked with different permissions
+the fix was to build the key from the tenant and the scope
+<00:00:28.000><c>invalidation</c> <00:00:28.250><c>was</c> <00:00:28.500><c>the</c> <00:00:28.750><c>second</c> <00:00:29.000><c>mistake</c>
+
+00:00:32.000 --> 00:00:35.800 align:start position:0%
+the fix was to build the key from the tenant and the scope
+invalidation was the second mistake
+<00:00:32.000><c>a</c> <00:00:32.250><c>write</c> <00:00:32.500><c>can</c> <00:00:32.750><c>fail</c> <00:00:33.000><c>after</c> <00:00:33.250><c>the</c> <00:00:33.500><c>database</c> <00:00:33.750><c>commit</c>
+
+00:00:36.000 --> 00:00:39.800 align:start position:0%
+invalidation was the second mistake
+a write can fail after the database commit
+<00:00:36.000><c>so</c> <00:00:36.250><c>we</c> <00:00:36.500><c>write</c> <00:00:36.750><c>an</c> <00:00:37.000><c>outbox</c> <00:00:37.250><c>row</c> <00:00:37.500><c>in</c> <00:00:37.750><c>the</c> <00:00:38.000><c>same</c> <00:00:38.250><c>transaction</c>
+
+00:00:40.000 --> 00:00:43.800 align:start position:0%
+a write can fail after the database commit
+so we write an outbox row in the same transaction
+<00:00:40.000><c>a</c> <00:00:40.250><c>worker</c> <00:00:40.500><c>evicts</c> <00:00:40.750><c>the</c> <00:00:41.000><c>cache</c> <00:00:41.250><c>a</c> <00:00:41.500><c>moment</c> <00:00:41.750><c>later</c>
+
+00:00:44.000 --> 00:00:47.800 align:start position:0%
+so we write an outbox row in the same transaction
+a worker evicts the cache a moment later
+<00:00:44.000><c>and</c> <00:00:44.250><c>a</c> <00:00:44.500><c>short</c> <00:00:44.750><c>stale</c> <00:00:45.000><c>window</c> <00:00:45.250><c>is</c> <00:00:45.500><c>acceptable</c>

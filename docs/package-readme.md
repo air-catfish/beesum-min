@@ -1,11 +1,12 @@
 # Beesum.Core
 
-Transcript-first YouTube summarizer core for .NET 10.
+Local-first transcript extraction and summarization core for .NET 10.
 
-Beesum.Core downloads subtitles with [yt-dlp](https://github.com/yt-dlp/yt-dlp), parses
-WebVTT (including YouTube auto-generated captions), and summarizes the transcript with
-a local LLM or without an LLM at all. It ships no UI and makes no network calls during
-DI registration or startup.
+Beesum.Core downloads subtitles with [yt-dlp](https://github.com/yt-dlp/yt-dlp) from
+any site it supports (YouTube, VK, Rutube, Twitch, Vimeo, ...), parses and cleans
+WebVTT (including YouTube auto-generated rolling captions), and summarizes the
+transcript with a local LLM or without an LLM at all. It ships no UI and makes no
+network calls during DI registration or startup.
 
 ## Install
 

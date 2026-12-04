@@ -8,8 +8,8 @@
     <ToolCommandName>beesum-mcp</ToolCommandName>
     <PackageId>beesum-mcp</PackageId>
     <Title>beesum-mcp</Title>
-    <Description>MCP stdio server that gives LLM agents YouTube transcripts (get_transcript) and optional summaries. Uses yt-dlp; transcripts stay on your machine.</Description>
-    <PackageTags>mcp;mcp-server;model-context-protocol;youtube;youtube-transcript;transcript;subtitles;summarizer;yt-dlp;llm;ai-agents</PackageTags>
+    <Description>MCP stdio server that gives LLM agents clean transcripts from any yt-dlp-supported site (YouTube, VK, Rutube, Twitch, Vimeo, ...) plus optional summaries. Cleanup removes duplicated captions and markup; transcripts stay on your machine.</Description>
+    <PackageTags>mcp;mcp-server;model-context-protocol;youtube;transcript;subtitles;token-efficiency;summarizer;yt-dlp;llm;ai-agents</PackageTags>
     <PackageIcon>beesum-min-128.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>

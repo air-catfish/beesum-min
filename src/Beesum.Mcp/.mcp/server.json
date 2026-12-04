@@ -1,7 +1,7 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
   "name": "io.github.air-catfish/beesum-min",
-  "description": "Transcript-first YouTube summarizer: download subtitles, keep the transcript local, or summarize through a configured provider.",
+  "description": "Clean transcripts from any yt-dlp site for LLM agents; optional summaries.",
   "version": "0.2.3",
   "packages": [
     {
@@ -26,6 +26,12 @@
           "format": "string",
           "isRequired": false,
           "default": "en"
+        },
+        {
+          "name": "BEESUM_ALLOW_PRIVATE_URLS",
+          "description": "Set to 1 to allow loopback, private and local-network URLs. Blocked by default because tool arguments are model-controlled.",
+          "format": "string",
+          "isRequired": false
         },
         {
           "name": "BEESUM_PROXY",

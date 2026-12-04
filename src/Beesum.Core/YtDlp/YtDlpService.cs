@@ -4,6 +4,7 @@ using Beesum.Core.Abstractions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Beesum.Core.Models;
+using Beesum.Core.Net;
 
 namespace Beesum.Core.YtDlp;
 
@@ -60,7 +61,7 @@ internal sealed class YtDlpService : IYtDlpService
         string url,
         CancellationToken cancellationToken = default)
     {
-        if (!IsHttpUrl(url)) return null;
+        if (!IsSupportedUrl(url)) return null;
 
         var resolution = await SafeResolveAsync(cancellationToken).ConfigureAwait(false);
         if (resolution is null) return null;
@@ -228,8 +229,8 @@ internal sealed class YtDlpService : IYtDlpService
     {
         if (string.IsNullOrWhiteSpace(url))
             return new SubtitleDownloadResult(false, ErrorMessage: "URL is empty.");
-        if (!IsHttpUrl(url))
-            return new SubtitleDownloadResult(false, ErrorMessage: "Only http(s) URLs are supported.");
+        if (!UrlPolicy.TryValidate(url, UrlPolicyOptions.LocalUser, out _, out var urlError))
+            return new SubtitleDownloadResult(false, ErrorMessage: urlError);
         if (string.IsNullOrWhiteSpace(outputDirectory))
             return new SubtitleDownloadResult(false, ErrorMessage: "Output directory is empty.");
 
@@ -257,6 +258,12 @@ internal sealed class YtDlpService : IYtDlpService
 
         Directory.CreateDirectory(outputDirectory);
 
+        // A persistent subtitle directory may already contain files from earlier runs.
+        // Only files written by this invocation are eligible, so a failed download can
+        // never silently return another video's transcript.
+        var startTime = DateTime.UtcNow.AddSeconds(-2); // tolerate coarse file-system timestamps
+        var existingFiles = SnapshotSubtitleFiles(outputDirectory);
+
         var args = new List<string>
         {
             "--write-subs",
@@ -265,6 +272,7 @@ internal sealed class YtDlpService : IYtDlpService
             "--sub-langs", string.Join(",", selectors),
             "--skip-download",
             "--no-playlist",
+            "--force-overwrites",
             "-o", "%(id)s.%(ext)s",
         };
         args.AddRange(_extraArgs);
@@ -302,13 +310,11 @@ internal sealed class YtDlpService : IYtDlpService
             return new SubtitleDownloadResult(false, ErrorMessage: err);
         }
 
-        var vttFiles = Directory
-            .EnumerateFiles(outputDirectory, "*.vtt", SearchOption.TopDirectoryOnly)
-            .ToList();
+        var vttFiles = FindProducedSubtitleFiles(outputDirectory, existingFiles, startTime);
         var vttFile = SelectSubtitleFile(vttFiles, selectors);
         if (vttFile is null)
         {
-            _logger.LogWarning("yt-dlp produced no .vtt file.");
+            _logger.LogWarning("yt-dlp produced no new .vtt file.");
             var hint = await DescribeAvailableLanguagesAsync(resolution.Path, url, selectors, cancellationToken)
                 .ConfigureAwait(false);
             return new SubtitleDownloadResult(false, ErrorMessage: "No .vtt file was produced." + hint);
@@ -412,9 +418,32 @@ internal sealed class YtDlpService : IYtDlpService
         return $" No subtitles for '{asked}'. Available: {string.Join("; ", parts)}. Pass one of these as the language.";
     }
 
-    private static bool IsHttpUrl(string value) =>
-        Uri.TryCreate(value, UriKind.Absolute, out var uri) &&
-        uri.Scheme is "http" or "https";
+    private static bool IsSupportedUrl(string value) =>
+        UrlPolicy.TryValidate(value, UrlPolicyOptions.LocalUser, out _, out _);
+
+    /// <summary>Absolute paths of the <c>.vtt</c> files that already existed before a run.</summary>
+    private static HashSet<string> SnapshotSubtitleFiles(string directory) =>
+        Directory.EnumerateFiles(directory, "*.vtt", SearchOption.TopDirectoryOnly)
+            .Select(Path.GetFullPath)
+            .ToHashSet(PathComparer);
+
+    /// <summary>
+    /// Returns the <c>.vtt</c> files written by the current invocation: new names, or
+    /// existing names whose timestamp is not older than the run.
+    /// </summary>
+    private static List<string> FindProducedSubtitleFiles(
+        string directory,
+        HashSet<string> existingFiles,
+        DateTime startTimeUtc) =>
+        Directory.EnumerateFiles(directory, "*.vtt", SearchOption.TopDirectoryOnly)
+            .Select(Path.GetFullPath)
+            .Where(path =>
+                !existingFiles.Contains(path) ||
+                File.GetLastWriteTimeUtc(path) >= startTimeUtc)
+            .ToList();
+
+    private static readonly StringComparer PathComparer =
+        OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
 
     private async Task<YtDlpResolution?> SafeResolveAsync(CancellationToken cancellationToken)
     {

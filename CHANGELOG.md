@@ -8,6 +8,20 @@ All notable changes are documented here. The format follows
 
 ### Added
 
+- **Any yt-dlp site, not just YouTube.** The CLI and `beesum-mcp` accept any
+  absolute `http(s)` URL that yt-dlp supports (VK, Rutube, Twitch, Vimeo, …).
+  MCP tool descriptions and instructions were updated accordingly.
+- **Interactive TUI on Spectre.Console.** Rounded panels, a live stage spinner and
+  a raw-vs-cleaned token-savings table. It turns itself off when stdout/stderr is
+  redirected and for `--json`, `--jsonl` and `--batch`; `BEESUM_NO_TUI=1` forces
+  it off. The summary itself still goes to stdout only.
+- **Transcript statistics.** `SummaryResult.Stats` reports raw and cleaned
+  characters/lines, the saved percentage and estimated token counts. `--json`
+  exposes the same data as a new `stats` object.
+- **`Beesum.Core.Net.UrlPolicy`**: shared URL validation for untrusted callers
+  (scheme, embedded credentials, loopback/private/link-local/metadata addresses).
+- Ctrl+C now cancels the running pipeline and exits with code `130`; the TUI
+  spinner is cleaned up first.
 - `SummaryResult.Truncated`: providers report when a reply hit its output limit
   (`stop_reason: max_tokens`, `finish_reason: length`, `finishReason: MAX_TOKENS`,
   `done_reason: length`) or when an Ollama prompt filled the context window. The CLI
@@ -28,6 +42,12 @@ All notable changes are documented here. The format follows
 
 ### Fixed
 
+- The process runner now drains redirected stdout/stderr after the child exits, so
+  large `--dump-json` output can no longer be truncated by a race with the
+  asynchronous readers.
+- A persistent subtitle directory can no longer supply a stale `.vtt` file when a
+  download fails: only files written by the current run are considered, and
+  `--force-overwrites` keeps repeated runs honest.
 - `beesum-mcp` reads and writes UTF-8 on stdin/stdout explicitly instead of using the
   console code page, which could garble non-ASCII text on Windows.
 - `Beesum.Testing` is no longer packed or published (test doubles for this repo only).
@@ -36,6 +56,11 @@ All notable changes are documented here. The format follows
 
 ### Changed
 
+- MCP: tool URLs are no longer limited to YouTube hosts; the shared URL policy
+  rejects non-http(s) schemes and embedded credentials (see Security).
+- `--json` output gains an additive `stats` field; existing fields are unchanged.
+- The TUI stats table falls back to a single readable line on narrow terminals, and
+  the console switches to UTF-8 so box drawing renders on Windows code pages.
 - MCP: with the default `transcript-only` provider the server lists only
   `get_transcript`; `summarize_url` and `summarize_transcript` appear only when
   `BEESUM_PROVIDER` selects a real LLM provider. Server instructions now point
@@ -50,6 +75,14 @@ All notable changes are documented here. The format follows
 - `beesum-mcp` package: README rewritten around `get_transcript` and now carries
   the `mcp-name` marker the MCP Registry checks; `server.json` documents the
   environment variables; richer description, tags and release-notes link.
+
+### Security
+
+- MCP tool URLs must be `http(s)`; embedded credentials are rejected, and
+  loopback, private, link-local and cloud-metadata addresses are blocked by
+  default. `BEESUM_ALLOW_PRIVATE_URLS=1` explicitly opts in for local setups.
+  Cloud metadata host names (`metadata.goog`, `metadata.google.internal`,
+  `instance-data`, ...) are always rejected.
 
 ## [0.2.3] - 2026-11-09
 

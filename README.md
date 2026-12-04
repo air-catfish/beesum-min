@@ -2,51 +2,92 @@
 
 ![beesum-min](docs/logo.png)
 
-**Transcript-first YouTube summarizer for the terminal: yt-dlp + WebVTT + local or API LLMs.**
+**Local-first CLI & MCP server for token-efficient transcript extraction and AI
+summarization.** yt-dlp + WebVTT + local or cloud LLMs. Works with YouTube, VK,
+Rutube, Twitch, Vimeo and any other site yt-dlp supports.
 
 [![CI](https://github.com/air-catfish/beesum-min/actions/workflows/ci.yml/badge.svg)](https://github.com/air-catfish/beesum-min/actions/workflows/ci.yml)
 [![NuGet](https://img.shields.io/nuget/v/beesum-min.svg)](https://www.nuget.org/packages/beesum-min)
 [![License: MIT](https://img.shields.io/badge/license-MIT-d71920.svg)](LICENSE)
 
-Downloads YouTube subtitles with yt-dlp, parses WebVTT, and prints a clean
-transcript or a summary. `transcript-only` is the default: it never sends the
-transcript anywhere. Ollama stays local; cloud providers are opt-in.
+Auto-generated captions are noisy: YouTube's rolling window repeats every line
+two or three times and wraps words in timing tags. beesum-min strips the markup,
+drops the duplicates, and only then hands the text to a model. The bundled
+YouTube-style sample shrinks from **4,326 to 529 characters (87.8 %)** — about
+**1,442 → 177 estimated tokens**:
+
+| Artifact | Lines | Chars | ~Tokens |
+| --- | ---: | ---: | ---: |
+| Raw subtitles (`samples/demo/auto-captions.vtt`) | 61 | 4,326 | 1,442 |
+| Cleaned transcript | 12 | 529 | 177 |
+| **Saved** | | **87.8 %** | **87.7 %** |
+
+`transcript-only` is the default and never sends anything anywhere. Ollama stays
+local; cloud providers are opt-in. Run `--json` on your own videos to see the
+same numbers.
 
 <img src="docs/demos/real-video.gif" width="760" alt="beesum-min on a 3blue1brown video">
+
+## Features
+
+- **Any yt-dlp site** — YouTube, VK, Rutube, Twitch, Vimeo, …; `--local-vtt` and
+  `--stdin` cover everything else.
+- **Deterministic cleanup** — inline tag stripping, HTML entity decoding,
+  rolling-window deduplication, 15-minute markers, cue settings.
+- **Interactive TUI** — rounded panels, a live stage spinner and a token-savings
+  table. Automatically disabled when stdout/stderr is redirected, and for
+  `--json`, `--jsonl` and `--batch`; `BEESUM_NO_TUI=1` forces it off.
+- **MCP server** (`beesum-mcp`) — `get_transcript` with `offset`/`limit`, time
+  clipping and prompt-injection-aware output; `summarize_url` and
+  `summarize_transcript` appear when an LLM provider is configured.
+- **Local first** — Ollama out of the box; OpenAI, Anthropic and Gemini are
+  opt-in and read keys from the environment or the platform secret store.
 
 ## Install
 
 ```bash
 dotnet tool install -g beesum-min
+dotnet tool install -g beesum-mcp   # optional MCP server
 ```
+
+`yt-dlp` must be available in `PATH`, in `tools/` next to the app, or via
+`--yt-dlp`. `beesum-min doctor` checks the whole setup.
 
 ## Run
 
-Local sample, no network:
-
 ```bash
-beesum-min --local-vtt samples/demo/smoke.vtt --timestamps
-```
+# Clean transcript, no model call
+beesum-min "https://www.youtube.com/watch?v=..." --timestamps
 
-```text
-[00:00:00] Hello world
-[00:00:02] This is a smoke test.
-```
+# Summary with local Ollama
+beesum-min "https://vk.com/video-..." --provider ollama --ollama-model qwen3:1.7b
 
-A real video:
-
-```bash
+# JSON for scripts and agents (includes the token-savings stats)
 beesum-min "https://www.youtube.com/watch?v=..." --json
 ```
 
-`--from/--to`, `--save-vtt`, `--save-transcript`, `--timestamps`,
-`--format mindmap`, `--stdin`, `--batch` — see `--help`.
+`--from/--to`, `--save-vtt`, `--save-transcript`, `--format mindmap`, `--stdin`
+and `--batch` — see [CLI docs](docs/cli.md) or `--help`.
 
-Check the local setup:
+## MCP
 
-```bash
-beesum-min doctor
+```json
+{
+  "mcpServers": {
+    "beesum-min": {
+      "command": "beesum-mcp",
+      "env": {
+        "BEESUM_PROVIDER": "transcript-only"
+      }
+    }
+  }
+}
 ```
+
+`get_transcript` accepts any http(s) URL yt-dlp supports. Loopback, private and
+link-local addresses are blocked by default because tool arguments are
+model-controlled; set `BEESUM_ALLOW_PRIVATE_URLS=1` to opt in. See
+[MCP docs](docs/mcp.md).
 
 ## Source
 
@@ -58,13 +99,14 @@ dotnet run --project src/Beesum.Min.Cli -- --local-vtt samples/demo/talk.vtt
 ## Docs
 
 - [Docs site](https://air-catfish.github.io/beesum-min/)
-- [Install](docs/install.md) · [CLI](docs/cli.md) · [MCP](docs/mcp.md)
+- [Install](docs/install.md) · [CLI](docs/cli.md) · [MCP](docs/mcp.md) · [JSON](docs/json-output.md)
 - [Library](docs/embedding.md) · [Security](SECURITY.md)
 
 ## Disclaimer
 
 The tool uses `yt-dlp` to download subtitles. You are responsible for complying
-with YouTube's terms and with the rights of the content you process.
+with the terms of the sites you use and with the rights of the content you
+process.
 
 ## License
 

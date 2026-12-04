@@ -1,13 +1,13 @@
 # CLI
 
 ```powershell
-# Transcript only
-beesum-min "https://www.youtube.com/watch?v=..." 
+# Transcript only (any yt-dlp site: YouTube, VK, Rutube, Twitch, Vimeo, ...)
+beesum-min "https://www.youtube.com/watch?v=..."
 
 # Local Ollama
 beesum-min "..." --provider ollama --ollama-model qwen3:1.7b --format markdown
 
-# JSON for scripts
+# JSON for scripts (includes the raw-vs-cleaned token savings)
 beesum-min "..." --json
 
 # Clip and save
@@ -20,6 +20,14 @@ Get-Content captions.vtt | beesum-min --stdin --input vtt --timestamps
 # Batch
 beesum-min --batch urls.txt --jsonl
 ```
+
+## Interactive UI
+
+On a real terminal the CLI draws a rounded header, a live stage spinner and a
+token-savings table (raw `.vtt` versus the cleaned transcript). The summary
+itself stays on stdout, so pipes keep working. The UI is disabled when stdout or
+stderr is redirected, and for `--json`, `--jsonl` and `--batch`; set
+`BEESUM_NO_TUI=1` to force it off.
 
 ## Flags
 
@@ -41,7 +49,8 @@ beesum-min --batch urls.txt --jsonl
 | `--no-chunk` | disable map-reduce chunking |
 | `--proxy` | passed to yt-dlp |
 
-Progress goes to stderr; stdout is the result (or JSON).
+Progress goes to stderr; stdout is the result (or JSON). The first Ctrl+C cancels the
+pipeline and exits with code `130`; a second one terminates immediately.
 
 ## Doctor
 

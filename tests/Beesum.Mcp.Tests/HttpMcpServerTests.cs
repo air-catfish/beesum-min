@@ -145,14 +145,15 @@ public class HttpMcpServerTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
-    [Fact]
-    public async Task ForeignHost_Returns403()
-    {
-        await using var server = TestServer.Start();
-        using var response = await PostAsync(server.Client, InitializeJson, host: "attacker.example");
-
-        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-    }
+    [Theory]
+    [InlineData("127.0.0.1", true, true)]
+    [InlineData("localhost", true, true)]
+    [InlineData("[::1]", true, true)]
+    [InlineData("attacker.example", true, false)]
+    [InlineData("attacker.example", false, true)]
+    [InlineData("", true, false)]
+    public void HostCheck_OnlyRestrictsLoopbackListeners(string host, bool loopback, bool expected) =>
+        Assert.Equal(expected, HttpMcpServer.IsHostAllowed(host, loopback));
 
     [Fact]
     public async Task ThirtyTwoConcurrentRequests_AllComplete()
@@ -179,8 +180,7 @@ public class HttpMcpServerTests
         string? token = null,
         string path = "mcp",
         string? origin = null,
-        string? protocolVersion = null,
-        string? host = null)
+        string? protocolVersion = null)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, path);
         request.Content = new StringContent(json, Encoding.UTF8, "application/json");
@@ -192,8 +192,6 @@ public class HttpMcpServerTests
             request.Headers.TryAddWithoutValidation("Origin", origin);
         if (protocolVersion is not null)
             request.Headers.TryAddWithoutValidation("MCP-Protocol-Version", protocolVersion);
-        if (host is not null)
-            request.Headers.Host = host;
 
         return await client.SendAsync(request);
     }

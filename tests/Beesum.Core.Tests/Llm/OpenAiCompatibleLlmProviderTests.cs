@@ -141,17 +141,35 @@ public class OpenAiCompatibleLlmProviderTests
     }
 
     [Fact]
-    public async Task SummarizeAsync_RateLimited_ReturnsFailureWith429()
+    public async Task SummarizeAsync_RateLimited_RetriesAndSucceeds()
     {
-        var handler = new InMemoryHttpMessageHandler().EnqueueJson(
-            """{"error":"slow down"}""",
-            statusCode: (int)HttpStatusCode.TooManyRequests);
+        const string body = """{"model":"gpt-test","choices":[{"message":{"content":"ok"}}]}""";
+        var handler = new InMemoryHttpMessageHandler()
+            .EnqueueJson("{}", statusCode: (int)HttpStatusCode.TooManyRequests)
+            .EnqueueJson(body);
+
+        var result = await CreateProvider(handler)
+            .SummarizeAsync(CreateRequest(), CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal("ok", result.Content);
+        Assert.Equal(2, handler.Requests.Count);
+    }
+
+    [Fact]
+    public async Task SummarizeAsync_RateLimited_ExhaustsRetriesAndReturns429()
+    {
+        var handler = new InMemoryHttpMessageHandler()
+            .EnqueueJson("""{"error":"slow down"}""", statusCode: (int)HttpStatusCode.TooManyRequests)
+            .EnqueueJson("""{"error":"slow down"}""", statusCode: (int)HttpStatusCode.TooManyRequests)
+            .EnqueueJson("""{"error":"slow down"}""", statusCode: (int)HttpStatusCode.TooManyRequests);
 
         var result = await CreateProvider(handler)
             .SummarizeAsync(CreateRequest(), CancellationToken.None);
 
         Assert.False(result.IsSuccess);
         Assert.Contains("429", result.ErrorMessage, StringComparison.Ordinal);
+        Assert.Equal(3, handler.Requests.Count);
     }
 
     [Fact]

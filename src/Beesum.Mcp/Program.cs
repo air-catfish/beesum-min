@@ -35,11 +35,12 @@ var server = new McpServer(
     provider.GetRequiredService<ISummarizerPipelineFactory>(),
     provider.GetRequiredService<ISubtitleParser>(),
     McpOptions.DefaultProvider,
-    McpOptions.UrlPolicy);
+    McpOptions.UrlPolicy,
+    logger: new StderrLogger<McpServer>());
 
 if (httpOptions.Enabled)
 {
-    using var http = new HttpMcpServer(server, httpOptions);
+    using var http = new HttpMcpServer(server, httpOptions, new StderrLogger<HttpMcpServer>());
     try
     {
         http.Start();

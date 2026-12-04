@@ -31,17 +31,23 @@ internal static class Doctor
         var resolver = services.GetRequiredService<IYtDlpPathResolver>();
 
         YtDlpResolution? resolution = null;
+        string? resolverError = null;
         try
         {
             resolution = await resolver.ResolveAsync(cancellationToken).ConfigureAwait(false);
         }
+        catch (OperationCanceledException) { throw; }
         catch (Exception ex)
         {
-            checks.Add(new("yt-dlp", DoctorStatus.Fail, ex.Message));
+            resolverError = ex.Message;
         }
 
         string? ytDlpVersion = null;
-        if (resolution is null)
+        if (resolverError is not null)
+        {
+            checks.Add(new("yt-dlp", DoctorStatus.Fail, resolverError));
+        }
+        else if (resolution is null)
         {
             checks.Add(new("yt-dlp", DoctorStatus.Fail, "not found; install it or pass --yt-dlp"));
         }
@@ -64,7 +70,7 @@ internal static class Doctor
         checks.Add(ollama);
 
         var provider = CliConfiguration.NormalizeProvider(options.Provider);
-        checks.Add(ProviderKeyCheck(provider));
+        checks.Add(ProviderKeyCheck(provider, options.ApiKeyEnv));
 
         if (options.CheckUpdates)
         {
@@ -136,6 +142,7 @@ internal static class Doctor
         {
             return null;
         }
+        catch (OperationCanceledException) { throw; }
         catch (Exception)
         {
             return null;
@@ -189,21 +196,23 @@ internal static class Doctor
         {
             return new DoctorCheck("ollama", DoctorStatus.Warn, "timed out");
         }
+        catch (OperationCanceledException) { throw; }
         catch (Exception ex)
         {
             return new DoctorCheck("ollama", DoctorStatus.Warn, ex.Message);
         }
     }
 
-    private static DoctorCheck ProviderKeyCheck(string provider)
+    private static DoctorCheck ProviderKeyCheck(string provider, string? keyVariableOverride)
     {
-        var variable = provider switch
+        var defaultVariable = provider switch
         {
             "openai-compatible" => "OPENAI_API_KEY",
             "anthropic" => "ANTHROPIC_API_KEY",
             "gemini" => "GEMINI_API_KEY",
             _ => null,
         };
+        var variable = defaultVariable is null ? null : keyVariableOverride ?? defaultVariable;
 
         if (variable is null)
             return new DoctorCheck("provider", DoctorStatus.Ok, $"{provider} needs no key");
@@ -240,6 +249,7 @@ internal static class Doctor
                 checks.Add(new DoctorCheck("updates", DoctorStatus.Ok, $"beesum-min {CliVersion.Value} is current"));
             }
         }
+        catch (OperationCanceledException) { throw; }
         catch (Exception ex)
         {
             checks.Add(new DoctorCheck("updates", DoctorStatus.Warn, ex.Message));
@@ -258,6 +268,7 @@ internal static class Doctor
                         $"yt-dlp {ytDlpVersion} -> {latest}"));
                 }
             }
+            catch (OperationCanceledException) { throw; }
             catch (Exception ex)
             {
                 checks.Add(new DoctorCheck("updates", DoctorStatus.Warn, ex.Message));

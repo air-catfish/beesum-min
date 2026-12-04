@@ -89,7 +89,11 @@ internal sealed class YtDlpService : IYtDlpService
             if (cancellationToken.IsCancellationRequested) throw;
             return null;
         }
-        catch (Exception) { return null; }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "yt-dlp info lookup failed.");
+            return null;
+        }
 
         if (result.ExitCode != 0 || string.IsNullOrWhiteSpace(result.StandardOutput))
             return null;
@@ -300,7 +304,8 @@ internal sealed class YtDlpService : IYtDlpService
         }
         catch (Exception ex)
         {
-            return new SubtitleDownloadResult(false, ErrorMessage: ex.Message);
+            _logger.LogWarning(ex, "yt-dlp subtitle download could not be started.");
+            return new SubtitleDownloadResult(false, ErrorMessage: SanitizeProcessError(ex.Message));
         }
 
         if (result.ExitCode != 0)
@@ -308,7 +313,7 @@ internal sealed class YtDlpService : IYtDlpService
             _logger.LogWarning("yt-dlp subtitle download failed with exit code {ExitCode}.", result.ExitCode);
             var err = string.IsNullOrWhiteSpace(result.StandardError)
                 ? $"yt-dlp exited with code {result.ExitCode}."
-                : result.StandardError.Trim();
+                : SanitizeProcessError(result.StandardError);
             return new SubtitleDownloadResult(false, ErrorMessage: err);
         }
 
@@ -509,6 +514,12 @@ internal sealed class YtDlpService : IYtDlpService
             @"(\d{2}:\d{2}:\d{2}),(\d{3})",
             "$1.$2");
         return "WEBVTT\n\n" + timestamps;
+    }
+
+    private static string SanitizeProcessError(string value)
+    {
+        var cleaned = Regex.Replace(value, @"\x1B\[[0-9;]*[A-Za-z]", string.Empty).Trim();
+        return cleaned.Length <= 300 ? cleaned : cleaned[..300] + "...";
     }
 
     /// <summary>

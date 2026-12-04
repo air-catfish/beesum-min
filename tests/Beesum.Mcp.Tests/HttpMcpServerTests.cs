@@ -136,6 +136,44 @@ public class HttpMcpServerTests
         Assert.Equal(HttpStatusCode.UnsupportedMediaType, response.StatusCode);
     }
 
+    [Fact]
+    public async Task LoopbackOrigin_IsAccepted()
+    {
+        await using var server = TestServer.Start();
+        using var response = await PostAsync(server.Client, InitializeJson, origin: "http://127.0.0.1:1234");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("127.0.0.1", true, true)]
+    [InlineData("localhost", true, true)]
+    [InlineData("[::1]", true, true)]
+    [InlineData("attacker.example", true, false)]
+    [InlineData("attacker.example", false, true)]
+    [InlineData("", true, false)]
+    public void HostCheck_OnlyRestrictsLoopbackListeners(string host, bool loopback, bool expected) =>
+        Assert.Equal(expected, HttpMcpServer.IsHostAllowed(host, loopback));
+
+    [Fact]
+    public async Task ThirtyTwoConcurrentRequests_AllComplete()
+    {
+        await using var server = TestServer.Start();
+
+        var responses = await Task.WhenAll(Enumerable.Range(0, 32).Select(_ =>
+            PostAsync(server.Client, """{"jsonrpc":"2.0","id":2,"method":"tools/list"}""")));
+
+        try
+        {
+            Assert.All(responses, response => Assert.Equal(HttpStatusCode.OK, response.StatusCode));
+        }
+        finally
+        {
+            foreach (var response in responses)
+                response.Dispose();
+        }
+    }
+
     private static async Task<HttpResponseMessage> PostAsync(
         HttpClient client,
         string json,

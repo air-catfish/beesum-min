@@ -1,7 +1,10 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Beesum.Core.Abstractions;
 using Beesum.Core.Models;
 using Beesum.Core.Net;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Beesum.Mcp;
 
@@ -32,6 +35,7 @@ internal sealed class McpServer
     private readonly string _defaultProvider;
     private readonly bool _summarizeEnabled;
     private readonly UrlPolicyOptions _urlPolicy;
+    private readonly ILogger<McpServer> _logger;
 
     public static string Version { get; } =
         typeof(McpServer).Assembly.GetName().Version is { } version
@@ -42,7 +46,8 @@ internal sealed class McpServer
         ISummarizerPipelineFactory pipelines,
         ISubtitleParser parser,
         string defaultProvider = "transcript-only",
-        UrlPolicyOptions? urlPolicy = null)
+        UrlPolicyOptions? urlPolicy = null,
+        ILogger<McpServer>? logger = null)
     {
         ArgumentNullException.ThrowIfNull(pipelines);
         ArgumentNullException.ThrowIfNull(parser);
@@ -53,6 +58,7 @@ internal sealed class McpServer
         _defaultProvider = defaultProvider;
         _summarizeEnabled = !string.Equals(defaultProvider, "transcript-only", StringComparison.Ordinal);
         _urlPolicy = urlPolicy ?? UrlPolicyOptions.UntrustedClient;
+        _logger = logger ?? NullLogger<McpServer>.Instance;
     }
 
     public async Task RunAsync(TextReader input, TextWriter output, CancellationToken cancellationToken)
@@ -75,8 +81,8 @@ internal sealed class McpServer
             if (message.ShouldExit) return;
             if (message.ResponseJson is null) continue;
 
-            await output.WriteLineAsync(message.ResponseJson).ConfigureAwait(false);
-            await output.FlushAsync().ConfigureAwait(false);
+            await output.WriteLineAsync(message.ResponseJson.AsMemory(), cancellationToken).ConfigureAwait(false);
+            await output.FlushAsync(cancellationToken).ConfigureAwait(false);
         }
     }
 
@@ -448,8 +454,19 @@ internal sealed class McpServer
         }
         catch (Exception ex)
         {
-            return new ToolOutcome($"Tool failed: {ex.Message}", IsError: true);
+            _logger.LogError(ex, "Tool {Tool} failed.", name);
+            return new ToolOutcome(SanitizeError(ex), IsError: true);
         }
+    }
+
+    private static string SanitizeError(Exception exception)
+    {
+        var message = Regex.Replace(exception.Message, @"\x1B\[[0-9;]*[A-Za-z]", string.Empty)
+            .ReplaceLineEndings(" ")
+            .Trim();
+        if (message.Length > 300)
+            message = message[..300] + "...";
+        return "Tool failed: " + message;
     }
 
     private async Task<ToolOutcome> SummarizeUrlAsync(JsonElement? arguments, CancellationToken cancellationToken)
@@ -534,7 +551,10 @@ internal sealed class McpServer
             return new ToolOutcome(result.ErrorMessage ?? "Transcript download failed.", IsError: true);
 
         var text = result.Content;
-        if (offset >= text.Length && text.Length > 0)
+        if (text.Length == 0)
+            return new ToolOutcome("The transcript is empty.", IsError: true);
+
+        if (offset >= text.Length)
             return new ToolOutcome($"offset {offset} is past the transcript length {text.Length}.", IsError: true);
 
         var slice = text.Substring(offset, Math.Min(limit, text.Length - offset));

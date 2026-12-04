@@ -1,4 +1,5 @@
 using Beesum.Core;
+using Beesum.Core.Llm;
 using Beesum.Core.Net;
 
 namespace Beesum.Mcp;
@@ -6,10 +7,16 @@ namespace Beesum.Mcp;
 /// <summary>Environment-driven configuration for the MCP server.</summary>
 internal static class McpOptions
 {
-    public static string DefaultProvider =>
-        Environment.GetEnvironmentVariable("BEESUM_PROVIDER") is { Length: > 0 } value
-            ? value
-            : "transcript-only";
+    public static string DefaultProvider
+    {
+        get
+        {
+            var configured = Environment.GetEnvironmentVariable("BEESUM_PROVIDER");
+            return string.IsNullOrWhiteSpace(configured)
+                ? ProviderIds.TranscriptOnly
+                : ProviderIds.Normalize(configured);
+        }
+    }
 
     /// <summary>
     /// URL policy for tool arguments. Tool calls are model-controlled, so loopback,

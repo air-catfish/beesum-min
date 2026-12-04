@@ -1,3 +1,5 @@
+using Beesum.Core.Llm;
+
 namespace Beesum.Min.Cli;
 
 /// <summary>Turns CLI options into provider settings. Kept out of <c>Program</c> so it can be tested.</summary>
@@ -44,17 +46,8 @@ internal static class CliConfiguration
         return new CliConfigurationResult(providerId, baseUrl, model, apiKey, options.MaxTokens);
     }
 
-    public static string NormalizeProvider(string provider)
-    {
-        var id = provider.ToLowerInvariant();
-        return id switch
-        {
-            "openai" => "openai-compatible",
-            "claude" => "anthropic",
-            "google" => "gemini",
-            _ => id,
-        };
-    }
+    public static string NormalizeProvider(string provider) =>
+        ProviderIds.Normalize(provider);
 
     private static (string BaseUrl, string Model, string KeyVariable)? GetDefaults(string provider) =>
         provider switch

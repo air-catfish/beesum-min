@@ -10,9 +10,9 @@ _Updated: 2026-12-04, Phase 1 audit and Phase 2 P0/P1 fixes._
   released from it yet.
 - The branch bumps the shared version to `0.5.0`, so the next tag (after merge)
   releases the tools and the two libraries together.
-- Local verification: `dotnet build` 0 warnings, **407 tests green** (Core 284,
-  MCP 54, CLI 59, Testing 8, Samples 2), `dotnet format --verify-no-changes`
-  passes, and production line coverage is **76.76 %** (floor 70 %).
+- Local verification: `dotnet build` 0 warnings, **412 tests green** (Core 284,
+  MCP 59, CLI 59, Testing 8, Samples 2), `dotnet format --verify-no-changes`
+  passes, and production line coverage is **76.70 %** (floor 70 %).
 - The Phase 1 audit is in `docs/quality-audit.md`. The Phase 2 fixes are stacked
   on `docs/quality-audit` (PR #37): PR #38 (storage), #39 (subtitle selection),
   #40 (MCP/providers), #41 (CI/tests), #42 (docs). Merge in that order.

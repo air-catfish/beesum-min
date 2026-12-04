@@ -20,9 +20,9 @@ The P0 and most P1 findings were implemented as a stack of small PRs on top of
 | [#41](https://github.com/air-catfish/beesum-min/pull/41) | `phase2/ci-tests` | P1-4, P1-5 (partial): format gate, coverage floor, HTTP concurrency/Host/Origin, pagination, cancellation, storage concurrency |
 | [#42](https://github.com/air-catfish/beesum-min/pull/42) | `phase2/docs` | P1-11, P2-12: docs accuracy, compact README, CONTRIBUTING, HANDOFF/CHANGELOG |
 
-Verification after the stack: **407 tests green** (Core 284, MCP 54, CLI 59,
+Verification after the stack: **412 tests green** (Core 284, MCP 59, CLI 59,
 Testing 8, Samples 2), **build 0 warnings**, **`dotnet format --verify-no-changes`
-passes**, and the new coverage script reports **76.76 % production line
+passes**, and the new coverage script reports **76.70 % production line
 coverage** (floor 70 %). Both gates run in CI.
 
 Still open: **P1-10** (CJK token estimate / surrogate-safe chunk cuts) and

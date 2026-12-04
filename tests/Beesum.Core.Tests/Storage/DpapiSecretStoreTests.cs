@@ -65,14 +65,34 @@ public class DpapiSecretStoreTests
     }
 
     [Fact]
-    public async Task CorruptFile_ReturnsEmpty()
+    public async Task CorruptFile_ThrowsAndPreservesFile()
     {
         var path = NewPath();
         try
         {
-            await File.WriteAllBytesAsync(path, new byte[] { 0xDE, 0xAD, 0xBE, 0xEF });
+            var original = new byte[] { 0xDE, 0xAD, 0xBE, 0xEF };
+            await File.WriteAllBytesAsync(path, original);
             var store = new DpapiSecretStore(path);
-            Assert.Null(await store.GetAsync("k"));
+
+            await Assert.ThrowsAsync<InvalidDataException>(() => store.GetAsync("k"));
+            await Assert.ThrowsAsync<InvalidDataException>(() => store.SetAsync("k", "v"));
+            Assert.Equal(original, await File.ReadAllBytesAsync(path));
+        }
+        finally { Directory.Delete(Path.GetDirectoryName(path)!, true); }
+    }
+
+    [Fact]
+    public async Task ConcurrentWrites_KeepEveryKey()
+    {
+        var path = NewPath();
+        try
+        {
+            var store = new DpapiSecretStore(path);
+            await Task.WhenAll(Enumerable.Range(0, 20).Select(i =>
+                store.SetAsync($"key{i}", $"value{i}")));
+
+            for (var i = 0; i < 20; i++)
+                Assert.Equal($"value{i}", await store.GetAsync($"key{i}"));
         }
         finally { Directory.Delete(Path.GetDirectoryName(path)!, true); }
     }

@@ -100,4 +100,21 @@ public class JsonSummaryHistoryTests
         }
         finally { Directory.Delete(Path.GetDirectoryName(path)!, true); }
     }
+
+    [Fact]
+    public async Task ConcurrentAdds_KeepEveryEntry()
+    {
+        var path = NewPath();
+        try
+        {
+            var history = new JsonSummaryHistory(path);
+            await Task.WhenAll(Enumerable.Range(0, 20).Select(i =>
+                history.AddAsync(Entry($"id{i}"))));
+
+            var all = await history.GetAllAsync();
+            Assert.Equal(20, all.Count);
+            Assert.Empty(Directory.GetFiles(Path.GetDirectoryName(path)!, "*.tmp"));
+        }
+        finally { Directory.Delete(Path.GetDirectoryName(path)!, true); }
+    }
 }

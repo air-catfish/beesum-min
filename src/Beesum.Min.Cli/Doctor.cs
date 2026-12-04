@@ -142,6 +142,7 @@ internal static class Doctor
         {
             return null;
         }
+        catch (OperationCanceledException) { throw; }
         catch (Exception)
         {
             return null;

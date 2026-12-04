@@ -1,6 +1,6 @@
 # Handoff
 
-_Updated: 2026-12-04, embedding facade and published library packages._
+_Updated: 2026-12-04, Phase 1 audit and Phase 2 P0/P1 fixes._
 
 ## Status
 
@@ -10,9 +10,12 @@ _Updated: 2026-12-04, embedding facade and published library packages._
   released from it yet.
 - The branch bumps the shared version to `0.5.0`, so the next tag (after merge)
   releases the tools and the two libraries together.
-- Local verification: `dotnet build` 0 warnings, 378 tests green (Core 262,
-  CLI 58, Testing 8, MCP 48, Samples 2), and the offline sample runs with no
-  keys.
+- Local verification: `dotnet build` 0 warnings, **407 tests green** (Core 284,
+  MCP 54, CLI 59, Testing 8, Samples 2), `dotnet format --verify-no-changes`
+  passes, and production line coverage is **76.76 %** (floor 70 %).
+- The Phase 1 audit is in `docs/quality-audit.md`. The Phase 2 fixes are stacked
+  on `docs/quality-audit` (PR #37): PR #38 (storage), #39 (subtitle selection),
+  #40 (MCP/providers), #41 (CI/tests), #42 (docs). Merge in that order.
 
 ## What is on PR #36
 
@@ -45,25 +48,30 @@ surface. `Beesum.Testing` must not appear in production dependency graphs.
 
 ## Next up
 
-1. **Merge PR #36 and release `v0.5.0`.** Follow `docs/packaging.md`: move
+1. **Merge the stack in order: #37 → #38 → #39 → #40 → #41 → #42.** Each PR is
+   based on the previous branch; retarget the next one if GitHub does not do it
+   automatically after a merge.
+2. **Merge PR #36 and release `v0.5.0`.** Follow `docs/packaging.md`: move
    `[Unreleased]` to `[0.5.0]`, tag, and let `NuGet`/`Release` publish the four
    packages. Verify `dotnet add package Beesum.Core --version 0.5.0` after index
    propagation.
-2. **Promotion**: r/mcp and r/LocalLLaMA posts (60–88 % token reduction,
-   local-first, stdio + HTTP), PR to awesome-mcp-servers, repo topics.
-3. **Client examples**: OpenCode/Claude HTTP config examples in
-   `docs/package-readme-mcp.md`; the standard configs use `"type": "http"` or
-   `"streamable-http"` depending on the client.
-4. **Small items**: `--help` in ru/en; `dotnet test` on .NET 10 SDK; tidy
+3. **Promotion**: r/mcp and r/LocalLLaMA posts (token reduction, local-first,
+   stdio + HTTP), PR to awesome-mcp-servers, repo topics.
+4. **Small items**: client examples in `docs/package-readme-mcp.md`; tidy
    `.aider`/`.opencode` artifacts; deploy the MkDocs site from `gh-pages`
-   (no workflow currently does it).
+   (no workflow currently does it). Remaining audit follow-ups are listed in
+   `docs/quality-audit.md` (P1-10, P1-15, and the P2 backlog).
+
 
 ## Environment
 
 - Build: `dotnet build beesum-min.slnx -p:NuGetAudit=false -m:1 -nodeReuse:false`
 - Tests: `dotnet run --project tests\Beesum.Core.Tests` (same for Mcp, Min.Cli,
-  Testing, Samples). `dotnet test` may be unavailable; see
-  `docs/troubleshooting/vstest-low-integrity.md`.
+  Testing, Samples). `dotnet test beesum-min.slnx` also works here; the fallback
+  in `docs/troubleshooting/vstest-low-integrity.md` is for a specific Windows
+  environment issue.
+- Format: `dotnet format beesum-min.slnx --verify-no-changes --no-restore`.
+- Coverage: `bash scripts/coverage.sh` (requires `dotnet-coverage` + `python3`).
 - yt-dlp is installed user-local under `%APPDATA%\Python\Python315\Scripts`
   (not on the default PATH). ffmpeg is not needed by the app.
 - `NO_COLOR=1` is set in the harness environment, so TUI screenshots there are

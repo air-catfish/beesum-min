@@ -31,14 +31,15 @@ with Ctrl+C.
   },
   "durationMs": 842.5,
   "stats": {
-    "rawCharacters": 4326,
+    "rawCharacters": 4266,
     "rawLines": 61,
     "cleanCharacters": 529,
     "cleanLines": 12,
-    "savedPercent": 87.8,
-    "estimatedRawTokens": 1442,
+    "savedPercent": 87.6,
+    "estimatedRawTokens": 1422,
     "estimatedCleanTokens": 177
-  }
+  },
+  "language": "en"
 }
 ```
 
@@ -52,6 +53,7 @@ with Ctrl+C.
 | `usage` | object \| null | Token counts when the backend reports them; `null` otherwise. |
 | `durationMs` | number \| null | Time spent in the provider call, in milliseconds (may be fractional); `null` on failure. |
 | `stats` | object \| null | Raw-versus-cleaned transcript measurements; `null` when the input was plain text from stdin. |
+| `language` | string \| null | Subtitle language tag used for the result, when known. |
 
 All fields are always present; missing data is `null`. `stats` describes the whole
 subtitle document, not a `--from/--to` clip, and is `null` for stdin input.
@@ -67,7 +69,8 @@ subtitle document, not a `--from/--to` clip, and is `null` for stdin input.
   "modelName": "llama3.2",
   "usage": null,
   "durationMs": null,
-  "stats": null
+  "stats": null,
+  "language": null
 }
 ```
 
@@ -84,8 +87,8 @@ subtitle document, not a `--from/--to` clip, and is `null` for stdin input.
 
 * The schema is additive within `0.x`: new optional fields may appear, existing
   fields keep their names and types.
-* `--json` implies quiet progress on stdout, but progress lines still appear on
-  stderr unless the caller discards stderr.
+* `--json` implies quiet progress on stdout. Single-URL runs emit no progress
+  lines; batch runs still print `[i/n]` lines to stderr unless it is discarded.
 * With `-o`, the file contains JSON; the confirmation message is written to stderr.
 * The same data is available programmatically through `SummaryResult` in
   `Beesum.Core` (see [embedding.md](embedding.md)).
@@ -106,7 +109,8 @@ Each object has one extra field, `url`, at the front:
     "modelName": "llama3.2",
     "usage": { "promptTokens": 120, "completionTokens": 80, "totalTokens": 200 },
     "durationMs": 842.5,
-    "stats": null
+    "stats": null,
+    "language": null
   }
 ]
 ```
@@ -114,7 +118,7 @@ Each object has one extra field, `url`, at the front:
 `--jsonl` writes one compact object per line instead of an array:
 
 ```json
-{"url":"https://...","isSuccess":true,"content":"...","providerId":"ollama","errorMessage":null,"modelName":"llama3.2","usage":null,"durationMs":12.4,"stats":null}
+{"url":"https://...","isSuccess":true,"content":"...","providerId":"ollama","errorMessage":null,"modelName":"llama3.2","usage":null,"durationMs":12.4,"stats":null,"language":null}
 ```
 
 Batch mode does not add a `url` field to single-URL output; the schema above is

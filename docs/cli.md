@@ -26,7 +26,7 @@ beesum-min --batch urls.txt --jsonl
 On a real terminal the CLI draws a rounded header, a live stage spinner and a
 token-savings table (raw `.vtt` versus the cleaned transcript). The summary
 itself stays on stdout, so pipes keep working. The UI is disabled when stdout or
-stderr is redirected, and for `--json`, `--jsonl` and `--batch`; set
+stderr is redirected, for `--json`, `--jsonl` and `--batch`, and for `--stdin`; set
 `BEESUM_NO_TUI=1` to force it off.
 
 ## Flags
@@ -36,21 +36,41 @@ stderr is redirected, and for `--json`, `--jsonl` and `--batch`; set
 | `--provider` | `transcript-only`, `ollama`, `openai`, `anthropic`, `gemini` |
 | `--style` | `historian`, `programmer`, `neutral` |
 | `--format` | `markdown`, `plaintext`, `mindmap` |
+| `--local-vtt <path>` | Use a local WebVTT file instead of downloading |
+| `-o`, `--output <path>` | Write the result to a file |
 | `--prompt-file` | full system-prompt override |
 | `--instructions` | append to the built-in prompt |
 | `--timestamps` | `[hh:mm:ss]` cues and timestamp-aware prompts |
 | `--from` / `--to` | clip transcript by time |
 | `--save-vtt` | copy the full VTT |
-| `--save-transcript` | write the clipped transcript/summary |
+| `--save-transcript` | write the clipped transcript |
 | `--json` | one stable object |
 | `--jsonl` | one object per batch item |
-| `--stdin` | read a transcript from stdin |
+| `--stdin` | read a transcript from stdin; `--input text\|vtt` sets the format |
 | `--batch` | one URL per line |
 | `--no-chunk` | disable map-reduce chunking |
+| `--chunk-tokens` | approximate input tokens per chunk (default 6000) |
+| `--sub-langs` | subtitle languages, e.g. `ru,en` (default `en`) |
 | `--proxy` | passed to yt-dlp |
+| `--cookies-file`, `--cookies-from-browser` | yt-dlp cookie sources |
+| `--js-runtime` | JS runtime for YouTube challenges |
+| `--yt-dlp-args` | extra arguments for every yt-dlp call |
+| `--yt-dlp` | override the yt-dlp executable |
+| `--api-url`, `--api-model`, `--api-key-env` | cloud provider overrides |
+| `--max-tokens` | output token limit (default 1024) |
+| `--no-save-prompt` | do not ask where to save files |
+| `--doctor`, `--check-updates` | run diagnostics / opt-in update check |
+| `--version` | print the version |
 
 Progress goes to stderr; stdout is the result (or JSON). The first Ctrl+C cancels the
 pipeline and exits with code `130`; a second one terminates immediately.
+
+Exit codes: `0` success, `1` runtime failure, `2` invalid arguments, `130`
+cancelled. `--json` still returns `0`/`1` with an `isSuccess` field.
+
+Environment: `BEESUM_LANG=en|ru`, `BEESUM_NO_TUI=1`,
+`BEESUM_OLLAMA_NUM_CTX=<n>`, and the provider key variables
+(`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`/`GOOGLE_API_KEY`).
 
 ## Doctor
 

@@ -129,7 +129,7 @@ dotnet run --project samples/01-quick-start -- samples/demo/smoke.vtt
 | `GeminiApiKeyProvider` | `null` | API-key callback; `null` reads `gemini.apiKey` from `ISecretStore`. |
 | `MaxOutputTokens` | `1024` | Output limit for providers that require one (Anthropic, Gemini). |
 | `LlmProviderId` | `transcript-only` | Provider used by `SummarizeAsync` and `ISummarizerPipeline`. |
-| `SubtitlesDirectory` | `null` | Persistent subtitle directory; `null` uses a temp directory. |
+| `SubtitlesDirectory` | `null` | Staging root for downloads; each call gets a private subdirectory that is cleaned up. `null` uses the system temp directory. |
 | `StorageRoot` | platform default | Root for settings, secrets, cache, and history. |
 | `YtDlpExtraArgs` | empty | Extra arguments for every yt-dlp call (`--proxy`, cookies, ...). |
 | `SubtitleLanguages` | `en` | yt-dlp `--sub-langs` selectors, in preference order. |
@@ -253,6 +253,7 @@ that mode.
 | `Usage` | `TokenUsage` (prompt/completion/total), when the backend reports it. |
 | `Duration` | Time spent in the provider call. |
 | `Truncated` | The provider hit its output limit or the prompt did not fit the context window. |
+| `Language` | Subtitle language tag that was used, when known. |
 | `Stats` | Raw-versus-cleaned measurements and token estimates. |
 
 Expected failures come back as `IsSuccess == false` with a message:
@@ -318,9 +319,9 @@ catch (OperationCanceledException) when (cts.IsCancellationRequested)
 }
 ```
 
-Cancelling a long chunked summary stops between chunks, not in the middle of
-an in-flight provider request; providers are responsible for honoring the token
-they receive.
+Cancelling a long chunked summary stops between chunks; an in-flight provider
+request is cancelled through the token it receives, and the retry delay also
+observes the token. A provider that ignores its token cannot be interrupted.
 
 ## 9. Concurrency and lifetimes
 

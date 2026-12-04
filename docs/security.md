@@ -5,9 +5,11 @@ in the repository.
 
 ## Short version
 
-- Local CLI; MCP is local stdio. Do not expose either to an untrusted network.
+- Local CLI; MCP is stdio by default, with an opt-in Streamable HTTP listener.
+  Do not expose either to an untrusted network.
 - `transcript-only` never sends the transcript anywhere. Ollama stays local.
-- API keys come from env variables or the local secret store.
+- CLI/MCP API keys come from environment variables. `Beesum.Core` can also use
+  the local secret store when a key provider is not supplied.
 - Windows uses DPAPI; Unix uses a `0600` file, not encryption yet.
 - `yt-dlp` runs as a child process with an argument list, not through a shell.
 - MCP tool URLs must be `http(s)`; loopback, private, link-local and metadata

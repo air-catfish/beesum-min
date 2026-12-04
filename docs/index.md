@@ -14,9 +14,9 @@ opt-in. YouTube-style rolling captions shrink by up to ~88 % before a model
 sees them; `--json` exposes the measured `stats`.
 
 Real `--json` runs on 2026-12-04: YouTube auto captions (25:41) saved 90.1 % of
-characters, a 3blue1brown video (9:51) 32.5 %, a TED talk (18:32) 46.1 %. The full
-table with token counts is in the
-[README](https://github.com/air-catfish/beesum-min#readme).
+characters, a 3blue1brown video (9:51) 32.5 %, a TED talk (18:32) 46.1 %. The
+bundled sample shrinks from 4,266 to 529 characters (87.6 %); `--json` reports
+the same measurements for your own videos.
 
 ## Start
 

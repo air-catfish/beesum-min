@@ -105,7 +105,6 @@ arguments or protocol messages.
 - No subtitles for the requested language means no transcript. Set
   `BEESUM_SUB_LANGS` to the languages you need.
 - YouTube can block requests from some networks; a proxy (`BEESUM_PROXY`) may help.
-- The server speaks MCP over stdio for a local client. There is no HTTP transport.
 
 ## Links
 

@@ -19,9 +19,13 @@ When yt-dlp writes several `.vtt` files, the first language in your list wins:
 2. `en,ru` → `abc.en.vtt`, fallback to `abc.ru.vtt`;
 3. `en.*` → a file whose tag is `en` or starts with `en-` (for example `en-US`).
 
-If none of the requested languages is present, the first downloaded file is used.
-That fallback is deliberate: a transcript in the wrong language is still better
-than a failed run, and the JSON/Language field tells you what you got.
+If none of the requested languages is present, a deterministic fallback is used:
+the first downloaded file by language tag, then by path. The result's
+`language` field tells you what you got (the CLI exposes it in `--json`).
+
+`--sub-langs all` downloads every available language. Because a transcript can
+only be in one language, beesum-min asks you to pick one when more than one file
+was produced instead of choosing silently.
 
 ## Why not `en.*` by default
 

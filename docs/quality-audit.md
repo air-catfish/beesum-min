@@ -7,6 +7,32 @@
 
 > **The brief is stale.** It describes `0.4.0`, 123 files, ~12,300 lines, and 368 tests. The working tree is `0.5.0` on the embedding-facade branch: **129 `.cs` files, 12,835 non-blank lines, 378 passing tests**. The numbers below are from the actual tree. If the audit is meant to describe `main` at `v0.4.0`, re-run it on that commit; the findings that are not embedding-specific still apply.
 
+## Phase 2 status (2026-12-04)
+
+The P0 and most P1 findings were implemented as a stack of small PRs on top of
+`docs/quality-audit` (PR #37):
+
+| PR | Branch | Scope |
+|---|---|---|
+| [#38](https://github.com/air-catfish/beesum-min/pull/38) | `phase2/storage` | P0-1, P1-9: fail closed on unreadable stores, unique temp files, serialized cache writes, disposables |
+| [#39](https://github.com/air-catfish/beesum-min/pull/39) | `phase2/selection` | P1-1, P1-2: per-call staging directories, deterministic fallback, `--sub-langs all` handling, `SummaryResult.Language` + JSON |
+| [#40](https://github.com/air-catfish/beesum-min/pull/40) | `phase2/mcp-providers` | P1-3, P1-6, P1-7, P1-8, P1-12, P1-13, P1-14: update wiring, MCP logging/sanitizing, bounded shutdown, retry parity, aliases, Doctor, stderr cleanup |
+| [#41](https://github.com/air-catfish/beesum-min/pull/41) | `phase2/ci-tests` | P1-4, P1-5 (partial): format gate, coverage floor, HTTP concurrency/Host/Origin, pagination, cancellation, storage concurrency |
+| [#42](https://github.com/air-catfish/beesum-min/pull/42) | `phase2/docs` | P1-11, P2-12: docs accuracy, compact README, CONTRIBUTING, HANDOFF/CHANGELOG |
+
+Verification after the stack: **407 tests green** (Core 284, MCP 54, CLI 59,
+Testing 8, Samples 2), **build 0 warnings**, **`dotnet format --verify-no-changes`
+passes**, and the new coverage script reports **76.76 % production line
+coverage** (floor 70 %). Both gates run in CI.
+
+Still open: **P1-10** (CJK token estimate / surrogate-safe chunk cuts) and
+**P1-15** (ProcessRunner buffering and the synchronous drain) were intentionally
+deferred; they need behavior changes that deserve their own PRs. P2 cleanup is
+mostly deferred, except docs and formatting. The dead API decision (P2-3) is
+partial: the update check is wired and tested; `ProbeAsync`, `GetInfoAsync`,
+`DisplayName`, cache/history, and the settings/secret write methods still have
+no production caller.
+
 ## 1. Baseline (reproduced)
 
 Environment: .NET SDK `10.0.403`, runtime `10.0.15`, Windows 11, PowerShell 7. Commands match `HANDOFF.md` unless noted.

@@ -1,4 +1,4 @@
-site_name: beesum-min
+﻿site_name: beesum-min
 site_description: Local-first CLI and MCP server for token-efficient transcripts and AI summaries.
 site_url: https://air-catfish.github.io/beesum-min/
 repo_url: https://github.com/air-catfish/beesum-min
@@ -15,8 +15,8 @@ extra_css:
 theme:
   name: material
   language: en
-  logo: logo.png
-  favicon: logo.png
+  logo: assets/brand/mark.png
+  favicon: assets/brand/favicon.png
   features:
     - navigation.sections
     - navigation.top
@@ -100,3 +100,4 @@ exclude_docs: |
   HANDOFF.md
   experimental*.md
   package-readme*.md
+

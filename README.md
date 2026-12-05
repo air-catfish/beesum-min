@@ -1,6 +1,6 @@
-# beesum-min
+﻿# beesum-min
 
-<img src="docs/logo.png" alt="beesum-min" width="120">
+<img src="docs/assets/brand/mark.png" alt="beesum-min" width="96">
 
 [![CI](https://github.com/air-catfish/beesum-min/actions/workflows/ci.yml/badge.svg)](https://github.com/air-catfish/beesum-min/actions/workflows/ci.yml)
 [![NuGet](https://img.shields.io/nuget/v/beesum-min.svg)](https://www.nuget.org/packages/beesum-min)
@@ -127,3 +127,4 @@ Output formats: `src/Beesum.Core/Formatting/`.
 ## License
 
 MIT. Uses `yt-dlp`; comply with the terms of the sites you use.
+

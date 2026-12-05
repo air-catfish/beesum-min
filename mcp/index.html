@@ -403,6 +403,39 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#clients" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Clients
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#if-it-fails" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        If it fails
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-the-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check the setup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tools" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1369,6 +1402,39 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#clients" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Clients
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#if-it-fails" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        If it fails
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-the-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check the setup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tools" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1456,20 +1522,73 @@ timestamped text so the calling model can do its own reading. When
 <code>summarize_transcript</code> appear too and run the same pipeline as the CLI.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">dotnet</span> <span class="n">tool</span> <span class="n">install</span> <span class="n">-g</span> <span class="n">beesum-mcp</span>
 </code></pre></div>
+<h2 id="clients">Clients<a class="headerlink" href="#clients" title="Permanent link">&para;</a></h2>
+<p>Every client needs the server command and the environment. Set
+<code>BEESUM_PROVIDER</code> to <code>transcript-only</code> when you do not run Ollama.</p>
+<p>Claude Desktop, in <code>claude_desktop_config.json</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">"mcpServers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="nt">"beesum"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">      </span><span class="nt">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"beesum-mcp"</span><span class="p">,</span>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">      </span><span class="nt">"env"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">        </span><span class="nt">"BEESUM_PROVIDER"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ollama"</span><span class="p">,</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">        </span><span class="nt">"BEESUM_OLLAMA_MODEL"</span><span class="p">:</span><span class="w"> </span><span class="s2">"gemma3:4b"</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">      </span><span class="p">}</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span><span class="p">}</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="p">}</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">        </span><span class="nt">"BEESUM_OLLAMA_MODEL"</span><span class="p">:</span><span class="w"> </span><span class="s2">"gemma3:4b"</span><span class="p">,</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">        </span><span class="nt">"BEESUM_COOKIES_FROM_BROWSER"</span><span class="p">:</span><span class="w"> </span><span class="s2">"firefox"</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">      </span><span class="p">}</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="p">}</span>
 </code></pre></div>
-<p>Leave <code>BEESUM_PROVIDER</code> out for transcript-only. Drop <code>BEESUM_PROXY</code> unless
-you need a proxy.</p>
+<p>Cursor, in <code>mcp.json</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">"mcpServers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="nt">"beesum"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">      </span><span class="nt">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"beesum-mcp"</span><span class="p">,</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">      </span><span class="nt">"env"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">        </span><span class="nt">"BEESUM_PROVIDER"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ollama"</span><span class="p">,</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">        </span><span class="nt">"BEESUM_OLLAMA_MODEL"</span><span class="p">:</span><span class="w"> </span><span class="s2">"gemma3:4b"</span><span class="p">,</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">        </span><span class="nt">"BEESUM_COOKIES_FROM_BROWSER"</span><span class="p">:</span><span class="w"> </span><span class="s2">"firefox"</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">      </span><span class="p">}</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="p">}</span>
+</code></pre></div>
+<p>Claude Code:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">claude</span> <span class="n">mcp</span> <span class="n">add</span> <span class="n">beesum</span> <span class="n">-e</span> <span class="n">BEESUM_PROVIDER</span><span class="p">=</span><span class="n">ollama</span> <span class="n">-e</span> <span class="n">BEESUM_OLLAMA_MODEL</span><span class="p">=</span><span class="n">gemma3</span><span class="p">:</span><span class="n">4b</span> <span class="n">-e</span> <span class="n">BEESUM_COOKIES_FROM_BROWSER</span><span class="p">=</span><span class="n">firefox</span> <span class="p">--</span> <span class="n">beesum-mcp</span>
+</code></pre></div>
+<p>Generic Streamable HTTP client: start the server with the environment set, then
+point the client at <code>POST /mcp</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">$env:BEESUM_PROVIDER</span> <span class="p">=</span> <span class="s1">'ollama'</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">$env:BEESUM_OLLAMA_MODEL</span> <span class="p">=</span> <span class="s1">'gemma3:4b'</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nv">$env:BEESUM_COOKIES_FROM_BROWSER</span> <span class="p">=</span> <span class="s1">'firefox'</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nv">$env:BEESUM_HTTP_TOKEN</span> <span class="p">=</span> <span class="s1">'&lt;token&gt;'</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">beesum-mcp</span> <span class="p">-</span><span class="n">-http</span> <span class="p">-</span><span class="n">-port</span> <span class="n">8080</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">{</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">"mcpServers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="nt">"beesum"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">      </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"streamable-http"</span><span class="p">,</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">      </span><span class="nt">"url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://127.0.0.1:8080/mcp"</span><span class="p">,</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">      </span><span class="nt">"headers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"Authorization"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Bearer &lt;token&gt;"</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="p">}</span>
+</code></pre></div>
+<h2 id="if-it-fails">If it fails<a class="headerlink" href="#if-it-fails" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>HTTP Error 429: Too Many Requests</code>: YouTube rate limited the request. Set
+  <code>BEESUM_COOKIES_FROM_BROWSER=firefox</code>, or <code>BEESUM_COOKIES_FILE</code> with a Netscape
+  <code>cookies.txt</code>, and restart the server. A proxy via <code>BEESUM_PROXY</code> also helps.</li>
+<li><code>yt-dlp not found</code>: install yt-dlp or set <code>BEESUM_YTDLP_PATH</code> to the
+  executable.</li>
+<li>Empty transcript: the video has no captions in the requested language. Try
+  <code>lang</code> or <code>BEESUM_SUB_LANGS</code>, for example <code>ru,en</code>.</li>
+</ul>
+<h2 id="check-the-setup">Check the setup<a class="headerlink" href="#check-the-setup" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">beesum-mcp</span> <span class="p">-</span><span class="n">-doctor</span>
+</code></pre></div>
+<p><code>--doctor</code> checks yt-dlp discovery, the transcript cache directory, and the
+configured provider, then prints the same summary shape as <code>beesum-min doctor</code>.</p>
 <h2 id="tools">Tools<a class="headerlink" href="#tools" title="Permanent link">&para;</a></h2>
 <p><code>get_transcript</code> takes <code>url</code> (any site yt-dlp supports), optional <code>start</code> /
 <code>end</code> clip times, optional <code>lang</code>, and <code>offset</code> / <code>limit</code> for long transcripts
@@ -1530,6 +1649,21 @@ and cloud-metadata addresses are blocked unless <code>BEESUM_ALLOW_PRIVATE_URLS=
 <td>Passed to yt-dlp as <code>--proxy</code></td>
 </tr>
 <tr>
+<td><code>BEESUM_COOKIES_FROM_BROWSER</code></td>
+<td>unset</td>
+<td>Passed to yt-dlp as <code>--cookies-from-browser</code>, for example <code>firefox</code></td>
+</tr>
+<tr>
+<td><code>BEESUM_COOKIES_FILE</code></td>
+<td>unset</td>
+<td>Passed to yt-dlp as <code>--cookies</code>; wins when both are set</td>
+</tr>
+<tr>
+<td><code>BEESUM_YTDLP_PATH</code></td>
+<td>unset</td>
+<td>Explicit yt-dlp executable</td>
+</tr>
+<tr>
 <td><code>BEESUM_HTTP_TOKEN</code></td>
 <td>unset</td>
 <td>Bearer token for <code>--http</code></td>
@@ -1549,13 +1683,15 @@ and cloud-metadata addresses are blocked unless <code>BEESUM_ALLOW_PRIVATE_URLS=
 <p><code>BEESUM_OPENAI_URL</code>, <code>BEESUM_ANTHROPIC_URL</code>, and <code>BEESUM_GEMINI_URL</code> override the
 endpoints, and the matching <code>_MODEL</code> variables override the model names. Keys
 are read from the server environment, never from tool arguments.</p>
+<p>Cookies and their values are never logged. A cookies file and a browser source
+can both be set; the file wins and the server prints one warning to stderr.</p>
 <h2 id="http-transport">HTTP transport<a class="headerlink" href="#http-transport" title="Permanent link">&para;</a></h2>
 <p>Some clients cannot spawn a process. <code>--http</code> serves the same tools at
 <code>POST /mcp</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">beesum-mcp</span> <span class="p">-</span><span class="n">-http</span> <span class="p">-</span><span class="n">-port</span> <span class="n">8080</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nv">$env:BEESUM_HTTP_TOKEN</span> <span class="p">=</span> <span class="s1">'&lt;long random token&gt;'</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">beesum-mcp</span> <span class="p">-</span><span class="n">-http</span> <span class="p">-</span><span class="n">-bind</span> <span class="n">0</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">0</span> <span class="p">-</span><span class="n">-port</span> <span class="n">8080</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">beesum-mcp</span> <span class="p">-</span><span class="n">-http</span> <span class="p">-</span><span class="n">-port</span> <span class="n">8080</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nv">$env:BEESUM_HTTP_TOKEN</span> <span class="p">=</span> <span class="s1">'&lt;token&gt;'</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="n">beesum-mcp</span> <span class="p">-</span><span class="n">-http</span> <span class="p">-</span><span class="n">-bind</span> <span class="n">0</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">0</span> <span class="p">-</span><span class="n">-port</span> <span class="n">8080</span>
 </code></pre></div>
 <p><code>--port</code> defaults to 8080 and <code>--bind</code> to <code>127.0.0.1</code>. A non-loopback bind
 requires a token; <code>--http-token</code> sets it, the environment variable is safer.
@@ -1564,21 +1700,10 @@ Requests must then send <code>Authorization: Bearer &lt;token&gt;</code>. Bodies
 <p>The transport is stateless: no session id, <code>GET</code> and <code>DELETE</code> return <code>405</code>, and
 notifications get <code>202</code>. The server speaks plain HTTP, so put TLS in front if it
 is reachable from anywhere but localhost.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>curl<span class="w"> </span>-s<span class="w"> </span>http://127.0.0.1:8080/mcp<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s1">'Accept: application/json'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"jsonrpc":"2.0","id":1,"method":"tools/list"}'</span>
-</code></pre></div>
-<p>Client config, the shape depends on the client but usually looks like this:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">{</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nt">"mcpServers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="nt">"beesum"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">      </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"streamable-http"</span><span class="p">,</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">      </span><span class="nt">"url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://127.0.0.1:8080/mcp"</span><span class="p">,</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">      </span><span class="nt">"headers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"Authorization"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Bearer &lt;token&gt;"</span><span class="w"> </span><span class="p">}</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span><span class="p">}</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>curl<span class="w"> </span>-s<span class="w"> </span>http://127.0.0.1:8080/mcp<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span>-H<span class="w"> </span><span class="s1">'Accept: application/json'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"jsonrpc":"2.0","id":1,"method":"tools/list"}'</span>
 </code></pre></div>
 <h2 id="protocol">Protocol<a class="headerlink" href="#protocol" title="Permanent link">&para;</a></h2>
 <p>Newline-delimited JSON-RPC 2.0 on stdio, one JSON message per POST over HTTP.
@@ -1587,10 +1712,10 @@ versions <code>2024-11-05</code>, <code>2025-03-26</code>, <code>2025-06-18</cod
 sampling, or server-initiated messages. Logs go to stderr, stdout carries
 protocol traffic only.</p>
 <h2 id="try-it-by-hand">Try it by hand<a class="headerlink" href="#try-it-by-hand" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="s1">'{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"shell","version":"1"}}}'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="s1">'{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_transcript","arguments":{"url":"https://www.youtube.com/watch?v=VIDEO_ID"}}}'</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>beesum-mcp
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nb">printf</span><span class="w"> </span><span class="s1">'%s\n'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span><span class="s1">'{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"shell","version":"1"}}}'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">  </span><span class="s1">'{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_transcript","arguments":{"url":"https://www.youtube.com/watch?v=jJe26awUBSU"}}}'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>beesum-mcp
 </code></pre></div>
 
 

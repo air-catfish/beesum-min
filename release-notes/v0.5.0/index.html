@@ -1473,6 +1473,13 @@
   <code>io.github.air-catfish/beesum-min</code> to the official MCP Registry through GitHub
   OIDC, with no long-lived token.</p>
 </li>
+<li>
+<p><strong>MCP cookie support.</strong> A stdio client that hit YouTube's
+  <code>HTTP Error 429: Too Many Requests</code> had no way out. <code>beesum-mcp</code> now reads
+  <code>BEESUM_COOKIES_FILE</code>, <code>BEESUM_COOKIES_FROM_BROWSER</code>, and <code>BEESUM_YTDLP_PATH</code>,
+  and a 429 error names them. <code>beesum-mcp --doctor</code> checks yt-dlp, the cache
+  directory, and the provider.</p>
+</li>
 </ul>
 <h2 id="packages">Packages<a class="headerlink" href="#packages" title="Permanent link">&para;</a></h2>
 <table>
@@ -1513,8 +1520,9 @@
 <h2 id="checks">Checks<a class="headerlink" href="#checks" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>dotnet build</code>: 0 warnings</li>
-<li>378 tests green (Core 262, CLI 58, Testing 8, MCP 48, Samples 2)</li>
+<li>426 tests green (Core 289, CLI 60, Testing 8, MCP 67, Samples 2)</li>
 <li>Offline quick-start sample runs without keys, network, or yt-dlp</li>
+<li><code>beesum-mcp --doctor</code> reports a usable environment after install</li>
 </ul>
 
 

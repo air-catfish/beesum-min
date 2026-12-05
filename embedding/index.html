@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://air-catfish.github.io/beesum-min/embedding/">
       
       
-        <link rel="prev" href="../mcp/">
+        <link rel="prev" href="../interop/">
       
       
         <link rel="next" href="../chunking/">
@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../logo.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#embedding-beesumcore" class="md-skip">
+        <a href="#library" class="md-skip">
           Skip to content
         </a>
       
@@ -367,6 +367,33 @@
       
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../interop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
     
   
   
@@ -385,10 +412,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
         
           
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
             
   
   
@@ -406,8 +433,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_5">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -484,10 +511,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-install" class="md-nav__link">
+  <a href="#one-call" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Install
+        One call
       
     </span>
   </a>
@@ -495,10 +522,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-quick-start-transcript-or-summary-in-one-call" class="md-nav__link">
+  <a href="#options" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Quick start: transcript or summary in one call
+        Options
       
     </span>
   </a>
@@ -506,10 +533,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-configure-the-client" class="md-nav__link">
+  <a href="#dependency-injection" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Configure the client
+        Dependency injection
       
     </span>
   </a>
@@ -517,38 +544,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-dependency-injection-the-full-path" class="md-nav__link">
+  <a href="#clipping-and-saving" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Dependency injection: the full path
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="4. Dependency injection: the full path">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#which-provider-does-each-call-use" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Which provider does each call use?
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#5-full-control-with-summarizecommand" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        5. Full control with SummarizeCommand
+        Clipping and saving
       
     </span>
   </a>
@@ -556,10 +555,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#6-results-and-error-handling" class="md-nav__link">
+  <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6. Results and error handling
+        Results
       
     </span>
   </a>
@@ -567,10 +566,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#7-progress" class="md-nav__link">
+  <a href="#progress-and-cancellation" class="md-nav__link">
     <span class="md-ellipsis">
       
-        7. Progress
+        Progress and cancellation
       
     </span>
   </a>
@@ -578,10 +577,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#8-cancellation" class="md-nav__link">
+  <a href="#custom-providers-and-tests" class="md-nav__link">
     <span class="md-ellipsis">
       
-        8. Cancellation
+        Custom providers and tests
       
     </span>
   </a>
@@ -589,65 +588,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#9-concurrency-and-lifetimes" class="md-nav__link">
+  <a href="#storage" class="md-nav__link">
     <span class="md-ellipsis">
       
-        9. Concurrency and lifetimes
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#10-custom-providers" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        10. Custom providers
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#11-testing-with-beesumtesting" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        11. Testing with Beesum.Testing
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#12-logging" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        12. Logging
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#13-storage" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        13. Storage
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#14-where-to-go-next" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        14. Where to go next
+        Storage
       
     </span>
   </a>
@@ -677,7 +621,7 @@
   <span class="md-ellipsis">
     
   
-    Chunking & token budget
+    Chunking
   
 
     
@@ -726,14 +670,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../prompts/" class="md-nav__link">
+      <a href="../adding-a-provider/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Prompts
+    Adding a provider
   
 
     
@@ -760,60 +704,6 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../security/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Security
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../benchmarks/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Benchmarks
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
     
     
     
@@ -828,17 +718,17 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
         
           
-          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
             
   
   
   <span class="md-ellipsis">
     
   
-    For agents
+    Reference
   
 
     
@@ -849,12 +739,12 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_8">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
             <span class="md-nav__icon md-icon"></span>
             
   
-    For agents
+    Reference
   
 
           </label>
@@ -895,101 +785,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../for-agents/" class="md-nav__link">
+      <a href="../benchmarks/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Agent and script guide
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-    
-    
-      
-        
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
-        
-          
-          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Reference
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_9">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Reference
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../editors/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Editors and pipes
+    Benchmarks
   
 
     
@@ -1010,14 +813,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../languages/" class="md-nav__link">
+      <a href="../security/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Subtitle languages
+    Security
   
 
     
@@ -1030,121 +833,6 @@
   
 
               
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../troubleshooting/vstest-low-integrity/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Troubleshooting
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../bugs/BEESUM-001/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    %TEMP% access bug
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-    
-    
-      
-        
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
-        
-          
-          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Project
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_10">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Project
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
             
               
                 
@@ -1160,7 +848,7 @@
   <span class="md-ellipsis">
     
   
-    Roadmap & scope
+    Roadmap
   
 
     
@@ -1173,6 +861,65 @@
   
 
               
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Project
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
             
               
                 
@@ -1265,14 +1012,42 @@
   
   
     <li class="md-nav__item">
-      <a href="../adding-a-provider/" class="md-nav__link">
+      <a href="../troubleshooting/vstest-low-integrity/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Adding a provider
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bugs/BEESUM-001/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    %TEMP% access bug
   
 
     
@@ -1331,10 +1106,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10_7" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_7" >
         
           
-          <label class="md-nav__link" for="__nav_10_7" id="__nav_10_7_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_8_7" id="__nav_8_7_label" tabindex="0">
             
   
   
@@ -1352,8 +1127,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_10_7_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_10_7">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_7">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1629,10 +1404,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-install" class="md-nav__link">
+  <a href="#one-call" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Install
+        One call
       
     </span>
   </a>
@@ -1640,10 +1415,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#2-quick-start-transcript-or-summary-in-one-call" class="md-nav__link">
+  <a href="#options" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. Quick start: transcript or summary in one call
+        Options
       
     </span>
   </a>
@@ -1651,10 +1426,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-configure-the-client" class="md-nav__link">
+  <a href="#dependency-injection" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Configure the client
+        Dependency injection
       
     </span>
   </a>
@@ -1662,38 +1437,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-dependency-injection-the-full-path" class="md-nav__link">
+  <a href="#clipping-and-saving" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Dependency injection: the full path
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="4. Dependency injection: the full path">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#which-provider-does-each-call-use" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Which provider does each call use?
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#5-full-control-with-summarizecommand" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        5. Full control with SummarizeCommand
+        Clipping and saving
       
     </span>
   </a>
@@ -1701,10 +1448,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#6-results-and-error-handling" class="md-nav__link">
+  <a href="#results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6. Results and error handling
+        Results
       
     </span>
   </a>
@@ -1712,10 +1459,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#7-progress" class="md-nav__link">
+  <a href="#progress-and-cancellation" class="md-nav__link">
     <span class="md-ellipsis">
       
-        7. Progress
+        Progress and cancellation
       
     </span>
   </a>
@@ -1723,10 +1470,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#8-cancellation" class="md-nav__link">
+  <a href="#custom-providers-and-tests" class="md-nav__link">
     <span class="md-ellipsis">
       
-        8. Cancellation
+        Custom providers and tests
       
     </span>
   </a>
@@ -1734,65 +1481,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#9-concurrency-and-lifetimes" class="md-nav__link">
+  <a href="#storage" class="md-nav__link">
     <span class="md-ellipsis">
       
-        9. Concurrency and lifetimes
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#10-custom-providers" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        10. Custom providers
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#11-testing-with-beesumtesting" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        11. Testing with Beesum.Testing
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#12-logging" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        12. Logging
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#13-storage" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        13. Storage
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#14-where-to-go-next" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        14. Where to go next
+        Storage
       
     </span>
   </a>
@@ -1824,93 +1516,46 @@
   
 
 
-<h1 id="embedding-beesumcore">Embedding Beesum.Core<a class="headerlink" href="#embedding-beesumcore" title="Permanent link">&para;</a></h1>
-<p><code>Beesum.Core</code> is the library behind the <code>beesum-min</code> CLI and the <code>beesum-mcp</code>
-server. Use it when you want the same WebVTT cleanup, yt-dlp subtitle download,
-and LLM summarization inside your own .NET application.</p>
-<p>There are two ways in:</p>
-<ul>
-<li><strong><code>BeesumClient</code></strong> — a small facade for "transcript or summary in one call".
-  This is the shortest path and the one the sample uses.</li>
-<li><strong>Dependency injection (<code>AddBeesum</code>)</strong> — the full surface for custom
-  providers, logging, storage, and test doubles. The facade is built on top of
-  it, so you can move between the two without rewriting anything.</li>
-</ul>
-<p>The library targets .NET 10 and follows <code>0.x</code> versioning: the public API may
-still change between minor releases. Pin an exact package version if that
-matters to you.</p>
-<h2 id="1-install">1. Install<a class="headerlink" href="#1-install" title="Permanent link">&para;</a></h2>
+<h1 id="library">Library<a class="headerlink" href="#library" title="Permanent link">&para;</a></h1>
+<p><code>Beesum.Core</code> is the library behind the CLI and the MCP server. Same cleanup,
+same pipeline, from your own .NET code.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">dotnet</span> <span class="n">add</span> <span class="n">package</span> <span class="n">Beesum</span><span class="p">.</span><span class="n">Core</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">dotnet</span> <span class="n">add</span> <span class="n">package</span> <span class="n">Beesum</span><span class="p">.</span><span class="n">Testing</span>   <span class="c"># tests only</span>
 </code></pre></div>
-<p>For tests, add the in-memory doubles too:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">dotnet</span> <span class="n">add</span> <span class="n">package</span> <span class="n">Beesum</span><span class="p">.</span><span class="n">Testing</span>
+<p>Targets .NET 10. Versioning is <code>0.x</code>, so a minor release can change the API. Pin
+a version if that matters.</p>
+<h2 id="one-call">One call<a class="headerlink" href="#one-call" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">using</span><span class="w"> </span><span class="nn">Beesum.Core</span><span class="p">;</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">using</span><span class="w"> </span><span class="nn">Beesum.Core.Models</span><span class="p">;</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="k">await</span><span class="w"> </span><span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">client</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">BeesumClient</span><span class="p">.</span><span class="n">Create</span><span class="p">(</span><span class="n">o</span><span class="w"> </span><span class="o">=&gt;</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="p">{</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="n">o</span><span class="p">.</span><span class="n">LlmProviderId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"ollama"</span><span class="p">;</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="n">o</span><span class="p">.</span><span class="n">OllamaModel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"gemma3:4b"</span><span class="p">;</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="p">});</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="kt">var</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="n">SummarizeAsync</span><span class="p">(</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">    </span><span class="s">"https://www.youtube.com/watch?v=..."</span><span class="p">,</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">    </span><span class="n">PromptStyle</span><span class="p">.</span><span class="n">Historian</span><span class="p">,</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">    </span><span class="n">OutputFormat</span><span class="p">.</span><span class="n">Markdown</span><span class="p">,</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">    </span><span class="n">cancellationToken</span><span class="p">:</span><span class="w"> </span><span class="n">ct</span><span class="p">);</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">result</span><span class="p">.</span><span class="n">IsSuccess</span><span class="p">)</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="p">{</span>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">    </span><span class="n">Console</span><span class="p">.</span><span class="n">Error</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="n">ErrorMessage</span><span class="p">);</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">    </span><span class="k">return</span><span class="p">;</span>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="p">}</span>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="n">Content</span><span class="p">);</span>
 </code></pre></div>
-<p>Both packages are published to nuget.org and to GitHub Packages with the same
-version as the <code>beesum-min</code> and <code>beesum-mcp</code> tools. If you need an unreleased
-commit, reference the projects from source instead:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">&lt;ItemGroup&gt;</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">&lt;ProjectReference</span><span class="w"> </span><span class="na">Include=</span><span class="s">"..\..\src\Beesum.Core\Beesum.Core.csproj"</span><span class="w"> </span><span class="nt">/&gt;</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="cm">&lt;!-- in test projects --&gt;</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="nt">&lt;ProjectReference</span><span class="w"> </span><span class="na">Include=</span><span class="s">"..\..\src\Beesum.Testing\Beesum.Testing.csproj"</span><span class="w"> </span><span class="nt">/&gt;</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nt">&lt;/ItemGroup&gt;</span>
-</code></pre></div>
-<h2 id="2-quick-start-transcript-or-summary-in-one-call">2. Quick start: transcript or summary in one call<a class="headerlink" href="#2-quick-start-transcript-or-summary-in-one-call" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">using</span><span class="w"> </span><span class="nn">Beesum.Core</span><span class="p">;</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">using</span><span class="w"> </span><span class="nn">Beesum.Core.Models</span><span class="p">;</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1">// A private DI container is created and disposed by the client.</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="k">await</span><span class="w"> </span><span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">client</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">BeesumClient</span><span class="p">.</span><span class="n">Create</span><span class="p">(</span><span class="n">options</span><span class="w"> </span><span class="o">=&gt;</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="p">{</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">    </span><span class="c1">// No LLM is required for a transcript, so keep the sample offline.</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">    </span><span class="n">options</span><span class="p">.</span><span class="n">OllamaBaseUrl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">null</span><span class="p">;</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="p">});</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="kt">var</span><span class="w"> </span><span class="n">transcript</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="n">GetTranscriptAsync</span><span class="p">(</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">    </span><span class="s">"https://www.youtube.com/watch?v=..."</span><span class="p">,</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">    </span><span class="n">timestamps</span><span class="p">:</span><span class="w"> </span><span class="k">true</span><span class="p">,</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">    </span><span class="n">cancellationToken</span><span class="p">:</span><span class="w"> </span><span class="n">cancellationToken</span><span class="p">);</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">transcript</span><span class="p">.</span><span class="n">IsSuccess</span><span class="p">)</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="p">{</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="w">    </span><span class="n">Console</span><span class="p">.</span><span class="n">Error</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="n">transcript</span><span class="p">.</span><span class="n">ErrorMessage</span><span class="p">);</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="w">    </span><span class="k">return</span><span class="p">;</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="p">}</span>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="n">transcript</span><span class="p">.</span><span class="n">Content</span><span class="p">);</span>
-</code></pre></div>
-<p><code>GetTranscriptAsync</code> downloads subtitles (or reads a local <code>.vtt</code>), cleans them,
-and returns the text with the built-in <code>transcript-only</code> provider. It never
-calls an LLM.</p>
-<p><code>SummarizeAsync</code> goes through the provider configured in
-<code>BeesumOptions.LlmProviderId</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">await</span><span class="w"> </span><span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">client</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">BeesumClient</span><span class="p">.</span><span class="n">Create</span><span class="p">(</span><span class="n">options</span><span class="w"> </span><span class="o">=&gt;</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="p">{</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="n">options</span><span class="p">.</span><span class="n">LlmProviderId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"ollama"</span><span class="p">;</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span><span class="n">options</span><span class="p">.</span><span class="n">OllamaModel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"llama3.2"</span><span class="p">;</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="p">});</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="kt">var</span><span class="w"> </span><span class="n">summary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="n">SummarizeAsync</span><span class="p">(</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">    </span><span class="s">"https://www.ted.com/talks/..."</span><span class="p">,</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">    </span><span class="n">PromptStyle</span><span class="p">.</span><span class="n">Programmer</span><span class="p">,</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">    </span><span class="n">OutputFormat</span><span class="p">.</span><span class="n">Markdown</span><span class="p">,</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">    </span><span class="n">instructions</span><span class="p">:</span><span class="w"> </span><span class="s">"Five bullet points plus one takeaway."</span><span class="p">,</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">    </span><span class="n">cancellationToken</span><span class="p">:</span><span class="w"> </span><span class="n">cancellationToken</span><span class="p">);</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="n">summary</span><span class="p">.</span><span class="n">IsSuccess</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">summary</span><span class="p">.</span><span class="n">Content</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">summary</span><span class="p">.</span><span class="n">ErrorMessage</span><span class="p">);</span>
-</code></pre></div>
-<p>Both methods have file-based siblings for offline work:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kt">var</span><span class="w"> </span><span class="n">transcript</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="n">GetTranscriptFromFileAsync</span><span class="p">(</span><span class="s">"captions.vtt"</span><span class="p">);</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="kt">var</span><span class="w"> </span><span class="n">summary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="n">SummarizeFileAsync</span><span class="p">(</span><span class="s">"captions.vtt"</span><span class="p">);</span>
-</code></pre></div>
-<p>The runnable, no-keys sample is
-<a href="https://github.com/air-catfish/beesum-min/tree/main/samples/01-quick-start"><code>samples/01-quick-start</code></a>.
-It uses a local WebVTT file, so it works without yt-dlp, network access, or an
-API key:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">dotnet</span> <span class="n">run</span> <span class="p">-</span><span class="n">-project</span> <span class="n">samples</span><span class="p">/</span><span class="n">01-quick-start</span> <span class="p">--</span> <span class="n">samples</span><span class="p">/</span><span class="n">demo</span><span class="p">/</span><span class="n">smoke</span><span class="p">.</span><span class="n">vtt</span>
-</code></pre></div>
-<h2 id="3-configure-the-client">3. Configure the client<a class="headerlink" href="#3-configure-the-client" title="Permanent link">&para;</a></h2>
-<p><code>BeesumClient.Create(Action&lt;BeesumOptions&gt;)</code> accepts the same options as
-<code>AddBeesum</code>:</p>
+<p><code>GetTranscriptAsync</code> returns the cleaned text with the built-in
+<code>transcript-only</code> provider and never calls a model. <code>GetTranscriptFromFileAsync</code>
+and <code>SummarizeFileAsync</code> do the same for a local <code>.vtt</code>, so the whole path works
+offline.</p>
+<p><code>BeesumClient.Create</code> owns a private container and disposes it with
+<code>await using</code>. To share your application's container, build it yourself and pass
+it: <code>new BeesumClient(provider)</code>. The client then leaves disposal to you.</p>
+<h2 id="options">Options<a class="headerlink" href="#options" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -1921,498 +1566,143 @@ API key:</p>
 </thead>
 <tbody>
 <tr>
-<td><code>YtDlpPath</code></td>
-<td><code>null</code></td>
-<td>Explicit yt-dlp path; <code>null</code> auto-detects settings → <code>tools/</code> → <code>PATH</code>.</td>
+<td><code>LlmProviderId</code></td>
+<td><code>transcript-only</code></td>
+<td>Provider used by <code>SummarizeAsync</code></td>
 </tr>
 <tr>
 <td><code>OllamaBaseUrl</code></td>
 <td><code>http://localhost:11434</code></td>
-<td>Ollama URL; <code>null</code>/empty disables the provider.</td>
+<td>Ollama endpoint; <code>null</code> disables it</td>
 </tr>
 <tr>
 <td><code>OllamaModel</code></td>
 <td><code>llama3.2</code></td>
-<td>Ollama model name.</td>
+<td>Ollama model</td>
 </tr>
 <tr>
 <td><code>OllamaContextTokens</code></td>
 <td><code>8192</code></td>
-<td><code>num_ctx</code> sent to Ollama; never below <code>ChunkTokens</code> + 2048.</td>
+<td><code>num_ctx</code>; never below <code>ChunkTokens</code> + 2048</td>
 </tr>
 <tr>
-<td><code>OpenAiBaseUrl</code></td>
-<td><code>null</code></td>
-<td>OpenAI-compatible URL; <code>null</code>/empty disables the provider.</td>
+<td><code>OpenAiBaseUrl</code>, <code>OpenAiModel</code>, <code>OpenAiApiKeyProvider</code></td>
+<td><code>null</code>, <code>gpt-4o-mini</code></td>
+<td>OpenAI-compatible backend</td>
 </tr>
 <tr>
-<td><code>OpenAiModel</code></td>
-<td><code>gpt-4o-mini</code></td>
-<td>OpenAI-compatible model name.</td>
+<td><code>AnthropicBaseUrl</code>, <code>AnthropicModel</code></td>
+<td><code>null</code>, <code>claude-sonnet-4-5</code></td>
+<td>Anthropic</td>
 </tr>
 <tr>
-<td><code>OpenAiApiKeyProvider</code></td>
-<td><code>null</code></td>
-<td>API-key callback; <code>null</code> reads <code>openai.apiKey</code> from <code>ISecretStore</code>.</td>
-</tr>
-<tr>
-<td><code>AnthropicBaseUrl</code></td>
-<td><code>null</code></td>
-<td>Anthropic URL; <code>null</code>/empty disables the provider.</td>
-</tr>
-<tr>
-<td><code>AnthropicModel</code></td>
-<td><code>claude-sonnet-4-5</code></td>
-<td>Anthropic model name.</td>
-</tr>
-<tr>
-<td><code>AnthropicApiKeyProvider</code></td>
-<td><code>null</code></td>
-<td>API-key callback; <code>null</code> reads <code>anthropic.apiKey</code> from <code>ISecretStore</code>.</td>
-</tr>
-<tr>
-<td><code>GeminiBaseUrl</code></td>
-<td><code>null</code></td>
-<td>Gemini URL, e.g. <code>https://generativelanguage.googleapis.com</code>; <code>null</code>/empty disables it.</td>
-</tr>
-<tr>
-<td><code>GeminiModel</code></td>
-<td><code>gemini-2.5-flash</code></td>
-<td>Gemini model name.</td>
-</tr>
-<tr>
-<td><code>GeminiApiKeyProvider</code></td>
-<td><code>null</code></td>
-<td>API-key callback; <code>null</code> reads <code>gemini.apiKey</code> from <code>ISecretStore</code>.</td>
+<td><code>GeminiBaseUrl</code>, <code>GeminiModel</code></td>
+<td><code>null</code>, <code>gemini-2.5-flash</code></td>
+<td>Gemini</td>
 </tr>
 <tr>
 <td><code>MaxOutputTokens</code></td>
 <td><code>1024</code></td>
-<td>Output limit for providers that require one (Anthropic, Gemini).</td>
-</tr>
-<tr>
-<td><code>LlmProviderId</code></td>
-<td><code>transcript-only</code></td>
-<td>Provider used by <code>SummarizeAsync</code> and <code>ISummarizerPipeline</code>.</td>
-</tr>
-<tr>
-<td><code>SubtitlesDirectory</code></td>
-<td><code>null</code></td>
-<td>Staging root for downloads; each call gets a private subdirectory that is cleaned up. <code>null</code> uses the system temp directory.</td>
-</tr>
-<tr>
-<td><code>StorageRoot</code></td>
-<td>platform default</td>
-<td>Root for settings, secrets, cache, and history.</td>
-</tr>
-<tr>
-<td><code>YtDlpExtraArgs</code></td>
-<td>empty</td>
-<td>Extra arguments for every yt-dlp call (<code>--proxy</code>, cookies, ...).</td>
+<td>Output limit for providers that need one</td>
 </tr>
 <tr>
 <td><code>SubtitleLanguages</code></td>
 <td><code>en</code></td>
-<td>yt-dlp <code>--sub-langs</code> selectors, in preference order.</td>
+<td>yt-dlp language selectors</td>
 </tr>
 <tr>
-<td><code>ChunkLongTranscripts</code></td>
-<td><code>true</code></td>
-<td>Split transcripts over <code>ChunkTokens</code> and combine partial summaries.</td>
+<td><code>ChunkLongTranscripts</code>, <code>ChunkTokens</code></td>
+<td><code>true</code>, <code>6000</code></td>
+<td>Map-reduce chunking</td>
 </tr>
 <tr>
-<td><code>ChunkTokens</code></td>
-<td><code>6000</code></td>
-<td>Approximate input budget per chunk.</td>
+<td><code>YtDlpPath</code>, <code>YtDlpExtraArgs</code></td>
+<td><code>null</code>, empty</td>
+<td>yt-dlp discovery and extra arguments</td>
+</tr>
+<tr>
+<td><code>StorageRoot</code>, <code>SubtitlesDirectory</code></td>
+<td>platform default, temp</td>
+<td>Settings, secrets, and download staging</td>
 </tr>
 </tbody>
 </table>
-<p>The container structure (which providers exist, where yt-dlp comes from) is
-decided at registration time. Mutating the options object afterwards does not
-re-register services.</p>
-<h2 id="4-dependency-injection-the-full-path">4. Dependency injection: the full path<a class="headerlink" href="#4-dependency-injection-the-full-path" title="Permanent link">&para;</a></h2>
-<p>Use DI when you need custom providers, logging, a shared container with the
-rest of your application, or the test doubles.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="k">using</span><span class="w"> </span><span class="nn">Beesum.Core.DependencyInjection</span><span class="p">;</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="k">using</span><span class="w"> </span><span class="nn">Microsoft.Extensions.DependencyInjection</span><span class="p">;</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="kt">var</span><span class="w"> </span><span class="n">services</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ServiceCollection</span><span class="p">();</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="n">services</span><span class="p">.</span><span class="n">AddBeesum</span><span class="p">(</span><span class="n">options</span><span class="w"> </span><span class="o">=&gt;</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="p">{</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">    </span><span class="n">options</span><span class="p">.</span><span class="n">LlmProviderId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"ollama"</span><span class="p">;</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="w">    </span><span class="n">options</span><span class="p">.</span><span class="n">OllamaModel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"llama3.2"</span><span class="p">;</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="p">});</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="k">await</span><span class="w"> </span><span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">provider</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">services</span><span class="p">.</span><span class="n">BuildServiceProvider</span><span class="p">();</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="kt">var</span><span class="w"> </span><span class="n">pipeline</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">provider</span><span class="p">.</span><span class="n">GetRequiredService</span><span class="o">&lt;</span><span class="n">ISummarizerPipeline</span><span class="o">&gt;</span><span class="p">();</span>
+<p>The container is built at registration time. Changing the options object later
+does not re-register services.</p>
+<h2 id="dependency-injection">Dependency injection<a class="headerlink" href="#dependency-injection" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">services</span><span class="p">.</span><span class="n">AddBeesum</span><span class="p">(</span><span class="n">o</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">o</span><span class="p">.</span><span class="n">LlmProviderId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"ollama"</span><span class="p">);</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">services</span><span class="p">.</span><span class="n">AddLogging</span><span class="p">(</span><span class="n">b</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">AddConsole</span><span class="p">());</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="k">await</span><span class="w"> </span><span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">provider</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">services</span><span class="p">.</span><span class="n">BuildServiceProvider</span><span class="p">();</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="kt">var</span><span class="w"> </span><span class="n">pipeline</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">provider</span><span class="p">.</span><span class="n">GetRequiredService</span><span class="o">&lt;</span><span class="n">ISummarizerPipeline</span><span class="o">&gt;</span><span class="p">();</span>
 </code></pre></div>
-<p><code>AddBeesum</code> registers contracts and their default implementations and exposes
-the same values as <code>IOptions&lt;BeesumOptions&gt;</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="kt">var</span><span class="w"> </span><span class="n">options</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">provider</span><span class="p">.</span><span class="n">GetRequiredService</span><span class="o">&lt;</span><span class="n">IOptions</span><span class="o">&lt;</span><span class="n">BeesumOptions</span><span class="o">&gt;&gt;</span><span class="p">().</span><span class="n">Value</span><span class="p">;</span>
+<p>The options are also available as <code>IOptions&lt;BeesumOptions&gt;</code>. To pick a provider
+per call instead of once, ask <code>ISummarizerPipelineFactory</code> for it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kt">var</span><span class="w"> </span><span class="n">factory</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">provider</span><span class="p">.</span><span class="n">GetRequiredService</span><span class="o">&lt;</span><span class="n">ISummarizerPipelineFactory</span><span class="o">&gt;</span><span class="p">();</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kt">var</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">factory</span><span class="p">.</span><span class="n">Create</span><span class="p">(</span><span class="s">"gemini"</span><span class="p">).</span><span class="n">RunAsync</span><span class="p">(</span><span class="n">command</span><span class="p">,</span><span class="w"> </span><span class="n">cancellationToken</span><span class="p">:</span><span class="w"> </span><span class="n">ct</span><span class="p">);</span>
 </code></pre></div>
-<p>The facade can wrap an existing container, so both styles compose:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">await</span><span class="w"> </span><span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">client</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">BeesumClient</span><span class="p">(</span><span class="n">provider</span><span class="p">);</span>
+<p>An unknown id comes back as a failed <code>SummaryResult</code>, not an exception.
+<code>GetTranscriptAsync</code> always uses <code>transcript-only</code>; the other entry points use
+<code>LlmProviderId</code>.</p>
+<h2 id="clipping-and-saving">Clipping and saving<a class="headerlink" href="#clipping-and-saving" title="Permanent link">&para;</a></h2>
+<p>The overloads that take a <code>SummarizeCommand</code> expose the CLI flags:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kt">var</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="n">SummarizeAsync</span><span class="p">(</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="nf">SummarizeCommand</span><span class="p">(</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">        </span><span class="n">Url</span><span class="p">:</span><span class="w"> </span><span class="s">"https://www.youtube.com/watch?v=..."</span><span class="p">,</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">        </span><span class="n">PromptStyle</span><span class="p">.</span><span class="n">Historian</span><span class="p">,</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">        </span><span class="n">OutputFormat</span><span class="p">.</span><span class="n">Markdown</span><span class="p">,</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">        </span><span class="n">Timestamps</span><span class="p">:</span><span class="w"> </span><span class="k">true</span><span class="p">,</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">        </span><span class="n">From</span><span class="p">:</span><span class="w"> </span><span class="n">TimeSpan</span><span class="p">.</span><span class="n">FromMinutes</span><span class="p">(</span><span class="mi">34</span><span class="p">),</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">        </span><span class="n">To</span><span class="p">:</span><span class="w"> </span><span class="n">TimeSpan</span><span class="p">.</span><span class="n">FromMinutes</span><span class="p">(</span><span class="mi">40</span><span class="p">),</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">        </span><span class="n">SaveVttPath</span><span class="p">:</span><span class="w"> </span><span class="s">"lecture.vtt"</span><span class="p">,</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">        </span><span class="n">SubtitleLanguages</span><span class="p">:</span><span class="w"> </span><span class="k">new</span><span class="p">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s">"ru"</span><span class="p">,</span><span class="w"> </span><span class="s">"en"</span><span class="w"> </span><span class="p">}),</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">    </span><span class="n">progress</span><span class="p">:</span><span class="w"> </span><span class="k">null</span><span class="p">,</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">    </span><span class="n">cancellationToken</span><span class="p">:</span><span class="w"> </span><span class="n">ct</span><span class="p">);</span>
 </code></pre></div>
-<p>The client does not dispose a provider passed to its constructor; you keep
-ownership. <code>client.Services</code> exposes the underlying <code>IServiceProvider</code> for
-advanced scenarios.</p>
-<h3 id="which-provider-does-each-call-use">Which provider does each call use?<a class="headerlink" href="#which-provider-does-each-call-use" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Entry point</th>
-<th>Provider</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>BeesumClient.SummarizeAsync</code> / <code>SummarizeFileAsync</code></td>
-<td><code>BeesumOptions.LlmProviderId</code> (or whatever <code>ISummarizerPipeline</code> was configured with).</td>
-</tr>
-<tr>
-<td><code>BeesumClient.GetTranscriptAsync</code> / <code>GetTranscriptFromFileAsync</code></td>
-<td>Always the built-in <code>transcript-only</code> provider.</td>
-</tr>
-<tr>
-<td><code>ISummarizerPipelineFactory.Create(id)</code></td>
-<td>The provider registered under <code>id</code>, chosen at run time.</td>
-</tr>
-</tbody>
-</table>
-<p><code>ISummarizerPipelineFactory</code> is useful for a UI dropdown or a batch job with
-mixed settings:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kt">var</span><span class="w"> </span><span class="n">factory</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">provider</span><span class="p">.</span><span class="n">GetRequiredService</span><span class="o">&lt;</span><span class="n">ISummarizerPipelineFactory</span><span class="o">&gt;</span><span class="p">();</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="kt">var</span><span class="w"> </span><span class="n">ollama</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">factory</span><span class="p">.</span><span class="n">Create</span><span class="p">(</span><span class="s">"ollama"</span><span class="p">);</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="kt">var</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">ollama</span><span class="p">.</span><span class="n">RunAsync</span><span class="p">(</span><span class="n">command</span><span class="p">,</span><span class="w"> </span><span class="n">cancellationToken</span><span class="p">:</span><span class="w"> </span><span class="n">ct</span><span class="p">);</span>
+<p>Other fields: <code>LocalVttPath</code>, <code>Transcript</code> (skip download and parsing),
+<code>Instructions</code>, <code>SystemPrompt</code>, <code>SaveTranscriptPath</code>, <code>NoChunk</code>, <code>Style</code>,
+<code>Format</code>.</p>
+<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>One type for everything: <code>SummaryResult</code> with <code>IsSuccess</code>, <code>Content</code>,
+<code>ProviderId</code>, <code>ErrorMessage</code>, <code>ModelName</code>, <code>Usage</code>, <code>Duration</code>, <code>Truncated</code>,
+<code>Language</code>, and <code>Stats</code> (raw and cleaned sizes).</p>
+<p>Expected failures are <code>IsSuccess == false</code> with a message: missing file, no
+subtitles, yt-dlp missing, HTTP error, unknown provider. Check the flag, do not
+wrap the call in <code>try/catch</code>. Exceptions are for blank arguments, <code>null</code>
+commands, and cancellation.</p>
+<p><code>Truncated</code> means the provider hit its output limit or the prompt did not fit.</p>
+<h2 id="progress-and-cancellation">Progress and cancellation<a class="headerlink" href="#progress-and-cancellation" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kt">var</span><span class="w"> </span><span class="n">progress</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Progress</span><span class="o">&lt;</span><span class="n">PipelineStage</span><span class="o">&gt;</span><span class="p">(</span><span class="n">stage</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="n">stage</span><span class="p">));</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="kt">var</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="n">SummarizeAsync</span><span class="p">(</span><span class="n">command</span><span class="p">,</span><span class="w"> </span><span class="n">progress</span><span class="p">,</span><span class="w"> </span><span class="n">ct</span><span class="p">);</span>
 </code></pre></div>
-<p>Unknown ids fail inside <code>RunAsync</code> with a descriptive <code>SummaryResult</code> error
-rather than throwing.</p>
-<h2 id="5-full-control-with-summarizecommand">5. Full control with <code>SummarizeCommand</code><a class="headerlink" href="#5-full-control-with-summarizecommand" title="Permanent link">&para;</a></h2>
-<p>Both facade methods that end in <code>Async(SummarizeCommand, ...)</code> accept the same
-request object as the pipeline. Use it for clipping, language selection, saved
-files, progress, or a pre-parsed transcript:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="kt">var</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="n">SummarizeAsync</span><span class="p">(</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="nf">SummarizeCommand</span><span class="p">(</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">        </span><span class="n">Url</span><span class="p">:</span><span class="w"> </span><span class="s">"https://www.youtube.com/watch?v=..."</span><span class="p">,</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="w">        </span><span class="n">PromptStyle</span><span class="p">.</span><span class="n">Historian</span><span class="p">,</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="w">        </span><span class="n">OutputFormat</span><span class="p">.</span><span class="n">Markdown</span><span class="p">,</span>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="w">        </span><span class="n">Instructions</span><span class="p">:</span><span class="w"> </span><span class="s">"Keep names and numbers."</span><span class="p">,</span>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="w">        </span><span class="n">Timestamps</span><span class="p">:</span><span class="w"> </span><span class="k">true</span><span class="p">,</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="w">        </span><span class="n">From</span><span class="p">:</span><span class="w"> </span><span class="n">TimeSpan</span><span class="p">.</span><span class="n">FromMinutes</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span>
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="w">        </span><span class="n">To</span><span class="p">:</span><span class="w"> </span><span class="n">TimeSpan</span><span class="p">.</span><span class="n">FromMinutes</span><span class="p">(</span><span class="mi">8</span><span class="p">),</span>
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="w">        </span><span class="n">SaveTranscriptPath</span><span class="p">:</span><span class="w"> </span><span class="s">"notes/transcript.txt"</span><span class="p">,</span>
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="w">        </span><span class="n">SubtitleLanguages</span><span class="p">:</span><span class="w"> </span><span class="k">new</span><span class="p">[]</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s">"ru"</span><span class="p">,</span><span class="w"> </span><span class="s">"en"</span><span class="w"> </span><span class="p">}),</span>
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a><span class="w">    </span><span class="n">cancellationToken</span><span class="p">:</span><span class="w"> </span><span class="n">cancellationToken</span><span class="p">);</span>
-</code></pre></div>
-<p><code>SummarizeCommand</code> fields:</p>
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Url</code></td>
-<td>Site URL; ignored when <code>LocalVttPath</code> or <code>Transcript</code> is set.</td>
-</tr>
-<tr>
-<td><code>Style</code> / <code>Format</code></td>
-<td>Prompt style and output format.</td>
-</tr>
-<tr>
-<td><code>LocalVttPath</code></td>
-<td>Parse a local file instead of downloading.</td>
-</tr>
-<tr>
-<td><code>Transcript</code></td>
-<td>Pre-parsed transcript; skips download and parsing.</td>
-</tr>
-<tr>
-<td><code>Instructions</code></td>
-<td>Appended to the built system prompt.</td>
-</tr>
-<tr>
-<td><code>SystemPrompt</code></td>
-<td>Full prompt override; wins over style and format.</td>
-</tr>
-<tr>
-<td><code>Timestamps</code></td>
-<td>Use <code>[hh:mm:ss]</code> cue markers in prompts and transcript output.</td>
-</tr>
-<tr>
-<td><code>From</code> / <code>To</code></td>
-<td>Clip the transcript before summarizing.</td>
-</tr>
-<tr>
-<td><code>SaveVttPath</code></td>
-<td>Copy the full subtitle document to this path.</td>
-</tr>
-<tr>
-<td><code>SaveTranscriptPath</code></td>
-<td>Write the clipped transcript to this path.</td>
-</tr>
-<tr>
-<td><code>NoChunk</code></td>
-<td>Disable map-reduce chunking for this call.</td>
-</tr>
-<tr>
-<td><code>SubtitleLanguages</code></td>
-<td>Per-call language selectors, e.g. <code>ru</code> or <code>ru,en</code>.</td>
-</tr>
-</tbody>
-</table>
-<p>For a transcript from a local file with clipping, <code>GetTranscriptAsync(command)</code>
-is the matching transcript-only overload. <code>Style</code> and <code>Format</code> are ignored in
-that mode.</p>
-<h2 id="6-results-and-error-handling">6. Results and error handling<a class="headerlink" href="#6-results-and-error-handling" title="Permanent link">&para;</a></h2>
-<p><code>SummaryResult</code> is the single result type for the facade and the pipeline:</p>
-<table>
-<thead>
-<tr>
-<th>Member</th>
-<th>Meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>IsSuccess</code></td>
-<td>Whether a transcript or summary was produced.</td>
-</tr>
-<tr>
-<td><code>Content</code></td>
-<td>Text, or empty on failure.</td>
-</tr>
-<tr>
-<td><code>ProviderId</code></td>
-<td>Provider that produced the result; <code>null</code> if the pipeline failed before invoking one.</td>
-</tr>
-<tr>
-<td><code>ErrorMessage</code></td>
-<td>Human-readable failure reason on failure.</td>
-</tr>
-<tr>
-<td><code>ModelName</code></td>
-<td>Model reported by the provider, when known.</td>
-</tr>
-<tr>
-<td><code>Usage</code></td>
-<td><code>TokenUsage</code> (prompt/completion/total), when the backend reports it.</td>
-</tr>
-<tr>
-<td><code>Duration</code></td>
-<td>Time spent in the provider call.</td>
-</tr>
-<tr>
-<td><code>Truncated</code></td>
-<td>The provider hit its output limit or the prompt did not fit the context window.</td>
-</tr>
-<tr>
-<td><code>Language</code></td>
-<td>Subtitle language tag that was used, when known.</td>
-</tr>
-<tr>
-<td><code>Stats</code></td>
-<td>Raw-versus-cleaned measurements and token estimates.</td>
-</tr>
-</tbody>
-</table>
-<p>Expected failures come back as <code>IsSuccess == false</code> with a message:</p>
-<ul>
-<li>missing local file, no subtitles, unsupported URL;</li>
-<li>yt-dlp not installed or a download error;</li>
-<li>HTTP errors, timeouts, or malformed provider responses;</li>
-<li>an unknown <code>LlmProviderId</code>.</li>
-</ul>
-<p>Do not wrap these in <code>try/catch</code>; check <code>IsSuccess</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="kt">var</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="n">SummarizeAsync</span><span class="p">(</span><span class="n">url</span><span class="p">,</span><span class="w"> </span><span class="n">cancellationToken</span><span class="p">:</span><span class="w"> </span><span class="n">ct</span><span class="p">);</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">result</span><span class="p">.</span><span class="n">IsSuccess</span><span class="p">)</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="p">{</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">    </span><span class="n">logger</span><span class="p">.</span><span class="n">LogWarning</span><span class="p">(</span><span class="s">"Summarize failed: {Error}"</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p">.</span><span class="n">ErrorMessage</span><span class="p">);</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="w">    </span><span class="k">return</span><span class="p">;</span>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="p">}</span>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">result</span><span class="p">.</span><span class="n">Truncated</span><span class="p">)</span>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="p">{</span>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="w">    </span><span class="n">logger</span><span class="p">.</span><span class="n">LogWarning</span><span class="p">(</span><span class="s">"The summary may be incomplete (output limit)."</span><span class="p">);</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="p">}</span>
-</code></pre></div>
-<p>Exceptions are reserved for programming errors and cancellation:</p>
-<ul>
-<li><code>ArgumentException</code> — a facade URL/path argument is blank.</li>
-<li><code>ArgumentNullException</code> — a command argument is <code>null</code>.</li>
-<li><code>OperationCanceledException</code> — the supplied token was cancelled.</li>
-</ul>
-<h2 id="7-progress">7. Progress<a class="headerlink" href="#7-progress" title="Permanent link">&para;</a></h2>
-<p>Stages are reported in order: <code>Starting</code>, <code>Downloading</code>, <code>Parsing</code>,
-<code>Summarizing</code>, <code>Completed</code> (plus <code>Chunking</code> for long transcripts). <code>Completed</code>
-fires only on success.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="kt">var</span><span class="w"> </span><span class="n">progress</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Progress</span><span class="o">&lt;</span><span class="n">PipelineStage</span><span class="o">&gt;</span><span class="p">(</span><span class="n">stage</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="n">stage</span><span class="p">));</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="kt">var</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="n">SummarizeAsync</span><span class="p">(</span><span class="n">command</span><span class="p">,</span><span class="w"> </span><span class="n">progress</span><span class="p">,</span><span class="w"> </span><span class="n">cancellationToken</span><span class="p">);</span>
-</code></pre></div>
-<p><code>IProgress&lt;T&gt;</code> callbacks may run on the captured synchronization context; pass
-a synchronous implementation in tests if order matters.</p>
-<h2 id="8-cancellation">8. Cancellation<a class="headerlink" href="#8-cancellation" title="Permanent link">&para;</a></h2>
-<p>Every facade overload takes a <code>CancellationToken</code>. It reaches the yt-dlp
-process, the subtitle parser, and the provider HTTP calls. Cancellation
-propagates as <code>OperationCanceledException</code>; nothing swallows it.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">cts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">CancellationTokenSource</span><span class="p">(</span><span class="n">TimeSpan</span><span class="p">.</span><span class="n">FromMinutes</span><span class="p">(</span><span class="mi">2</span><span class="p">));</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="k">try</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="p">{</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="w">    </span><span class="kt">var</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="n">SummarizeAsync</span><span class="p">(</span><span class="n">url</span><span class="p">,</span><span class="w"> </span><span class="n">cancellationToken</span><span class="p">:</span><span class="w"> </span><span class="n">cts</span><span class="p">.</span><span class="n">Token</span><span class="p">);</span>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="w">    </span><span class="c1">// ...</span>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="p">}</span>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">OperationCanceledException</span><span class="p">)</span><span class="w"> </span><span class="k">when</span><span class="w"> </span><span class="p">(</span><span class="n">cts</span><span class="p">.</span><span class="n">IsCancellationRequested</span><span class="p">)</span>
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="p">{</span>
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="w">    </span><span class="c1">// The caller (or the timeout) cancelled the work.</span>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="p">}</span>
-</code></pre></div>
-<p>Cancelling a long chunked summary stops between chunks; an in-flight provider
-request is cancelled through the token it receives, and the retry delay also
-observes the token. A provider that ignores its token cannot be interrupted.</p>
-<h2 id="9-concurrency-and-lifetimes">9. Concurrency and lifetimes<a class="headerlink" href="#9-concurrency-and-lifetimes" title="Permanent link">&para;</a></h2>
-<p><code>BeesumCore</code> services are singletons and stateless per request, so one client
-or one container can serve independent calls concurrently:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="kt">var</span><span class="w"> </span><span class="n">results</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">Task</span><span class="p">.</span><span class="n">WhenAll</span><span class="p">(</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="w">    </span><span class="n">urls</span><span class="p">.</span><span class="n">Select</span><span class="p">(</span><span class="n">url</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="n">GetTranscriptAsync</span><span class="p">(</span><span class="n">url</span><span class="p">,</span><span class="w"> </span><span class="n">cancellationToken</span><span class="p">:</span><span class="w"> </span><span class="n">ct</span><span class="p">)));</span>
-</code></pre></div>
-<p>There is no library-imposed cap — bound concurrency yourself to respect the
-provider or site:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="k">await</span><span class="w"> </span><span class="n">Parallel</span><span class="p">.</span><span class="n">ForEachAsync</span><span class="p">(</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="w">    </span><span class="n">urls</span><span class="p">,</span>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="n">ParallelOptions</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">MaxDegreeOfParallelism</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="n">CancellationToken</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ct</span><span class="w"> </span><span class="p">},</span>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="w">    </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="n">url</span><span class="p">,</span><span class="w"> </span><span class="n">token</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="w">    </span><span class="p">{</span>
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="w">        </span><span class="kt">var</span><span class="w"> </span><span class="n">transcript</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="n">GetTranscriptAsync</span><span class="p">(</span><span class="n">url</span><span class="p">,</span><span class="w"> </span><span class="n">cancellationToken</span><span class="p">:</span><span class="w"> </span><span class="n">token</span><span class="p">);</span>
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="w">        </span><span class="c1">// ...</span>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="w">    </span><span class="p">});</span>
-</code></pre></div>
-<p>For context, the HTTP MCP transport in <code>beesum-mcp</code> accepts up to <strong>16
-concurrent requests</strong>; the pipeline itself does not serialize them. Ollama and
-cloud backends have their own limits, and yt-dlp downloads hit the remote site,
-so a small degree of parallelism is usually kinder.</p>
-<p>A <code>BeesumClient</code> created with <code>Create</code> owns its container and disposes it with
-<code>await using</code>. A client created with <code>new BeesumClient(provider)</code> never
-disposes the provider you passed in — dispose that provider yourself.</p>
-<h2 id="10-custom-providers">10. Custom providers<a class="headerlink" href="#10-custom-providers" title="Permanent link">&para;</a></h2>
+<p>Stages: <code>Starting</code>, <code>Downloading</code>, <code>Parsing</code>, <code>Chunking</code>, <code>Summarizing</code>,
+<code>Completed</code>. Every overload takes a <code>CancellationToken</code>, and cancellation
+reaches yt-dlp and the provider call.</p>
+<h2 id="custom-providers-and-tests">Custom providers and tests<a class="headerlink" href="#custom-providers-and-tests" title="Permanent link">&para;</a></h2>
 <p>Implement <code>ILlmProvider</code>, register it after <code>AddBeesum</code>, and point
-<code>LlmProviderId</code> or <code>ISummarizerPipelineFactory.Create</code> at its <code>Id</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="k">public</span><span class="w"> </span><span class="k">sealed</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">MyProvider</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">ILlmProvider</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="p">{</span>
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="n">Id</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">"my-backend"</span><span class="p">;</span>
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="n">DisplayName</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">"My Backend"</span><span class="p">;</span>
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="n">Task</span><span class="o">&lt;</span><span class="n">LlmAvailability</span><span class="o">&gt;</span><span class="w"> </span><span class="n">ProbeAsync</span><span class="p">(</span><span class="n">CancellationToken</span><span class="w"> </span><span class="n">ct</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">default</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span>
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="w">        </span><span class="n">Task</span><span class="p">.</span><span class="n">FromResult</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">LlmAvailability</span><span class="p">(</span><span class="k">true</span><span class="p">));</span>
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a><span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="n">Task</span><span class="o">&lt;</span><span class="n">SummaryResult</span><span class="o">&gt;</span><span class="w"> </span><span class="n">SummarizeAsync</span><span class="p">(</span>
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a><span class="w">        </span><span class="n">SummaryRequest</span><span class="w"> </span><span class="n">request</span><span class="p">,</span>
-<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a><span class="w">        </span><span class="n">CancellationToken</span><span class="w"> </span><span class="n">ct</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">default</span><span class="p">)</span>
-<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a><span class="w">    </span><span class="p">{</span>
-<a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a><span class="w">        </span><span class="kt">var</span><span class="w"> </span><span class="n">prompt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">LlmPrompts</span><span class="p">.</span><span class="n">BuildSystemPrompt</span><span class="p">(</span><span class="n">request</span><span class="p">);</span>
-<a id="__codelineno-17-14" name="__codelineno-17-14" href="#__codelineno-17-14"></a><span class="w">        </span><span class="kt">var</span><span class="w"> </span><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">_backend</span><span class="p">.</span><span class="n">CompleteAsync</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span><span class="w"> </span><span class="n">request</span><span class="p">.</span><span class="n">Transcript</span><span class="p">.</span><span class="n">ToPlainText</span><span class="p">(),</span><span class="w"> </span><span class="n">ct</span><span class="p">);</span>
-<a id="__codelineno-17-15" name="__codelineno-17-15" href="#__codelineno-17-15"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">SummaryResult</span><span class="p">(</span><span class="k">true</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="p">,</span><span class="w"> </span><span class="n">Id</span><span class="p">);</span>
-<a id="__codelineno-17-16" name="__codelineno-17-16" href="#__codelineno-17-16"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-17-17" name="__codelineno-17-17" href="#__codelineno-17-17"></a><span class="p">}</span>
-<a id="__codelineno-17-18" name="__codelineno-17-18" href="#__codelineno-17-18"></a>
-<a id="__codelineno-17-19" name="__codelineno-17-19" href="#__codelineno-17-19"></a><span class="n">services</span><span class="p">.</span><span class="n">AddBeesum</span><span class="p">(</span><span class="n">options</span><span class="w"> </span><span class="o">=&gt;</span>
-<a id="__codelineno-17-20" name="__codelineno-17-20" href="#__codelineno-17-20"></a><span class="p">{</span>
-<a id="__codelineno-17-21" name="__codelineno-17-21" href="#__codelineno-17-21"></a><span class="w">    </span><span class="n">options</span><span class="p">.</span><span class="n">LlmProviderId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"my-backend"</span><span class="p">;</span>
-<a id="__codelineno-17-22" name="__codelineno-17-22" href="#__codelineno-17-22"></a><span class="w">    </span><span class="n">options</span><span class="p">.</span><span class="n">OllamaBaseUrl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">null</span><span class="p">;</span>
-<a id="__codelineno-17-23" name="__codelineno-17-23" href="#__codelineno-17-23"></a><span class="p">});</span>
-<a id="__codelineno-17-24" name="__codelineno-17-24" href="#__codelineno-17-24"></a><span class="n">services</span><span class="p">.</span><span class="n">AddSingleton</span><span class="o">&lt;</span><span class="n">ILlmProvider</span><span class="o">&gt;</span><span class="p">(</span><span class="n">sp</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">MyProvider</span><span class="p">());</span>
-<a id="__codelineno-17-25" name="__codelineno-17-25" href="#__codelineno-17-25"></a>
-<a id="__codelineno-17-26" name="__codelineno-17-26" href="#__codelineno-17-26"></a><span class="k">await</span><span class="w"> </span><span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">provider</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">services</span><span class="p">.</span><span class="n">BuildServiceProvider</span><span class="p">();</span>
-<a id="__codelineno-17-27" name="__codelineno-17-27" href="#__codelineno-17-27"></a><span class="k">await</span><span class="w"> </span><span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">client</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">BeesumClient</span><span class="p">(</span><span class="n">provider</span><span class="p">);</span>
+<code>LlmProviderId</code> at its <code>Id</code>. <code>LlmPrompts.BuildSystemPrompt(request)</code> builds the
+style and format prompt for you. A full walkthrough is in
+<a href="../adding-a-provider/">Adding a provider</a>.</p>
+<p><code>Beesum.Testing</code> swaps storage, yt-dlp, the parser, and providers for in-memory
+doubles, so tests need no disk, network, or Ollama:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">services</span><span class="p">.</span><span class="n">AddBeesum</span><span class="p">(</span><span class="n">o</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">o</span><span class="p">.</span><span class="n">LlmProviderId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"fake"</span><span class="p">);</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">services</span><span class="p">.</span><span class="n">AddBeesumTesting</span><span class="p">();</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">services</span><span class="p">.</span><span class="n">AddSingleton</span><span class="o">&lt;</span><span class="n">ILlmProvider</span><span class="o">&gt;</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">InMemoryLlmProvider</span><span class="p">(</span><span class="s">"fake"</span><span class="p">));</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="kt">var</span><span class="w"> </span><span class="n">client</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">BeesumClient</span><span class="p">(</span><span class="n">provider</span><span class="p">);</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="kt">var</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="n">SummarizeFileAsync</span><span class="p">(</span><span class="s">"captions.vtt"</span><span class="p">);</span>
 </code></pre></div>
-<p>Return failures as <code>SummaryResult(false, ..., error)</code>; do not throw for
-expected network errors. Fill <code>ModelName</code>, <code>Usage</code>, and <code>Duration</code> when your
-backend reports them. See
-<a href="https://github.com/air-catfish/beesum-min/blob/main/docs/adding-a-provider.md">Adding an LLM provider</a>
-for a full HTTP walkthrough, prompt rules, and a test checklist.</p>
-<p>Built-in implementations are internal; register and select them through DI.
-<code>TranscriptOnlyLlmProvider</code> is public because it is useful on its own.</p>
-<h2 id="11-testing-with-beesumtesting">11. Testing with Beesum.Testing<a class="headerlink" href="#11-testing-with-beesumtesting" title="Permanent link">&para;</a></h2>
-<p><code>Beesum.Testing</code> replaces storage, yt-dlp, the parser, the process runner, and
-providers with in-memory doubles. Tests need no disk, network, yt-dlp, or
-Ollama:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="k">using</span><span class="w"> </span><span class="nn">Beesum.Core.Abstractions</span><span class="p">;</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="k">using</span><span class="w"> </span><span class="nn">Beesum.Core.DependencyInjection</span><span class="p">;</span>
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="k">using</span><span class="w"> </span><span class="nn">Beesum.Core.Models</span><span class="p">;</span>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="k">using</span><span class="w"> </span><span class="nn">Beesum.Testing</span><span class="p">;</span>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="k">using</span><span class="w"> </span><span class="nn">Microsoft.Extensions.DependencyInjection</span><span class="p">;</span>
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="kt">var</span><span class="w"> </span><span class="n">services</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ServiceCollection</span><span class="p">();</span>
-<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a><span class="n">services</span><span class="p">.</span><span class="n">AddBeesum</span><span class="p">(</span><span class="n">options</span><span class="w"> </span><span class="o">=&gt;</span>
-<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a><span class="p">{</span>
-<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a><span class="w">    </span><span class="n">options</span><span class="p">.</span><span class="n">OllamaBaseUrl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">null</span><span class="p">;</span>
-<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a><span class="w">    </span><span class="n">options</span><span class="p">.</span><span class="n">LlmProviderId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"fake"</span><span class="p">;</span>
-<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a><span class="p">});</span>
-<a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a><span class="n">services</span><span class="p">.</span><span class="n">AddBeesumTesting</span><span class="p">();</span>
-<a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a>
-<a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a><span class="c1">// AddBeesumTesting() registers a single InMemoryLlmProvider with id</span>
-<a id="__codelineno-18-16" name="__codelineno-18-16" href="#__codelineno-18-16"></a><span class="c1">// "transcript-only"; register a different id (or replace that one) and point</span>
-<a id="__codelineno-18-17" name="__codelineno-18-17" href="#__codelineno-18-17"></a><span class="c1">// LlmProviderId at it.</span>
-<a id="__codelineno-18-18" name="__codelineno-18-18" href="#__codelineno-18-18"></a><span class="kt">var</span><span class="w"> </span><span class="n">fake</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">InMemoryLlmProvider</span><span class="p">(</span><span class="s">"fake"</span><span class="p">)</span>
-<a id="__codelineno-18-19" name="__codelineno-18-19" href="#__codelineno-18-19"></a><span class="p">{</span>
-<a id="__codelineno-18-20" name="__codelineno-18-20" href="#__codelineno-18-20"></a><span class="w">    </span><span class="n">Result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">SummaryResult</span><span class="p">(</span><span class="k">true</span><span class="p">,</span><span class="w"> </span><span class="s">"test summary"</span><span class="p">,</span><span class="w"> </span><span class="s">"fake"</span><span class="p">),</span>
-<a id="__codelineno-18-21" name="__codelineno-18-21" href="#__codelineno-18-21"></a><span class="p">};</span>
-<a id="__codelineno-18-22" name="__codelineno-18-22" href="#__codelineno-18-22"></a><span class="n">services</span><span class="p">.</span><span class="n">AddSingleton</span><span class="o">&lt;</span><span class="n">ILlmProvider</span><span class="o">&gt;</span><span class="p">(</span><span class="n">fake</span><span class="p">);</span>
-<a id="__codelineno-18-23" name="__codelineno-18-23" href="#__codelineno-18-23"></a>
-<a id="__codelineno-18-24" name="__codelineno-18-24" href="#__codelineno-18-24"></a><span class="c1">// InMemorySubtitleParser returns this transcript for any file.</span>
-<a id="__codelineno-18-25" name="__codelineno-18-25" href="#__codelineno-18-25"></a><span class="n">services</span><span class="p">.</span><span class="n">AddSingleton</span><span class="o">&lt;</span><span class="n">ISubtitleParser</span><span class="o">&gt;</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">InMemorySubtitleParser</span>
-<a id="__codelineno-18-26" name="__codelineno-18-26" href="#__codelineno-18-26"></a><span class="p">{</span>
-<a id="__codelineno-18-27" name="__codelineno-18-27" href="#__codelineno-18-27"></a><span class="w">    </span><span class="n">ParseResult</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Transcript</span><span class="p">(</span><span class="s">"abc"</span><span class="p">,</span><span class="w"> </span><span class="s">"en"</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="p">[]</span>
-<a id="__codelineno-18-28" name="__codelineno-18-28" href="#__codelineno-18-28"></a><span class="w">    </span><span class="p">{</span>
-<a id="__codelineno-18-29" name="__codelineno-18-29" href="#__codelineno-18-29"></a><span class="w">        </span><span class="k">new</span><span class="w"> </span><span class="nf">SubtitleSegment</span><span class="p">(</span><span class="n">TimeSpan</span><span class="p">.</span><span class="n">Zero</span><span class="p">,</span><span class="w"> </span><span class="n">TimeSpan</span><span class="p">.</span><span class="n">FromSeconds</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="s">"Hi"</span><span class="p">),</span>
-<a id="__codelineno-18-30" name="__codelineno-18-30" href="#__codelineno-18-30"></a><span class="w">    </span><span class="p">}),</span>
-<a id="__codelineno-18-31" name="__codelineno-18-31" href="#__codelineno-18-31"></a><span class="p">});</span>
-<a id="__codelineno-18-32" name="__codelineno-18-32" href="#__codelineno-18-32"></a>
-<a id="__codelineno-18-33" name="__codelineno-18-33" href="#__codelineno-18-33"></a><span class="k">await</span><span class="w"> </span><span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">provider</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">services</span><span class="p">.</span><span class="n">BuildServiceProvider</span><span class="p">();</span>
-<a id="__codelineno-18-34" name="__codelineno-18-34" href="#__codelineno-18-34"></a><span class="k">await</span><span class="w"> </span><span class="k">using</span><span class="w"> </span><span class="nn">var</span><span class="w"> </span><span class="n">client</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">BeesumClient</span><span class="p">(</span><span class="n">provider</span><span class="p">);</span>
-</code></pre></div>
-<p>Then assert on the recorded requests:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="kt">var</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">client</span><span class="p">.</span><span class="n">SummarizeFileAsync</span><span class="p">(</span><span class="s">"captions.vtt"</span><span class="p">);</span>
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="n">Assert</span><span class="p">.</span><span class="n">Equal</span><span class="p">(</span><span class="s">"test summary"</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p">.</span><span class="n">Content</span><span class="p">);</span>
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="n">Assert</span><span class="p">.</span><span class="n">Equal</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">fake</span><span class="p">.</span><span class="n">SummarizeCallCount</span><span class="p">);</span>
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="n">Assert</span><span class="p">.</span><span class="n">Equal</span><span class="p">(</span><span class="n">PromptStyle</span><span class="p">.</span><span class="n">Neutral</span><span class="p">,</span><span class="w"> </span><span class="n">Assert</span><span class="p">.</span><span class="n">Single</span><span class="p">(</span><span class="n">fake</span><span class="p">.</span><span class="n">Requests</span><span class="p">).</span><span class="n">Style</span><span class="p">);</span>
-</code></pre></div>
-<p>The included doubles are:</p>
-<ul>
-<li><code>InMemorySettingsStore</code>, <code>InMemorySecretStore</code>, <code>InMemoryTranscriptCache</code>,
-  <code>InMemorySummaryHistory</code>;</li>
-<li><code>InMemoryYtDlpService</code>, <code>InMemoryYtDlpPathResolver</code>, <code>InMemorySubtitleParser</code>;</li>
-<li><code>InMemoryProcessRunner</code> (records the exact argument list);</li>
-<li><code>InMemoryLlmProvider</code>;</li>
-<li><code>InMemoryHttpMessageHandler</code>, <code>InMemoryHttpClientFactory</code>.</li>
-</ul>
-<p>The repository tests for the facade live in
-<code>tests/Beesum.Core.Tests/Client/BeesumClientTests.cs</code>, and the sample is
-covered by <code>tests/Beesum.Samples.Tests</code>.</p>
-<h2 id="12-logging">12. Logging<a class="headerlink" href="#12-logging" title="Permanent link">&para;</a></h2>
-<p>Core services accept <code>ILogger&lt;T&gt;</code> and default to <code>NullLogger</code>. Register logging
-before building the provider:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="n">services</span><span class="p">.</span><span class="n">AddLogging</span><span class="p">(</span><span class="n">builder</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">builder</span><span class="p">.</span><span class="n">AddConsole</span><span class="p">());</span>
-</code></pre></div>
-<p>No transcript content, API keys, or cookies are logged. <code>BeesumClient.Create</code>
-does not register logging; build a container yourself if you want logs.</p>
-<h2 id="13-storage">13. Storage<a class="headerlink" href="#13-storage" title="Permanent link">&para;</a></h2>
+<p>Also available: <code>InMemoryYtDlpService</code>, <code>InMemoryProcessRunner</code> (records the
+argument list), <code>InMemorySubtitleParser</code>, <code>InMemoryHttpMessageHandler</code>,
+<code>InMemoryHttpClientFactory</code>, and in-memory settings, secrets, cache, and
+history.</p>
+<h2 id="storage">Storage<a class="headerlink" href="#storage" title="Permanent link">&para;</a></h2>
 <p>The default root is <code>%APPDATA%\Beesum</code> on Windows and <code>~/.config/Beesum</code>
-elsewhere. It contains <code>settings.json</code>, <code>secrets.dat</code>, <code>transcripts/</code>, and
-<code>history.jsonl</code>. The pipeline consumes only the <code>ytdlp.path</code> setting; the cache
-and history contracts exist for hosts to use.</p>
-<p><code>DpapiSecretStore</code> uses DPAPI on Windows; on other platforms it stores secrets
-in plain files in the same directory, so keep that path private. Set
-<code>StorageRoot</code> to redirect everything.</p>
-<h2 id="14-where-to-go-next">14. Where to go next<a class="headerlink" href="#14-where-to-go-next" title="Permanent link">&para;</a></h2>
-<ul>
-<li><a href="https://github.com/air-catfish/beesum-min/tree/main/samples/01-quick-start">Quick-start sample</a></li>
-<li><a href="https://github.com/air-catfish/beesum-min/blob/main/docs/adding-a-provider.md">Adding an LLM provider</a></li>
-<li><a href="../chunking/">Chunking</a> — how long transcripts are split and combined</li>
-<li><a href="../packaging/">Packages and releases</a></li>
-</ul>
+elsewhere. It holds <code>settings.json</code>, <code>secrets.dat</code>, <code>transcripts/</code>, and
+<code>history.jsonl</code>. The pipeline only reads the <code>ytdlp.path</code> setting. Windows uses
+DPAPI for secrets; elsewhere the file is permission-protected, not encrypted.
+Set <code>StorageRoot</code> to move all of it.</p>
+<p>See <a href="../security/">security</a> for the boundary.</p>
 
 
 

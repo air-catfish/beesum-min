@@ -26,15 +26,13 @@ beesum-min "https://www.youtube.com/watch?v=..." --provider ollama --ollama-mode
 You need the .NET 10 runtime and `yt-dlp` in `PATH` or in `tools/` next to the
 executable. `beesum-min doctor` checks both.
 
-## Demo
+
 
 <p align="center">
   <img src="docs/demos/quick-start.gif" alt="beesum-min quick start" width="720">
 </p>
 
-A real end-to-end run with `gemma3:4b`, including the token-savings table:
-[gemma3.gif](docs/demos/gemma3.gif). Other captures live in
-`docs/demos`: chunking, JSON output, stdin, custom prompts.
+
 
 ## Using it from your project
 

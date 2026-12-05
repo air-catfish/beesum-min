@@ -65,12 +65,19 @@ internal static class Doctor
             : new("deno", DoctorStatus.Ok, deno));
 
         checks.Add(TempCheck());
+        checks.Add(CacheCheck());
 
         var ollama = await CheckOllamaAsync(services, options, cancellationToken).ConfigureAwait(false);
         checks.Add(ollama);
 
         var provider = CliConfiguration.NormalizeProvider(options.Provider);
         checks.Add(ProviderKeyCheck(provider, options.ApiKeyEnv));
+
+        if (!string.IsNullOrWhiteSpace(options.WhisperPath))
+        {
+            checks.Add(await WhisperCheckAsync(runner, options.WhisperPath, cancellationToken).ConfigureAwait(false));
+            checks.Add(await FfmpegCheckAsync(runner, cancellationToken).ConfigureAwait(false));
+        }
 
         if (options.CheckUpdates)
         {
@@ -162,6 +169,101 @@ internal static class Doctor
         {
             return new DoctorCheck("temp", DoctorStatus.Fail, $"not writable: {ex.Message}");
         }
+    }
+
+    private static DoctorCheck CacheCheck()
+    {
+        var baseDir = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        if (string.IsNullOrEmpty(baseDir))
+            baseDir = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+
+        var root = Path.Combine(baseDir, "Beesum");
+        var directories = new[]
+        {
+            Path.Combine(root, "transcripts"),
+            Path.Combine(root, "summaries"),
+        };
+
+        long bytes = 0;
+        foreach (var directory in directories)
+        {
+            if (!Directory.Exists(directory)) continue;
+
+            try
+            {
+                bytes += Directory
+                    .EnumerateFiles(directory, "*", SearchOption.TopDirectoryOnly)
+                    .Select(SafeFileSize)
+                    .Sum();
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // A single unreadable directory should not fail the whole check.
+            }
+        }
+
+        return new DoctorCheck("cache", DoctorStatus.Ok, $"{FormatSize(bytes)} in {root}");
+    }
+
+    private static long SafeFileSize(string path)
+    {
+        try { return new FileInfo(path).Length; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return 0; }
+    }
+
+    private static string FormatSize(long bytes) => bytes switch
+    {
+        < 1024 => $"{bytes} B",
+        < 1024 * 1024 => $"{bytes / 1024.0:0.0} KiB",
+        < 1024L * 1024 * 1024 => $"{bytes / (1024.0 * 1024.0):0.0} MiB",
+        _ => $"{bytes / (1024.0 * 1024.0 * 1024.0):0.0} GiB",
+    };
+
+    private static async Task<DoctorCheck> WhisperCheckAsync(
+        IProcessRunner runner,
+        string whisperPath,
+        CancellationToken cancellationToken)
+    {
+        if (!File.Exists(whisperPath))
+            return new DoctorCheck("whisper", DoctorStatus.Fail, $"not found: {whisperPath}");
+
+        try
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(TimeSpan.FromSeconds(10));
+
+            var result = await runner.RunAsync(
+                whisperPath,
+                new[] { "--help" },
+                cancellationToken: timeout.Token).ConfigureAwait(false);
+
+            if (result.ExitCode != 0)
+                return new DoctorCheck("whisper", DoctorStatus.Fail, $"could not run {whisperPath}");
+
+            var first = result.StandardOutput
+                .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .FirstOrDefault();
+            return new DoctorCheck("whisper", DoctorStatus.Ok, first ?? "found");
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return new DoctorCheck("whisper", DoctorStatus.Warn, "timed out");
+        }
+        catch (OperationCanceledException) { throw; }
+        catch (Exception)
+        {
+            return new DoctorCheck("whisper", DoctorStatus.Fail, $"could not run {whisperPath}");
+        }
+    }
+
+    private static async Task<DoctorCheck> FfmpegCheckAsync(
+        IProcessRunner runner,
+        CancellationToken cancellationToken)
+    {
+        var version = await TryVersionAsync(runner, "ffmpeg", cancellationToken).ConfigureAwait(false);
+        return version is null
+            ? new DoctorCheck("ffmpeg", DoctorStatus.Fail, "not found; needed for whisper's audio extraction")
+            : new DoctorCheck("ffmpeg", DoctorStatus.Ok, version);
     }
 
     private static async Task<DoctorCheck> CheckOllamaAsync(

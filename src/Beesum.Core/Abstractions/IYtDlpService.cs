@@ -44,4 +44,18 @@ public interface IYtDlpService
         IReadOnlyList<string>? languages,
         CancellationToken cancellationToken = default) =>
         DownloadSubtitlesAsync(url, outputDirectory, cancellationToken);
+
+    /// <summary>
+    /// Downloads the best audio track for <paramref name="url"/> and converts it to WAV
+    /// (<c>--extract-audio --audio-format wav</c>), which requires ffmpeg. The audio
+    /// file path is returned in <see cref="SubtitleDownloadResult.FilePath"/>.
+    /// </summary>
+    [SuppressMessage(
+        "Design",
+        "CA1054:URI parameters should not be strings",
+        Justification = "yt-dlp consumes URLs as plain strings.")]
+    Task<SubtitleDownloadResult> DownloadAudioAsync(
+        string url,
+        string outputDirectory,
+        CancellationToken cancellationToken = default);
 }

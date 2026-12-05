@@ -37,4 +37,11 @@ public sealed record CliOptions(
     string? SaveTranscriptPath = null,
     bool NoSavePrompt = false,
     bool Doctor = false,
-    bool CheckUpdates = false);
+    bool CheckUpdates = false,
+    string TokenCounter = "auto",
+    bool NoCache = false,
+    bool Refresh = false,
+    string? WhisperPath = null,
+    string? WhisperModel = null,
+    string? WhisperLang = null,
+    IReadOnlyList<string>? WhisperArgs = null);

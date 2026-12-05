@@ -28,5 +28,14 @@ public sealed record TranscriptStats(
     public double SavedPercent =>
         RawCharacters == 0 ? 0 : Math.Round(100.0 * SavedCharacters / RawCharacters, 1);
 
+    /// <summary>Where the transcript came from: <c>captions</c> or <c>whisper</c>.</summary>
+    public string Source { get; init; } = "captions";
+
+    /// <summary>Id of the token counter used to estimate tokens.</summary>
+    public string CounterId { get; init; } = "heuristic";
+
+    /// <summary>Real prompt token count reported by the provider's first call, when known.</summary>
+    public int? PromptTokensActual { get; init; }
+
     private static int EstimateTokens(int characters) => (characters + 2) / 3;
 }

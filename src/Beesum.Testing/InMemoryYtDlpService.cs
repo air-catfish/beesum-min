@@ -9,11 +9,18 @@ public sealed class InMemoryYtDlpService : IYtDlpService
     /// <summary>Calls to <see cref="DownloadSubtitlesAsync"/>, in order.</summary>
     public List<(string Url, string OutputDirectory)> DownloadCalls { get; } = new();
 
+    /// <summary>Calls to <see cref="DownloadAudioAsync"/>, in order.</summary>
+    public List<(string Url, string OutputDirectory)> DownloadAudioCalls { get; } = new();
+
     /// <summary>Calls to <see cref="GetInfoAsync"/>, in order.</summary>
     public List<string> GetInfoCalls { get; } = new();
 
     /// <summary>Result returned by <see cref="DownloadSubtitlesAsync"/>.</summary>
     public SubtitleDownloadResult DownloadResult { get; set; } =
+        new(false, ErrorMessage: "not configured");
+
+    /// <summary>Result returned by <see cref="DownloadAudioAsync"/>.</summary>
+    public SubtitleDownloadResult DownloadAudioResult { get; set; } =
         new(false, ErrorMessage: "not configured");
 
     /// <summary>Result returned by <see cref="GetInfoAsync"/>.</summary>
@@ -56,5 +63,16 @@ public sealed class InMemoryYtDlpService : IYtDlpService
         cancellationToken.ThrowIfCancellationRequested();
         DownloadCalls.Add((url, outputDirectory));
         return Task.FromResult(DownloadResult);
+    }
+
+    /// <inheritdoc />
+    public Task<SubtitleDownloadResult> DownloadAudioAsync(
+        string url,
+        string outputDirectory,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        DownloadAudioCalls.Add((url, outputDirectory));
+        return Task.FromResult(DownloadAudioResult);
     }
 }

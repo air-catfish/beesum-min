@@ -30,6 +30,9 @@ UI off.
 | `--save-vtt`, `--save-transcript` | Keep the subtitles and the clipped text |
 | `-o`, `--output` | Write the result to a file |
 | `--chunk-tokens`, `--no-chunk` | Chunk budget (default 6000) or no chunking |
+| `--token-counter <id>` | `heuristic`, `calibrated`, `ollama`, `auto` (default `auto`) |
+| `--no-cache`, `--refresh` | Disable, or ignore-and-rewrite, the transcript/summary caches |
+| `--whisper`, `--whisper-model`, `--whisper-lang`, `--whisper-args` | Whisper fallback for videos without subtitles |
 | `--max-tokens` | Output limit for cloud providers (default 1024) |
 | `--ollama-url`, `--ollama-model` | Ollama endpoint and model |
 | `--api-url`, `--api-model`, `--api-key-env` | Cloud provider overrides |
@@ -126,3 +129,10 @@ Keys are read from the environment only. Arguments end up in shell history.
 
 Transcripts over `--chunk-tokens` are split, summarized in parts, and combined.
 See [Chunking](chunking.md).
+
+## Caches and whisper
+
+The transcript and summary caches are on by default; `--no-cache` disables them
+and `--refresh` ignores existing entries. `--whisper <path>` enables the
+no-subtitles fallback (requires `ffmpeg`). These are `extended`-branch
+experiments; see [extended](extended.md).

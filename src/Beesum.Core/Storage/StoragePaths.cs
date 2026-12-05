@@ -20,6 +20,9 @@ internal sealed class StoragePaths
     /// <summary>Directory holding per-transcript cache files.</summary>
     public string TranscriptsDirectory => Path.Combine(Root, "transcripts");
 
+    /// <summary>Directory holding per-summary cache files.</summary>
+    public string SummariesDirectory => Path.Combine(Root, "summaries");
+
     /// <summary>Creates storage paths rooted at <paramref name="root"/>.</summary>
     public StoragePaths(string root)
     {

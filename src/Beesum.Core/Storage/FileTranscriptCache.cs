@@ -23,9 +23,10 @@ internal sealed class FileTranscriptCache : ITranscriptCache, IDisposable
     public async Task<Transcript?> GetAsync(
         string sourceId,
         string language,
+        string parserVersion,
         CancellationToken cancellationToken = default)
     {
-        var path = GetPath(sourceId, language);
+        var path = GetPath(sourceId, language, parserVersion);
         if (!File.Exists(path)) return null;
 
         try
@@ -40,13 +41,16 @@ internal sealed class FileTranscriptCache : ITranscriptCache, IDisposable
     }
 
     /// <inheritdoc />
-    public async Task SetAsync(Transcript transcript, CancellationToken cancellationToken = default)
+    public async Task SetAsync(
+        Transcript transcript,
+        string parserVersion,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(transcript);
         Directory.CreateDirectory(_directory);
         StoragePermissions.PrivateDirectory(_directory);
 
-        var path = GetPath(transcript.SourceId, transcript.Language);
+        var path = GetPath(transcript.SourceId, transcript.Language, parserVersion);
         var tempPath = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
 
         await _lock.WaitAsync(cancellationToken).ConfigureAwait(false);
@@ -77,12 +81,13 @@ internal sealed class FileTranscriptCache : ITranscriptCache, IDisposable
     public async Task RemoveAsync(
         string sourceId,
         string language,
+        string parserVersion,
         CancellationToken cancellationToken = default)
     {
         await _lock.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            var path = GetPath(sourceId, language);
+            var path = GetPath(sourceId, language, parserVersion);
             if (File.Exists(path))
                 File.Delete(path);
         }
@@ -92,11 +97,12 @@ internal sealed class FileTranscriptCache : ITranscriptCache, IDisposable
         }
     }
 
-    private string GetPath(string sourceId, string language)
+    private string GetPath(string sourceId, string language, string parserVersion)
     {
         var safeId = Sanitize(sourceId);
         var safeLang = Sanitize(language);
-        return Path.Combine(_directory, $"{safeId}.{safeLang}.json");
+        var safeVersion = Sanitize(parserVersion);
+        return Path.Combine(_directory, $"{safeId}.{safeLang}.{safeVersion}.json");
     }
 
     private static string Sanitize(string value)

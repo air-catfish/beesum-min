@@ -1,4 +1,5 @@
 using Beesum.Core.Models;
+using Beesum.Core.Parsing;
 using Beesum.Core.Storage;
 using Xunit;
 
@@ -6,6 +7,8 @@ namespace Beesum.Core.Tests.Storage;
 
 public class FileTranscriptCacheTests
 {
+    private const string Version = "1";
+
     private static string NewDir()
     {
         var dir = Path.Combine(Path.GetTempPath(), "beesum-cache-" + Guid.NewGuid().ToString("N"));
@@ -27,9 +30,9 @@ public class FileTranscriptCacheTests
         try
         {
             var cache = new FileTranscriptCache(dir);
-            await cache.SetAsync(Sample());
+            await cache.SetAsync(Sample(), VttParser.ParserVersion);
 
-            var loaded = await cache.GetAsync("abc", "en");
+            var loaded = await cache.GetAsync("abc", "en", VttParser.ParserVersion);
 
             Assert.NotNull(loaded);
             Assert.Equal("abc", loaded.SourceId);
@@ -46,7 +49,7 @@ public class FileTranscriptCacheTests
         var dir = NewDir();
         try
         {
-            Assert.Null(await new FileTranscriptCache(dir).GetAsync("absent", "en"));
+            Assert.Null(await new FileTranscriptCache(dir).GetAsync("absent", "en", Version));
         }
         finally { Directory.Delete(dir, true); }
     }
@@ -58,9 +61,9 @@ public class FileTranscriptCacheTests
         try
         {
             var cache = new FileTranscriptCache(dir);
-            await cache.SetAsync(Sample());
-            await cache.RemoveAsync("abc", "en");
-            Assert.Null(await cache.GetAsync("abc", "en"));
+            await cache.SetAsync(Sample(), Version);
+            await cache.RemoveAsync("abc", "en", Version);
+            Assert.Null(await cache.GetAsync("abc", "en", Version));
         }
         finally { Directory.Delete(dir, true); }
     }
@@ -72,13 +75,13 @@ public class FileTranscriptCacheTests
         try
         {
             var cache = new FileTranscriptCache(dir);
-            await cache.SetAsync(Sample(id: "../evil", lang: "en"));
+            await cache.SetAsync(Sample(id: "../evil", lang: "en"), Version);
 
             var files = Directory.GetFiles(dir);
             var single = Assert.Single(files);
             Assert.StartsWith(dir, single, StringComparison.OrdinalIgnoreCase);
 
-            var loaded = await cache.GetAsync("../evil", "en");
+            var loaded = await cache.GetAsync("../evil", "en", Version);
             Assert.NotNull(loaded);
         }
         finally { Directory.Delete(dir, true); }
@@ -91,11 +94,11 @@ public class FileTranscriptCacheTests
         try
         {
             var cache = new FileTranscriptCache(dir);
-            await cache.SetAsync(Sample());
+            await cache.SetAsync(Sample(), Version);
             foreach (var file in Directory.GetFiles(dir))
                 await File.WriteAllTextAsync(file, "not json");
 
-            Assert.Null(await cache.GetAsync("abc", "en"));
+            Assert.Null(await cache.GetAsync("abc", "en", Version));
         }
         finally { Directory.Delete(dir, true); }
     }
@@ -108,11 +111,11 @@ public class FileTranscriptCacheTests
         {
             var cache = new FileTranscriptCache(dir);
             await Task.WhenAll(Enumerable.Range(0, 20).Select(_ =>
-                cache.SetAsync(Sample(id: "abc"))));
+                cache.SetAsync(Sample(id: "abc"), Version)));
 
             Assert.Single(Directory.GetFiles(dir, "*.json"));
             Assert.Empty(Directory.GetFiles(dir, "*.tmp"));
-            Assert.NotNull(await cache.GetAsync("abc", "en"));
+            Assert.NotNull(await cache.GetAsync("abc", "en", Version));
         }
         finally { Directory.Delete(dir, true); }
     }

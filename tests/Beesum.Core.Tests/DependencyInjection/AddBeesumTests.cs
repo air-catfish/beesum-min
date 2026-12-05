@@ -86,6 +86,7 @@ public class AddBeesumTests
                 options.YtDlpPath = "yt-dlp";
                 options.OllamaBaseUrl = null; // skip Ollama; transcript-only is registered always
                 options.LlmProviderId = "transcript-only";
+                options.StorageRoot = tempDir; // isolate the now-default caches
             });
 
             await using var provider = services.BuildServiceProvider();

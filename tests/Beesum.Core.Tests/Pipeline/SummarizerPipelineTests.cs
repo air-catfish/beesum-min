@@ -1,6 +1,7 @@
 using Beesum.Core.Abstractions;
 using Beesum.Core.Llm;
 using Beesum.Core.Models;
+using Beesum.Core.Parsing;
 using Beesum.Core.Pipeline;
 using Beesum.Testing;
 using Xunit;
@@ -813,6 +814,12 @@ public class SummarizerPipelineTests
             IReadOnlyList<string>? languages,
             CancellationToken cancellationToken = default) =>
             DownloadSubtitlesAsync(url, outputDirectory, cancellationToken);
+
+        public Task<SubtitleDownloadResult> DownloadAudioAsync(
+            string url,
+            string outputDirectory,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult(new SubtitleDownloadResult(false, ErrorMessage: "not configured"));
     }
 
     /// <summary>Reports the first reply as cut off and every later one as complete.</summary>
@@ -836,6 +843,110 @@ public class SummarizerPipelineTests
             {
                 Truncated = Interlocked.Increment(ref _calls) == 1,
             });
+    }
+
+    [Fact]
+    public async Task RunAsync_TranscriptCacheHit_SkipsParsing()
+    {
+        var tempVtt = WriteTempVtt("abc.en.vtt");
+        try
+        {
+            var cache = new InMemoryTranscriptCache();
+            await cache.SetAsync(
+                new Transcript("abc", "", new[]
+                {
+                    new SubtitleSegment(TimeSpan.Zero, TimeSpan.FromSeconds(1), "Cached"),
+                }),
+                VttParser.ParserVersion);
+
+            var parser = Parser();
+            var pipeline = new SummarizerPipeline(
+                new InMemoryYtDlpService(),
+                parser,
+                new ILlmProvider[] { new TranscriptOnlyLlmProvider() },
+                transcriptCache: cache);
+
+            var result = await pipeline.RunAsync(
+                Command(localVtt: tempVtt),
+                cancellationToken: CancellationToken.None);
+
+            Assert.True(result.IsSuccess);
+            Assert.Empty(parser.ParseFileCalls);
+            Assert.Equal("Cached", result.Content);
+            Assert.Equal(1, result.CacheHits);
+            Assert.Equal("transcript", result.CacheSource);
+        }
+        finally
+        {
+            Directory.Delete(Path.GetDirectoryName(tempVtt)!, true);
+        }
+    }
+
+    [Fact]
+    public async Task RunAsync_SummaryCacheHit_OnSecondRun_SkipsProviderCall()
+    {
+        var tempVtt = WriteTempVtt();
+        try
+        {
+            var provider = new InMemoryLlmProvider("fake")
+            {
+                Result = new SummaryResult(true, "summary", "fake"),
+            };
+            var summaryCache = new InMemorySummaryCache();
+            var pipeline = new SummarizerPipeline(
+                new InMemoryYtDlpService { DownloadResult = new(true, tempVtt, "en") },
+                Parser(),
+                new[] { provider },
+                providerId: "fake",
+                summaryCache: summaryCache);
+
+            var first = await pipeline.RunAsync(Command(), cancellationToken: CancellationToken.None);
+            var second = await pipeline.RunAsync(Command(), cancellationToken: CancellationToken.None);
+
+            Assert.True(first.IsSuccess);
+            Assert.True(second.IsSuccess);
+            Assert.Equal(1, provider.SummarizeCallCount);
+            Assert.Equal(0, first.CacheHits);
+            Assert.Equal(1, second.CacheHits);
+            Assert.Equal("summary", second.CacheSource);
+        }
+        finally
+        {
+            Directory.Delete(Path.GetDirectoryName(tempVtt)!, true);
+        }
+    }
+
+    [Fact]
+    public async Task RunAsync_NoSubtitles_WhisperFallbackTranscribes()
+    {
+        var ytDlp = new InMemoryYtDlpService
+        {
+            DownloadResult = new(
+                false,
+                ErrorMessage: "No .vtt file was produced. No subtitles for 'en'; the video has no subtitles or automatic captions."),
+            DownloadAudioResult = new(true, "abc.wav"),
+        };
+        var transcription = new InMemoryTranscriptionService
+        {
+            IsConfigured = true,
+            TranscribeResult = new Transcript("abc", "en", new[]
+            {
+                new SubtitleSegment(TimeSpan.Zero, TimeSpan.FromSeconds(1), "Transcribed"),
+            }),
+        };
+        var pipeline = new SummarizerPipeline(
+            ytDlp,
+            Parser(),
+            new[] { new InMemoryLlmProvider() },
+            transcriptionService: transcription);
+
+        var result = await pipeline.RunAsync(Command(), cancellationToken: CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Single(ytDlp.DownloadAudioCalls);
+        Assert.Single(transcription.TranscribeCalls);
+        Assert.NotNull(result.Stats);
+        Assert.Equal("whisper", result.Stats!.Source);
     }
 
     private static Transcript LongTranscript() =>

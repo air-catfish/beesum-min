@@ -1,4 +1,5 @@
 using Beesum.Core.Abstractions;
+using Beesum.Core.Tokens;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -8,8 +9,8 @@ namespace Beesum.Testing;
 public static class ServiceCollectionExtensions
 {
     /// <summary>
-    /// Replaces the storage, yt-dlp, parser, and LLM registrations added by
-    /// <c>AddBeesum</c> with in-memory implementations.
+    /// Replaces the storage, yt-dlp, parser, LLM, token counter, and transcription
+    /// registrations added by <c>AddBeesum</c> with in-memory implementations.
     /// </summary>
     /// <param name="services">Service collection, already configured with <c>AddBeesum</c>.</param>
     /// <returns>The same service collection, for chaining.</returns>
@@ -25,9 +26,12 @@ public static class ServiceCollectionExtensions
         services.RemoveAll<ISettingsStore>();
         services.RemoveAll<ISecretStore>();
         services.RemoveAll<ITranscriptCache>();
+        services.RemoveAll<ISummaryCache>();
         services.RemoveAll<ISummaryHistory>();
         services.RemoveAll<ISubtitleParser>();
         services.RemoveAll<IProcessRunner>();
+        services.RemoveAll<ITokenCounter>();
+        services.RemoveAll<ITranscriptionService>();
         services.RemoveAll<IYtDlpPathResolver>();
         services.RemoveAll<IYtDlpService>();
         services.RemoveAll<ILlmProvider>();
@@ -35,9 +39,12 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ISettingsStore, InMemorySettingsStore>();
         services.AddSingleton<ISecretStore, InMemorySecretStore>();
         services.AddSingleton<ITranscriptCache, InMemoryTranscriptCache>();
+        services.AddSingleton<ISummaryCache, InMemorySummaryCache>();
         services.AddSingleton<ISummaryHistory, InMemorySummaryHistory>();
         services.AddSingleton<ISubtitleParser, InMemorySubtitleParser>();
         services.AddSingleton<IProcessRunner, InMemoryProcessRunner>();
+        services.AddSingleton<ITokenCounter, HeuristicTokenCounter>();
+        services.AddSingleton<ITranscriptionService, InMemoryTranscriptionService>();
         services.AddSingleton<IYtDlpPathResolver, InMemoryYtDlpPathResolver>();
         services.AddSingleton<IYtDlpService, InMemoryYtDlpService>();
         services.AddSingleton<ILlmProvider, InMemoryLlmProvider>();

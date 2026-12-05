@@ -1,4 +1,4 @@
-﻿site_name: beesum-min
+site_name: beesum-min
 site_description: Local-first CLI and MCP server for token-efficient transcripts and AI summaries.
 site_url: https://air-catfish.github.io/beesum-min/
 repo_url: https://github.com/air-catfish/beesum-min
@@ -79,6 +79,7 @@ nav:
       - Security: security.md
       - Roadmap: roadmap.md
   - Project:
+      - Extended: extended.md
       - Testing: testing.md
       - Packaging: packaging.md
       - Versioning: versioning.md

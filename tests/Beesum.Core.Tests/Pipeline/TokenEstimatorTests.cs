@@ -1,36 +1,78 @@
-using Beesum.Core.Models;
-using Beesum.Core.Pipeline;
+using Beesum.Core.Tokens;
 using Xunit;
 
 namespace Beesum.Core.Tests.Pipeline;
 
-public class TokenEstimatorTests
+public class TokenCounterTests
 {
     [Fact]
-    public void Estimate_EmptyText_IsZero()
+    public void Heuristic_EmptyText_IsZero()
     {
-        Assert.Equal(0, TokenEstimator.Estimate(string.Empty));
-        Assert.Equal(0, TokenEstimator.Estimate((string?)null));
+        var counter = new HeuristicTokenCounter();
+
+        Assert.Equal(0, counter.Count(string.Empty));
+        Assert.Equal(0, counter.Count(null!));
     }
 
     [Fact]
-    public void Estimate_GrowsWithText()
+    public void Heuristic_GrowsWithText()
     {
-        Assert.True(TokenEstimator.Estimate("hello world") > 0);
-        Assert.True(TokenEstimator.Estimate(new string('x', 300)) > TokenEstimator.Estimate("x"));
+        var counter = new HeuristicTokenCounter();
+
+        Assert.True(counter.Count("hello world") > 0);
+        Assert.True(counter.Count(new string('x', 300)) > counter.Count("x"));
     }
 
     [Fact]
-    public void Estimate_Transcript_MatchesPlainText()
+    public void Heuristic_MatchesLegacyFormula()
     {
-        var transcript = new Transcript("src", "en", new[]
-        {
-            new SubtitleSegment(TimeSpan.Zero, TimeSpan.FromSeconds(1), "hello"),
-            new SubtitleSegment(TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(2), "world"),
-        });
+        var counter = new HeuristicTokenCounter();
 
-        Assert.Equal(
-            TokenEstimator.Estimate(transcript.ToPlainText()),
-            TokenEstimator.Estimate(transcript));
+        Assert.Equal((5 + 2) / 3, counter.Count("hello"));
+        Assert.Equal("heuristic", counter.Id);
+    }
+
+    [Fact]
+    public void Calibrated_StartsWithHeuristicRatio()
+    {
+        var counter = new CalibratedTokenCounter();
+
+        Assert.Equal((5 + 2) / 3, counter.Count("hello"));
+        Assert.Equal(1.0, counter.CorrectionFactor);
+        Assert.False(counter.NeedsRechunk);
+        Assert.Equal("calibrated", counter.Id);
+    }
+
+    [Fact]
+    public void Calibrated_CorrectsTheRatio()
+    {
+        var counter = new CalibratedTokenCounter();
+        counter.Calibrate(new string('x', 24), 4);
+
+        Assert.Equal(0.5, counter.CorrectionFactor);
+        Assert.True(counter.NeedsRechunk);
+    }
+
+    [Fact]
+    public void Calibrated_IgnoresDegenerateInputs()
+    {
+        var counter = new CalibratedTokenCounter();
+
+        counter.Calibrate(string.Empty, 100);
+        Assert.Equal(1.0, counter.CorrectionFactor);
+
+        counter.Calibrate("text", 0);
+        Assert.Equal(1.0, counter.CorrectionFactor);
+    }
+
+    [Fact]
+    public void Calibrated_Reset_RestoresHeuristicRatio()
+    {
+        var counter = new CalibratedTokenCounter();
+        counter.Calibrate(new string('x', 24), 4);
+        counter.Reset();
+
+        Assert.Equal(1.0, counter.CorrectionFactor);
+        Assert.False(counter.NeedsRechunk);
     }
 }

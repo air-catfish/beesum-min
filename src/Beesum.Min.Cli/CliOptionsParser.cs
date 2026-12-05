@@ -51,6 +51,13 @@ public static class CliOptionsParser
         string? saveTranscript = null;
         var noSavePrompt = false;
         var ytDlpArgs = new List<string>();
+        var tokenCounter = "auto";
+        var noCache = false;
+        var refresh = false;
+        string? whisperPath = null;
+        string? whisperModel = null;
+        string? whisperLang = null;
+        var whisperArgs = new List<string>();
 
         for (var i = 0; i < args.Length; i++)
         {
@@ -183,6 +190,34 @@ public static class CliOptionsParser
                     chunkTokens = ParsePositiveInt(RequireValue(args, ref i), "--chunk-tokens");
                     break;
 
+                case "--token-counter":
+                    tokenCounter = ParseTokenCounter(RequireValue(args, ref i));
+                    break;
+
+                case "--no-cache":
+                    noCache = true;
+                    break;
+
+                case "--refresh":
+                    refresh = true;
+                    break;
+
+                case "--whisper":
+                    whisperPath = RequireValue(args, ref i);
+                    break;
+
+                case "--whisper-model":
+                    whisperModel = RequireValue(args, ref i);
+                    break;
+
+                case "--whisper-lang":
+                    whisperLang = RequireValue(args, ref i);
+                    break;
+
+                case "--whisper-args":
+                    whisperArgs.AddRange(TokenizeArgs(RequireValue(args, ref i)));
+                    break;
+
                 case "--batch":
                     batchFile = RequireValue(args, ref i);
                     break;
@@ -295,7 +330,14 @@ public static class CliOptionsParser
             saveTranscript,
             noSavePrompt,
             doctor,
-            checkUpdates);
+            checkUpdates,
+            tokenCounter,
+            noCache,
+            refresh,
+            whisperPath,
+            whisperModel,
+            whisperLang,
+            whisperArgs.Count == 0 ? null : whisperArgs);
     }
 
     /// <summary>
@@ -437,5 +479,13 @@ public static class CliOptionsParser
             "mindmap" or "map" or "mermaid" => OutputFormat.MindMap,
             _ => throw new ArgumentException(
                 $"Unknown --format '{value}'. Use markdown|plaintext|mindmap."),
+        };
+
+    private static string ParseTokenCounter(string value) =>
+        value.ToLowerInvariant() switch
+        {
+            "heuristic" or "calibrated" or "ollama" or "auto" => value.ToLowerInvariant(),
+            _ => throw new ArgumentException(
+                $"Unknown --token-counter '{value}'. Use heuristic|calibrated|ollama|auto."),
         };
 }

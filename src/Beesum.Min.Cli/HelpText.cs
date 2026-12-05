@@ -49,6 +49,13 @@ public static class HelpText
           --max-tokens <n>                         Max output tokens (default: 1024)
           --no-chunk                               Do not split long transcripts
           --chunk-tokens <n>                       Approx input tokens per chunk (default: 6000)
+          --token-counter <id>                     heuristic|calibrated|ollama|auto (default: auto)
+          --no-cache                               Disable the transcript and summary caches
+          --refresh                                Ignore cached results (still writes them)
+          --whisper <path>                         Whisper CLI for the no-subtitles fallback
+          --whisper-model <name>                   Whisper model name or .pt path
+          --whisper-lang <code>                    Whisper language hint
+          --whisper-args "<args>"                  Extra args for every whisper call
           --version                                Print version
           -h, --help                               Show this help
 
@@ -121,6 +128,13 @@ public static class HelpText
           --max-tokens <n>                         Максимум выходных токенов (по умолчанию: 1024)
           --no-chunk                               Не разбивать длинный транскрипт
           --chunk-tokens <n>                       Примерно токенов на чанк (по умолчанию: 6000)
+          --token-counter <id>                     heuristic|calibrated|ollama|auto (по умолчанию: auto)
+          --no-cache                               Отключить кэш транскриптов и конспектов
+          --refresh                                Игнорировать кэш (но всё равно записывать его)
+          --whisper <путь>                         Whisper CLI как fallback без субтитров
+          --whisper-model <имя>                    Модель Whisper или путь к .pt
+          --whisper-lang <код>                     Подсказка языка для Whisper
+          --whisper-args "<аргументы>"             Доп. аргументы для каждого вызова whisper
           --version                                Показать версию
           -h, --help                               Показать эту справку
 

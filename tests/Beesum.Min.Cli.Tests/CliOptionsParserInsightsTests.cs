@@ -73,4 +73,41 @@ public class CliOptionsParserInsightsTests
         Assert.Throws<ArgumentException>(
             () => CliOptionsParser.Parse(new[] { Url, "--check-updates" }));
     }
+
+    [Fact]
+    public void Parse_TokenCounter_IsRead()
+    {
+        var options = CliOptionsParser.Parse(new[] { Url, "--token-counter", "calibrated" });
+
+        Assert.Equal("calibrated", options.TokenCounter);
+    }
+
+    [Fact]
+    public void Parse_TokenCounter_RejectsUnknown()
+    {
+        Assert.Throws<ArgumentException>(
+            () => CliOptionsParser.Parse(new[] { Url, "--token-counter", "bogus" }));
+    }
+
+    [Fact]
+    public void Parse_CacheAndWhisperFlags_AreRead()
+    {
+        var options = CliOptionsParser.Parse(new[]
+        {
+            Url,
+            "--no-cache",
+            "--refresh",
+            "--whisper", "whisper.exe",
+            "--whisper-model", "small",
+            "--whisper-lang", "en",
+            "--whisper-args", "--fp16 False --beam_size 1",
+        });
+
+        Assert.True(options.NoCache);
+        Assert.True(options.Refresh);
+        Assert.Equal("whisper.exe", options.WhisperPath);
+        Assert.Equal("small", options.WhisperModel);
+        Assert.Equal("en", options.WhisperLang);
+        Assert.Equal(new[] { "--fp16", "False", "--beam_size", "1" }, options.WhisperArgs);
+    }
 }

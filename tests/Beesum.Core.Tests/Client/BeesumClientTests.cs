@@ -31,7 +31,7 @@ public class BeesumClientTests
         var vtt = CreateVtt();
         try
         {
-            await using var client = BeesumClient.Create(options => options.OllamaBaseUrl = null);
+            await using var client = BeesumClient.Create(options => { options.OllamaBaseUrl = null; options.EnableCache = false; });
 
             var result = await client.GetTranscriptFromFileAsync(vtt);
 
@@ -64,6 +64,7 @@ public class BeesumClientTests
                 options.YtDlpPath = "yt-dlp";
                 options.OllamaBaseUrl = null;
                 options.LlmProviderId = "fake";
+                options.EnableCache = false;
             });
             services.AddSingleton<ILlmProvider>(fake);
 
@@ -104,6 +105,7 @@ public class BeesumClientTests
                 options.YtDlpPath = "yt-dlp";
                 options.OllamaBaseUrl = null;
                 options.LlmProviderId = "fake";
+                options.EnableCache = false;
             });
             services.AddSingleton<ILlmProvider>(fake);
 
@@ -130,7 +132,7 @@ public class BeesumClientTests
     [Fact]
     public async Task GetTranscript_BlankUrl_Throws()
     {
-        await using var client = BeesumClient.Create(options => options.OllamaBaseUrl = null);
+        await using var client = BeesumClient.Create(options => { options.OllamaBaseUrl = null; options.EnableCache = false; });
 
         await Assert.ThrowsAsync<ArgumentException>(() => client.GetTranscriptAsync(" "));
     }
@@ -138,7 +140,7 @@ public class BeesumClientTests
     [Fact]
     public async Task GetTranscript_AlreadyCancelled_Throws()
     {
-        await using var client = BeesumClient.Create(options => options.OllamaBaseUrl = null);
+        await using var client = BeesumClient.Create(options => { options.OllamaBaseUrl = null; options.EnableCache = false; });
         using var cts = new CancellationTokenSource();
         await cts.CancelAsync();
 
@@ -151,7 +153,7 @@ public class BeesumClientTests
     [Fact]
     public async Task GetTranscript_MissingFile_ReturnsFailure()
     {
-        await using var client = BeesumClient.Create(options => options.OllamaBaseUrl = null);
+        await using var client = BeesumClient.Create(options => { options.OllamaBaseUrl = null; options.EnableCache = false; });
         var missing = Path.Combine(
             Path.GetTempPath(),
             "beesum-missing-" + Guid.NewGuid().ToString("N") + ".vtt");
@@ -171,7 +173,7 @@ public class BeesumClientTests
 
         try
         {
-            await using var client = BeesumClient.Create(options => options.OllamaBaseUrl = null);
+            await using var client = BeesumClient.Create(options => { options.OllamaBaseUrl = null; options.EnableCache = false; });
 
             var results = await Task.WhenAll(
                 paths.Select(path => client.GetTranscriptFromFileAsync(path)));

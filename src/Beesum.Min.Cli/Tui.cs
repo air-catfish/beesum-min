@@ -95,6 +95,12 @@ internal static class Tui
             return;
         }
 
+        if (result.CacheHits > 0)
+        {
+            var source = result.CacheSource ?? "cache";
+            console.MarkupLine("[grey]Cache hit ({0})[/]", Markup.Escape(source));
+        }
+
         var details = new Grid();
         details.AddColumn(new GridColumn { NoWrap = true });
         details.AddColumn();

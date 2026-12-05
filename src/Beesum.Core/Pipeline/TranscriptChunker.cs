@@ -1,4 +1,5 @@
 using System.Text;
+using Beesum.Core.Abstractions;
 using Beesum.Core.Models;
 
 namespace Beesum.Core.Pipeline;
@@ -6,10 +7,22 @@ namespace Beesum.Core.Pipeline;
 /// <summary>
 /// Splits a transcript into chunks that fit the provider's input budget. Segment
 /// boundaries are preferred; a single oversized segment is cut on word boundaries.
+/// Token sizes come from the injected <see cref="ITokenCounter"/>.
 /// </summary>
-internal static class TranscriptChunker
+internal sealed class TranscriptChunker
 {
-    public static IReadOnlyList<Transcript> Split(Transcript transcript, int maxTokens)
+    private readonly ITokenCounter _counter;
+
+    /// <summary>Creates a chunker that measures text with <paramref name="counter"/>.</summary>
+    /// <param name="counter">Token counter used to size chunks.</param>
+    public TranscriptChunker(ITokenCounter counter)
+    {
+        ArgumentNullException.ThrowIfNull(counter);
+        _counter = counter;
+    }
+
+    /// <summary>Splits <paramref name="transcript"/> into chunks of at most <paramref name="maxTokens"/> tokens.</summary>
+    public IReadOnlyList<Transcript> Split(Transcript transcript, int maxTokens)
     {
         ArgumentNullException.ThrowIfNull(transcript);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxTokens);
@@ -32,7 +45,7 @@ internal static class TranscriptChunker
 
         foreach (var segment in transcript.Segments)
         {
-            var tokens = TokenEstimator.Estimate(segment.Text);
+            var tokens = _counter.Count(segment.Text);
             if (tokens > maxTokens)
             {
                 Flush();

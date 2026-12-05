@@ -4,6 +4,8 @@ using Beesum.Core.Parsing;
 using Beesum.Core.Pipeline;
 using Beesum.Core.Processes;
 using Beesum.Core.Storage;
+using Beesum.Core.Tokens;
+using Beesum.Core.Transcription;
 using Beesum.Core.YtDlp;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -132,10 +134,13 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ISettingsStore>(_ => new FileSettingsStore(paths.SettingsFile));
         services.AddSingleton<ISecretStore>(_ => new DpapiSecretStore(paths.SecretsFile));
         services.AddSingleton<ITranscriptCache>(_ => new FileTranscriptCache(paths.TranscriptsDirectory));
+        services.AddSingleton<ISummaryCache>(_ => new FileSummaryCache(paths.SummariesDirectory));
         services.AddSingleton<ISummaryHistory>(_ => new JsonSummaryHistory(paths.HistoryFile));
 
         services.AddSingleton<ISubtitleParser, VttParser>();
         services.AddSingleton<IProcessRunner, ProcessRunner>();
+        services.AddSingleton<ITokenCounter>(sp => CreateTokenCounter(sp, options));
+        services.AddSingleton<ITranscriptionService>(sp => CreateTranscriptionService(sp, options));
         services.AddHttpClient("ytdlp").ConfigureHttpClient(
             client => client.Timeout = TimeSpan.FromSeconds(30));
 
@@ -240,7 +245,14 @@ public static class ServiceCollectionExtensions
                 options.SubtitlesDirectory,
                 sp.GetService<ILogger<SummarizerPipeline>>(),
                 options.ChunkLongTranscripts,
-                options.ChunkTokens));
+                options.ChunkTokens,
+                sp.GetRequiredService<ITokenCounter>(),
+                sp.GetRequiredService<ITranscriptCache>(),
+                sp.GetRequiredService<ISummaryCache>(),
+                sp.GetRequiredService<ITranscriptionService>(),
+                options.EnableCache,
+                options.RefreshCache,
+                ResolveModelId(options)));
 
         services.AddSingleton<ISummarizerPipeline>(sp =>
             sp.GetRequiredService<ISummarizerPipelineFactory>()
@@ -248,4 +260,56 @@ public static class ServiceCollectionExtensions
 
         return services;
     }
+
+    private static ITokenCounter CreateTokenCounter(IServiceProvider services, BeesumOptions options)
+    {
+        var ollamaConfigured = !string.IsNullOrWhiteSpace(options.OllamaBaseUrl);
+
+        return options.TokenCounterId switch
+        {
+            "heuristic" => new HeuristicTokenCounter(),
+            "calibrated" => new CalibratedTokenCounter(),
+            "ollama" when ollamaConfigured => new OllamaTokenCounter(
+                services.GetRequiredService<IHttpClientFactory>(),
+                options.OllamaBaseUrl!,
+                options.OllamaModel,
+                services.GetService<ILogger<OllamaTokenCounter>>()),
+            "ollama" => new HeuristicTokenCounter(),
+            _ when ollamaConfigured => new AutoTokenCounter(
+                new OllamaTokenCounter(
+                    services.GetRequiredService<IHttpClientFactory>(),
+                    options.OllamaBaseUrl!,
+                    options.OllamaModel,
+                    services.GetService<ILogger<OllamaTokenCounter>>()),
+                new CalibratedTokenCounter()),
+            _ => new CalibratedTokenCounter(),
+        };
+    }
+
+    private static ITranscriptionService CreateTranscriptionService(
+        IServiceProvider services,
+        BeesumOptions options)
+    {
+        if (string.IsNullOrWhiteSpace(options.WhisperPath))
+            return new NullTranscriptionService();
+
+        return new WhisperCliTranscriptionService(
+            services.GetRequiredService<IProcessRunner>(),
+            services.GetRequiredService<ISubtitleParser>(),
+            options.WhisperPath,
+            options.WhisperModelPath,
+            options.WhisperLanguage,
+            options.WhisperExtraArgs.ToArray(),
+            services.GetService<ILogger<WhisperCliTranscriptionService>>());
+    }
+
+    private static string? ResolveModelId(BeesumOptions options) =>
+        options.LlmProviderId switch
+        {
+            "ollama" => options.OllamaModel,
+            "openai-compatible" => options.OpenAiModel,
+            "anthropic" => options.AnthropicModel,
+            "gemini" => options.GeminiModel,
+            _ => null,
+        };
 }

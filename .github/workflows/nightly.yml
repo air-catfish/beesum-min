@@ -1,0 +1,82 @@
+name: Nightly
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  CI: true
+
+jobs:
+  nightly:
+    # Only the extended branch publishes nightlies. main is never touched.
+    if: github.ref == 'refs/heads/extended'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore beesum-min.slnx
+
+      - name: Build
+        run: dotnet build beesum-min.slnx -c Release --no-restore
+
+      - name: Test
+        run: |
+          dotnet run --project tests/Beesum.Core.Tests -c Release --no-build
+          dotnet run --project tests/Beesum.Min.Cli.Tests -c Release --no-build
+          dotnet run --project tests/Beesum.Testing.Tests -c Release --no-build
+          dotnet run --project tests/Beesum.Mcp.Tests -c Release --no-build
+          dotnet run --project tests/Beesum.Samples.Tests -c Release --no-build
+
+      - name: Format
+        run: dotnet format beesum-min.slnx --verify-no-changes --no-restore
+
+      - name: Pack nightly
+        run: |
+          version_suffix="0.6.0-nightly.$(date -u +%Y%m%d)"
+          mkdir -p artifacts/packages
+          dotnet pack src/Beesum.Min.Cli/Beesum.Min.Cli.csproj -c Release -o artifacts/packages -p:VersionSuffix="$version_suffix"
+          dotnet pack src/Beesum.Mcp/Beesum.Mcp.csproj -c Release -o artifacts/packages -p:VersionSuffix="$version_suffix"
+          dotnet pack src/Beesum.Core/Beesum.Core.csproj -c Release -o artifacts/packages -p:VersionSuffix="$version_suffix"
+          dotnet pack src/Beesum.Testing/Beesum.Testing.csproj -c Release -o artifacts/packages -p:VersionSuffix="$version_suffix"
+
+      - name: Push to GitHub Packages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for package in artifacts/packages/*.nupkg; do
+            dotnet nuget push "$package" \
+              --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" \
+              --api-key "$GITHUB_TOKEN" \
+              --no-symbols \
+              --skip-duplicate
+          done
+
+      - name: Build Docker image
+        run: |
+          image="ghcr.io/${{ github.repository }}"
+          docker build --target cli -t "$image:nightly" .
+          mkdir -p artifacts/tool
+          docker save "$image:nightly" -o artifacts/tool/beesum-min-nightly.tar
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nightly
+          path: |
+            artifacts/packages/*.nupkg
+            artifacts/tool/beesum-min-nightly.tar

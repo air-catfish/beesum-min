@@ -11,6 +11,12 @@ namespace Beesum.Core.Parsing;
 /// </summary>
 internal sealed partial class VttParser : ISubtitleParser
 {
+    /// <summary>
+    /// Version of the parsing/cleaning algorithm. Bump it whenever the output can
+    /// change, so cached transcripts are invalidated.
+    /// </summary>
+    public const string ParserVersion = "1";
+
     private static readonly TimeSpan MarkerInterval = TimeSpan.FromMinutes(15);
     private const int MinCueDurationMs = 100;
 

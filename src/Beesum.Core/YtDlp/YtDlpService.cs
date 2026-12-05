@@ -358,6 +358,103 @@ internal sealed class YtDlpService : IYtDlpService
         return new SubtitleDownloadResult(true, vttFile, ExtractLanguage(vttFile));
     }
 
+    /// <inheritdoc />
+    public async Task<SubtitleDownloadResult> DownloadAudioAsync(
+        [SuppressMessage("Design", "CA1054:URI parameters should not be strings",
+            Justification = "yt-dlp consumes URLs as plain strings.")]
+        string url,
+        string outputDirectory,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+            return new SubtitleDownloadResult(false, ErrorMessage: "URL is empty.");
+        if (!UrlPolicy.TryValidate(url, UrlPolicyOptions.LocalUser, out _, out var urlError))
+            return new SubtitleDownloadResult(false, ErrorMessage: urlError);
+        if (string.IsNullOrWhiteSpace(outputDirectory))
+            return new SubtitleDownloadResult(false, ErrorMessage: "Output directory is empty.");
+
+        var resolution = await SafeResolveAsync(cancellationToken).ConfigureAwait(false);
+        if (resolution is null)
+        {
+            _logger.LogWarning("yt-dlp executable was not resolved.");
+            return new SubtitleDownloadResult(false, ErrorMessage: NotFoundMessage);
+        }
+
+        Directory.CreateDirectory(outputDirectory);
+
+        var args = new List<string>
+        {
+            "-f", "bestaudio",
+            "--extract-audio",
+            "--audio-format", "wav",
+            "--no-playlist",
+            "--force-overwrites",
+            "-o", "%(id)s.%(ext)s",
+        };
+        args.AddRange(_extraArgs);
+        args.Add("--");
+        args.Add(url);
+
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        cts.CancelAfter(DownloadTimeout);
+
+        ProcessResult result;
+        try
+        {
+            result = await _runner.RunAsync(
+                resolution.Path,
+                args,
+                workingDirectory: outputDirectory,
+                cancellationToken: cts.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            if (cancellationToken.IsCancellationRequested) throw;
+            return new SubtitleDownloadResult(false, ErrorMessage: "Audio download timed out.");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "yt-dlp audio download could not be started.");
+            return new SubtitleDownloadResult(false, ErrorMessage: SanitizeProcessError(ex.Message));
+        }
+
+        if (result.ExitCode != 0)
+        {
+            var err = string.IsNullOrWhiteSpace(result.StandardError)
+                ? string.Empty
+                : SanitizeProcessError(result.StandardError);
+            if (LooksLikeMissingFfmpeg(err))
+            {
+                return new SubtitleDownloadResult(
+                    false,
+                    ErrorMessage:
+                        "yt-dlp needs ffmpeg to extract audio (--extract-audio). Install ffmpeg and try again.");
+            }
+
+            return new SubtitleDownloadResult(
+                false,
+                ErrorMessage: string.IsNullOrWhiteSpace(err)
+                    ? $"yt-dlp exited with code {result.ExitCode}."
+                    : err);
+        }
+
+        var wavFiles = Directory
+            .EnumerateFiles(outputDirectory, "*.wav", SearchOption.TopDirectoryOnly)
+            .Select(Path.GetFullPath)
+            .ToList();
+        if (wavFiles.Count == 0)
+        {
+            return new SubtitleDownloadResult(false, ErrorMessage: "yt-dlp produced no audio file.");
+        }
+
+        _logger.LogDebug("Audio downloaded from yt-dlp.");
+        return new SubtitleDownloadResult(true, wavFiles[0]);
+    }
+
+    private static bool LooksLikeMissingFfmpeg(string error) =>
+        error.Contains("ffmpeg", StringComparison.OrdinalIgnoreCase) ||
+        error.Contains("ffprobe", StringComparison.OrdinalIgnoreCase);
+
     private static bool IsValidLanguageSelector(string? value)
     {
         if (string.IsNullOrEmpty(value) || value.Length > 20 || !char.IsAsciiLetterOrDigit(value[0]))

@@ -31,4 +31,13 @@ public sealed record SummaryResult(
 
     /// <summary>Raw-versus-cleaned transcript measurements, when the pipeline could compute them.</summary>
     public TranscriptStats? Stats { get; init; }
+
+    /// <summary>Number of cache hits (transcript and/or summary) during this run.</summary>
+    public int CacheHits { get; init; }
+
+    /// <summary>
+    /// Which cache produced the result: <c>transcript</c>, <c>summary</c>, or
+    /// <c>none</c> when nothing was cached.
+    /// </summary>
+    public string? CacheSource { get; init; }
 }

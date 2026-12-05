@@ -1,7 +1,13 @@
 using System.Diagnostics;
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 using Beesum.Core.Abstractions;
 using Beesum.Core.Llm;
 using Beesum.Core.Models;
+using Beesum.Core.Parsing;
+using Beesum.Core.Tokens;
+using Beesum.Core.Transcription;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -10,6 +16,9 @@ namespace Beesum.Core.Pipeline;
 /// <inheritdoc cref="ISummarizerPipeline" />
 internal sealed class SummarizerPipeline : ISummarizerPipeline
 {
+    private const string TranscriptCacheSource = "transcript";
+    private const string SummaryCacheSource = "summary";
+
     private readonly IYtDlpService _ytDlp;
     private readonly ISubtitleParser _parser;
     private readonly IReadOnlyList<ILlmProvider> _providers;
@@ -18,6 +27,14 @@ internal sealed class SummarizerPipeline : ISummarizerPipeline
     private readonly ILogger<SummarizerPipeline> _logger;
     private readonly bool _chunkingEnabled;
     private readonly int _chunkTokens;
+    private readonly ITokenCounter _tokenCounter;
+    private readonly ITranscriptCache? _transcriptCache;
+    private readonly ISummaryCache? _summaryCache;
+    private readonly ITranscriptionService _transcriptionService;
+    private readonly bool _enableCache;
+    private readonly bool _refreshCache;
+    private readonly string? _modelId;
+    private readonly TranscriptChunker _chunker;
 
     /// <summary>
     /// Creates a pipeline that downloads subtitles (unless a local <c>.vtt</c> is given),
@@ -32,6 +49,13 @@ internal sealed class SummarizerPipeline : ISummarizerPipeline
     /// <param name="logger">Optional logger; <c>null</c> uses a no-op logger.</param>
     /// <param name="chunkingEnabled">Whether long transcripts are split into chunks.</param>
     /// <param name="chunkTokens">Approximate input budget per chunk.</param>
+    /// <param name="tokenCounter">Token counter used for chunk sizing; <c>null</c> uses the heuristic.</param>
+    /// <param name="transcriptCache">Transcript cache; <c>null</c> disables transcript caching.</param>
+    /// <param name="summaryCache">Summary cache; <c>null</c> disables summary caching.</param>
+    /// <param name="transcriptionService">Transcription fallback; <c>null</c> disables it.</param>
+    /// <param name="enableCache">Whether caches are read and written.</param>
+    /// <param name="refreshCache">Whether to ignore existing cache entries (results are still written).</param>
+    /// <param name="modelId">Resolved model id, used in the summary cache key.</param>
     public SummarizerPipeline(
         IYtDlpService ytDlp,
         ISubtitleParser parser,
@@ -40,7 +64,14 @@ internal sealed class SummarizerPipeline : ISummarizerPipeline
         string? subtitlesDirectory = null,
         ILogger<SummarizerPipeline>? logger = null,
         bool chunkingEnabled = true,
-        int chunkTokens = 6000)
+        int chunkTokens = 6000,
+        ITokenCounter? tokenCounter = null,
+        ITranscriptCache? transcriptCache = null,
+        ISummaryCache? summaryCache = null,
+        ITranscriptionService? transcriptionService = null,
+        bool enableCache = true,
+        bool refreshCache = false,
+        string? modelId = null)
     {
         ArgumentNullException.ThrowIfNull(ytDlp);
         ArgumentNullException.ThrowIfNull(parser);
@@ -56,6 +87,14 @@ internal sealed class SummarizerPipeline : ISummarizerPipeline
         _chunkingEnabled = chunkingEnabled;
         _chunkTokens = chunkTokens;
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(_chunkTokens, nameof(chunkTokens));
+        _tokenCounter = tokenCounter ?? new HeuristicTokenCounter();
+        _transcriptCache = transcriptCache;
+        _summaryCache = summaryCache;
+        _transcriptionService = transcriptionService ?? new NullTranscriptionService();
+        _enableCache = enableCache;
+        _refreshCache = refreshCache;
+        _modelId = modelId;
+        _chunker = new TranscriptChunker(_tokenCounter);
     }
 
     /// <inheritdoc />
@@ -91,6 +130,8 @@ internal sealed class SummarizerPipeline : ISummarizerPipeline
                 "'from' must be before 'to'.");
         }
 
+        ResetCalibration();
+
         if (command.Transcript is not null)
         {
             var clipped = command.Transcript.Slice(command.From, command.To);
@@ -118,7 +159,9 @@ internal sealed class SummarizerPipeline : ISummarizerPipeline
                 command,
                 progress,
                 cancellationToken,
-                stats: null).ConfigureAwait(false);
+                stats: null,
+                cacheHits: 0,
+                cacheSource: null).ConfigureAwait(false);
         }
 
         var createdTempDir = false;
@@ -126,9 +169,8 @@ internal sealed class SummarizerPipeline : ISummarizerPipeline
 
         try
         {
-            string vttPath;
-            string? language = null;
-            string sourceId;
+            int cacheHits = 0;
+            string? cacheSource = null;
 
             if (!string.IsNullOrWhiteSpace(command.LocalVttPath))
             {
@@ -141,102 +183,106 @@ internal sealed class SummarizerPipeline : ISummarizerPipeline
                         $"Local .vtt not found: {command.LocalVttPath}");
                 }
 
-                vttPath = command.LocalVttPath;
-                sourceId = DeriveSourceId(vttPath);
-            }
-            else
-            {
-                if (string.IsNullOrWhiteSpace(command.Url))
-                {
-                    return new SummaryResult(
-                        false,
-                        string.Empty,
-                        null,
-                        "URL is required when no local .vtt is provided.");
-                }
+                var sourceId = DeriveSourceId(command.LocalVttPath);
+                var loaded = await LoadTranscriptFromVttAsync(
+                    command.LocalVttPath,
+                    sourceId,
+                    language: null,
+                    progress,
+                    cancellationToken).ConfigureAwait(false);
+                cacheHits += loaded.CacheHits;
+                cacheSource ??= loaded.CacheSource;
 
-                progress?.Report(PipelineStage.Downloading);
-
-                string workDir;
-                try
-                {
-                    var work = CreateWorkDirectory();
-                    workDir = work.Path;
-                    tempDir = work.IsTemporary ? work.Path : null;
-                    createdTempDir = work.IsTemporary;
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                {
-                    return new SummaryResult(
-                        false,
-                        string.Empty,
-                        null,
-                        "Cannot create a working directory for subtitles. " +
-                        "Check that %TEMP% is writable (antivirus or group policy can block it) " +
-                        $"and try again. Details: {ex.Message}");
-                }
-
-                var download = await _ytDlp
-                    .DownloadSubtitlesAsync(command.Url, workDir, command.SubtitleLanguages, cancellationToken)
-                    .ConfigureAwait(false);
-
-                if (!download.IsSuccess || string.IsNullOrEmpty(download.FilePath))
-                {
-                    return new SummaryResult(
-                        false,
-                        string.Empty,
-                        null,
-                        download.ErrorMessage ?? "Subtitle download failed.");
-                }
-
-                vttPath = download.FilePath;
-                language = download.Language;
-                sourceId = DeriveSourceId(vttPath);
+                return await FinishAsync(
+                    provider,
+                    loaded.Transcript,
+                    command,
+                    progress,
+                    cancellationToken,
+                    rawText: loaded.RawText,
+                    vttPath: command.LocalVttPath,
+                    sourceKind: "captions",
+                    cacheHits,
+                    cacheSource).ConfigureAwait(false);
             }
 
-            if (!string.IsNullOrWhiteSpace(command.SaveVttPath))
-            {
-                var saveError = TrySaveVtt(vttPath, command.SaveVttPath);
-                if (saveError is not null)
-                {
-                    return new SummaryResult(false, string.Empty, provider.Id, saveError);
-                }
-            }
-
-            var rawText = await TryReadAllTextAsync(vttPath, cancellationToken).ConfigureAwait(false);
-
-            progress?.Report(PipelineStage.Parsing);
-            var transcript = await _parser
-                .ParseFileAsync(vttPath, sourceId, language, cancellationToken)
-                .ConfigureAwait(false);
-            var stats = ComputeStats(rawText, transcript);
-
-            var clipped = transcript.Slice(command.From, command.To);
-            if ((command.From is not null || command.To is not null) && clipped.Segments.Count == 0)
+            if (string.IsNullOrWhiteSpace(command.Url))
             {
                 return new SummaryResult(
                     false,
                     string.Empty,
-                    provider.Id,
-                    "No cues in the selected time range.");
+                    null,
+                    "URL is required when no local .vtt is provided.");
             }
 
-            var transcriptSaveError = TrySaveTranscript(
-                clipped,
-                command.SaveTranscriptPath,
-                command.Timestamps);
-            if (transcriptSaveError is not null)
+            progress?.Report(PipelineStage.Downloading);
+
+            string workDir;
+            try
             {
-                return new SummaryResult(false, string.Empty, provider.Id, transcriptSaveError);
+                var work = CreateWorkDirectory();
+                workDir = work.Path;
+                tempDir = work.IsTemporary ? work.Path : null;
+                createdTempDir = work.IsTemporary;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return new SummaryResult(
+                    false,
+                    string.Empty,
+                    null,
+                    "Cannot create a working directory for subtitles. " +
+                    "Check that %TEMP% is writable (antivirus or group policy can block it) " +
+                    $"and try again. Details: {ex.Message}");
             }
 
-            return await SummarizeAsync(
+            var download = await _ytDlp
+                .DownloadSubtitlesAsync(command.Url, workDir, command.SubtitleLanguages, cancellationToken)
+                .ConfigureAwait(false);
+
+            if (!download.IsSuccess || string.IsNullOrEmpty(download.FilePath))
+            {
+                if (_transcriptionService.IsConfigured && IsNoSubtitlesFailure(download.ErrorMessage))
+                {
+                    return await TranscribeFallbackAsync(
+                        provider,
+                        command,
+                        workDir,
+                        progress,
+                        cancellationToken).ConfigureAwait(false);
+                }
+
+                return new SummaryResult(
+                    false,
+                    string.Empty,
+                    null,
+                    download.ErrorMessage ?? "Subtitle download failed.");
+            }
+
+            var vttPath = download.FilePath;
+            var language = download.Language;
+            var downloadSourceId = DeriveSourceId(vttPath);
+
+            var downloaded = await LoadTranscriptFromVttAsync(
+                vttPath,
+                downloadSourceId,
+                language,
+                progress,
+                cancellationToken).ConfigureAwait(false);
+            cacheHits += downloaded.CacheHits;
+            cacheSource ??= downloaded.CacheSource;
+
+            return await FinishAsync(
                 provider,
-                clipped,
+                downloaded.Transcript,
                 command,
                 progress,
                 cancellationToken,
-                stats).ConfigureAwait(false);
+                rawText: downloaded.RawText,
+                vttPath,
+                sourceKind: "captions",
+                cacheHits,
+                cacheSource).ConfigureAwait(false);
         }
         finally
         {
@@ -252,13 +298,123 @@ internal sealed class SummarizerPipeline : ISummarizerPipeline
         }
     }
 
+    private async Task<SummaryResult> TranscribeFallbackAsync(
+        ILlmProvider provider,
+        SummarizeCommand command,
+        string workDir,
+        IProgress<PipelineStage>? progress,
+        CancellationToken cancellationToken)
+    {
+        progress?.Report(PipelineStage.Downloading);
+        var audio = await _ytDlp
+            .DownloadAudioAsync(command.Url, workDir, cancellationToken)
+            .ConfigureAwait(false);
+
+        if (!audio.IsSuccess || string.IsNullOrEmpty(audio.FilePath))
+        {
+            return new SummaryResult(
+                false,
+                string.Empty,
+                null,
+                audio.ErrorMessage ?? "Audio download failed.");
+        }
+
+        Transcript transcript;
+        try
+        {
+            progress?.Report(PipelineStage.Parsing);
+            transcript = await _transcriptionService
+                .TranscribeAsync(audio.FilePath, null, cancellationToken)
+                .ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) { throw; }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Whisper transcription failed.");
+            return new SummaryResult(
+                false,
+                string.Empty,
+                null,
+                $"Whisper transcription failed: {ex.Message}");
+        }
+
+        await TrySetTranscriptAsync(transcript, cancellationToken).ConfigureAwait(false);
+
+        return await FinishAsync(
+            provider,
+            transcript,
+            command,
+            progress,
+            cancellationToken,
+            rawText: null,
+            vttPath: null,
+            sourceKind: "whisper",
+            cacheHits: 0,
+            cacheSource: null).ConfigureAwait(false);
+    }
+
+    private async Task<SummaryResult> FinishAsync(
+        ILlmProvider provider,
+        Transcript transcript,
+        SummarizeCommand command,
+        IProgress<PipelineStage>? progress,
+        CancellationToken cancellationToken,
+        string? rawText,
+        string? vttPath,
+        string sourceKind,
+        int cacheHits,
+        string? cacheSource)
+    {
+        if (vttPath is not null && !string.IsNullOrWhiteSpace(command.SaveVttPath))
+        {
+            var saveError = TrySaveVtt(vttPath, command.SaveVttPath);
+            if (saveError is not null)
+            {
+                return new SummaryResult(false, string.Empty, provider.Id, saveError);
+            }
+        }
+
+        var stats = ComputeStats(rawText, transcript, sourceKind, _tokenCounter.Id);
+
+        var clipped = transcript.Slice(command.From, command.To);
+        if ((command.From is not null || command.To is not null) && clipped.Segments.Count == 0)
+        {
+            return new SummaryResult(
+                false,
+                string.Empty,
+                provider.Id,
+                "No cues in the selected time range.");
+        }
+
+        var transcriptSaveError = TrySaveTranscript(
+            clipped,
+            command.SaveTranscriptPath,
+            command.Timestamps);
+        if (transcriptSaveError is not null)
+        {
+            return new SummaryResult(false, string.Empty, provider.Id, transcriptSaveError);
+        }
+
+        return await SummarizeAsync(
+            provider,
+            clipped,
+            command,
+            progress,
+            cancellationToken,
+            stats,
+            cacheHits,
+            cacheSource).ConfigureAwait(false);
+    }
+
     private async Task<SummaryResult> SummarizeAsync(
         ILlmProvider provider,
         Transcript transcript,
         SummarizeCommand command,
         IProgress<PipelineStage>? progress,
         CancellationToken cancellationToken,
-        TranscriptStats? stats = null)
+        TranscriptStats? stats = null,
+        int cacheHits = 0,
+        string? cacheSource = null)
     {
         if (transcript.Segments.Count == 0 || string.IsNullOrWhiteSpace(transcript.ToPlainText()))
         {
@@ -267,14 +423,40 @@ internal sealed class SummarizerPipeline : ISummarizerPipeline
                 string.Empty,
                 provider.Id,
                 "No subtitle text found.",
-                Language: NullIfEmpty(transcript.Language));
+                Language: NullIfEmpty(transcript.Language))
+            {
+                CacheHits = cacheHits,
+                CacheSource = cacheSource,
+            };
         }
 
-        // transcript-only just hands the text back, so splitting it into chunks and
-        // "combining" the parts would only add calls without changing the result.
-        var result = _chunkingEnabled && !command.NoChunk &&
-                     provider is not TranscriptOnlyLlmProvider &&
-                     TokenEstimator.Estimate(transcript) > _chunkTokens
+        var isTranscriptOnly = provider is TranscriptOnlyLlmProvider;
+        var summaryKey = !_enableCache || isTranscriptOnly
+            ? null
+            : ComputeSummaryCacheKey(transcript, command);
+
+        if (summaryKey is not null && !_refreshCache)
+        {
+            var cached = await TryGetSummaryAsync(summaryKey, cancellationToken).ConfigureAwait(false);
+            if (cached is not null)
+            {
+                _logger.LogDebug("Summary cache hit for provider {ProviderId}.", provider.Id);
+                return AttachRunMetadata(
+                    cached with
+                    {
+                        CacheHits = cacheHits + 1,
+                        CacheSource = SummaryCacheSource,
+                    },
+                    stats,
+                    transcript);
+            }
+        }
+
+        var chunking = _chunkingEnabled && !command.NoChunk &&
+                       !isTranscriptOnly &&
+                       _tokenCounter.Count(transcript.ToPlainText()) > _chunkTokens;
+
+        var (result, firstUsage) = chunking
             ? await SummarizeChunkedAsync(
                 provider,
                 transcript,
@@ -298,20 +480,41 @@ internal sealed class SummarizerPipeline : ISummarizerPipeline
         if (!string.IsNullOrWhiteSpace(transcript.Language))
             result = result with { Language = transcript.Language };
 
+        var withStats = stats is null ? result : result with { Stats = stats with { PromptTokensActual = firstUsage?.PromptTokens } };
+        withStats = withStats with
+        {
+            CacheHits = cacheHits,
+            CacheSource = cacheSource,
+        };
+
+        if (summaryKey is not null && withStats.IsSuccess)
+            await TrySetSummaryAsync(summaryKey, withStats, cancellationToken).ConfigureAwait(false);
+
+        return withStats;
+    }
+
+    private static SummaryResult AttachRunMetadata(
+        SummaryResult result,
+        TranscriptStats? stats,
+        Transcript transcript)
+    {
+        if (!string.IsNullOrWhiteSpace(transcript.Language))
+            result = result with { Language = transcript.Language };
+
         return stats is null ? result : result with { Stats = stats };
     }
 
     private static string? NullIfEmpty(string value) =>
         string.IsNullOrWhiteSpace(value) ? null : value;
 
-    private async Task<SummaryResult> SummarizeChunkedAsync(
+    private async Task<(SummaryResult Result, TokenUsage? FirstUsage)> SummarizeChunkedAsync(
         ILlmProvider provider,
         Transcript transcript,
         SummarizeCommand command,
         IProgress<PipelineStage>? progress,
         CancellationToken cancellationToken)
     {
-        var chunks = TranscriptChunker.Split(transcript, _chunkTokens);
+        var chunks = _chunker.Split(transcript, _chunkTokens);
         if (chunks.Count <= 1)
         {
             return await SummarizeSingleAsync(
@@ -330,23 +533,43 @@ internal sealed class SummarizerPipeline : ISummarizerPipeline
         var usages = new List<TokenUsage>();
         string? modelName = null;
         var anyTruncated = false;
+        TokenUsage? firstUsage = null;
 
-        for (var index = 0; index < chunks.Count; index++)
+        var firstRequest = MapRequest(chunks[0], 0, chunks.Count, command);
+        var first = await provider.SummarizeAsync(firstRequest, cancellationToken).ConfigureAwait(false);
+        if (!first.IsSuccess)
+        {
+            return (
+                new SummaryResult(
+                    false,
+                    string.Empty,
+                    first.ProviderId ?? _providerId,
+                    $"Chunk 1/{chunks.Count} failed: {first.ErrorMessage}"),
+                firstUsage);
+        }
+
+        firstUsage = first.Usage;
+        partials.Add(first.Content);
+        if (first.Usage is not null) usages.Add(first.Usage);
+        modelName ??= first.ModelName;
+        anyTruncated |= first.Truncated;
+
+        CalibrateCounter(chunks[0].ToPlainText(command.Timestamps), firstUsage);
+
+        if (NeedsRechunk())
+        {
+            chunks = RechunkAfterCalibration(chunks);
+            _logger.LogInformation("Re-chunked the remaining transcript into {ChunkCount} chunks.", chunks.Count);
+        }
+
+        for (var index = 1; index < chunks.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             _logger.LogDebug("Summarizing chunk {Index}/{Count}.", index + 1, chunks.Count);
 
-            var mapRequest = new SummaryRequest(
-                chunks[index],
-                command.Style,
-                command.Format,
-                $"This is part {index + 1} of {chunks.Count} of a transcript. " +
-                "Summarize only this part: keep names, numbers, decisions, and conclusions. " +
-                "The partial summaries will be combined later.",
-                command.SystemPrompt,
-                command.Timestamps);
-
-            var partial = await provider.SummarizeAsync(mapRequest, cancellationToken).ConfigureAwait(false);
+            var partial = await provider
+                .SummarizeAsync(MapRequest(chunks[index], index, chunks.Count, command), cancellationToken)
+                .ConfigureAwait(false);
             if (!partial.IsSuccess)
             {
                 _logger.LogWarning(
@@ -355,11 +578,13 @@ internal sealed class SummarizerPipeline : ISummarizerPipeline
                     chunks.Count,
                     partial.ErrorMessage);
 
-                return new SummaryResult(
-                    false,
-                    string.Empty,
-                    partial.ProviderId ?? _providerId,
-                    $"Chunk {index + 1}/{chunks.Count} failed: {partial.ErrorMessage}");
+                return (
+                    new SummaryResult(
+                        false,
+                        string.Empty,
+                        partial.ProviderId ?? _providerId,
+                        $"Chunk {index + 1}/{chunks.Count} failed: {partial.ErrorMessage}"),
+                    firstUsage);
             }
 
             partials.Add(partial.Content);
@@ -381,7 +606,7 @@ internal sealed class SummarizerPipeline : ISummarizerPipeline
         stopwatch.Stop();
 
         if (!final.IsSuccess)
-            return final;
+            return (final, firstUsage);
 
         progress?.Report(PipelineStage.Completed);
         _logger.LogInformation(
@@ -389,14 +614,31 @@ internal sealed class SummarizerPipeline : ISummarizerPipeline
             final.ProviderId,
             stopwatch.ElapsedMilliseconds);
 
-        return final with
-        {
-            ModelName = final.ModelName ?? modelName,
-            Usage = SumUsage(usages),
-            Duration = stopwatch.Elapsed,
-            Truncated = final.Truncated || anyTruncated,
-        };
+        return (
+            final with
+            {
+                ModelName = final.ModelName ?? modelName,
+                Usage = SumUsage(usages),
+                Duration = stopwatch.Elapsed,
+                Truncated = final.Truncated || anyTruncated,
+            },
+            firstUsage);
     }
+
+    private static SummaryRequest MapRequest(
+        Transcript chunk,
+        int index,
+        int count,
+        SummarizeCommand command) =>
+        new(
+            chunk,
+            command.Style,
+            command.Format,
+            $"This is part {index + 1} of {count} of a transcript. " +
+            "Summarize only this part: keep names, numbers, decisions, and conclusions. " +
+            "The partial summaries will be combined later.",
+            command.SystemPrompt,
+            command.Timestamps);
 
     private async Task<SummaryResult> ReduceAsync(
         ILlmProvider provider,
@@ -410,7 +652,7 @@ internal sealed class SummarizerPipeline : ISummarizerPipeline
     {
         var combinedText = string.Join("\n\n", partials);
 
-        if (depth < 3 && partials.Count > 1 && TokenEstimator.Estimate(combinedText) > _chunkTokens)
+        if (depth < 3 && partials.Count > 1 && _tokenCounter.Count(combinedText) > _chunkTokens)
         {
             _logger.LogDebug("Reducing {Count} partial summaries at depth {Depth}.", partials.Count, depth);
 
@@ -470,7 +712,7 @@ internal sealed class SummarizerPipeline : ISummarizerPipeline
 
         foreach (var partial in partials)
         {
-            var estimate = TokenEstimator.Estimate(partial);
+            var estimate = _tokenCounter.Count(partial);
             if (current.Count > 0 && tokens + estimate > _chunkTokens)
             {
                 groups.Add(current);
@@ -507,7 +749,8 @@ internal sealed class SummarizerPipeline : ISummarizerPipeline
 
         return total;
     }
-    private async Task<SummaryResult> SummarizeSingleAsync(
+
+    private async Task<(SummaryResult Result, TokenUsage? FirstUsage)> SummarizeSingleAsync(
         ILlmProvider provider,
         Transcript transcript,
         SummarizeCommand command,
@@ -547,7 +790,10 @@ internal sealed class SummarizerPipeline : ISummarizerPipeline
                 result.ErrorMessage);
         }
 
-        return result;
+        if (result.IsSuccess)
+            CalibrateCounter(transcript.ToPlainText(command.Timestamps), result.Usage);
+
+        return (result, result.Usage);
     }
 
     private static string? TrySaveTranscript(Transcript transcript, string? targetPath, bool timestamps)
@@ -595,6 +841,7 @@ internal sealed class SummarizerPipeline : ISummarizerPipeline
             return $"Could not save subtitles to '{targetPath}': {ex.Message}";
         }
     }
+
     private static string DeriveSourceId(string vttPath)
     {
         var name = Path.GetFileNameWithoutExtension(vttPath);
@@ -635,16 +882,43 @@ internal sealed class SummarizerPipeline : ISummarizerPipeline
         catch (UnauthorizedAccessException) { return null; }
     }
 
-    private static TranscriptStats? ComputeStats(string? rawText, Transcript transcript)
+    private async Task<(Transcript Transcript, string? RawText, int CacheHits, string? CacheSource)> LoadTranscriptFromVttAsync(
+        string vttPath,
+        string sourceId,
+        string? language,
+        IProgress<PipelineStage>? progress,
+        CancellationToken cancellationToken)
     {
-        if (rawText is null) return null;
+        var cached = await TryGetTranscriptAsync(sourceId, language ?? string.Empty, cancellationToken).ConfigureAwait(false);
+        if (cached is not null)
+        {
+            _logger.LogDebug("Transcript cache hit for {SourceId}.", sourceId);
+            return (cached, null, 1, TranscriptCacheSource);
+        }
 
+        var rawText = await TryReadAllTextAsync(vttPath, cancellationToken).ConfigureAwait(false);
+
+        progress?.Report(PipelineStage.Parsing);
+        var transcript = await _parser
+            .ParseFileAsync(vttPath, sourceId, language, cancellationToken)
+            .ConfigureAwait(false);
+
+        await TrySetTranscriptAsync(transcript, cancellationToken).ConfigureAwait(false);
+        return (transcript, rawText, 0, null);
+    }
+
+    private static TranscriptStats ComputeStats(string? rawText, Transcript transcript, string source, string counterId)
+    {
         var cleanText = transcript.ToPlainText(timestamps: false);
         return new TranscriptStats(
-            rawText.Length,
-            CountLines(rawText),
+            rawText?.Length ?? 0,
+            rawText is null ? 0 : CountLines(rawText),
             cleanText.Length,
-            CountLines(cleanText));
+            CountLines(cleanText))
+        {
+            Source = source,
+            CounterId = counterId,
+        };
     }
 
     private static int CountLines(string text)
@@ -658,6 +932,130 @@ internal sealed class SummarizerPipeline : ISummarizerPipeline
         }
 
         return lines;
+    }
+
+    private async Task<Transcript?> TryGetTranscriptAsync(
+        string sourceId,
+        string language,
+        CancellationToken cancellationToken)
+    {
+        if (!_enableCache || _refreshCache || _transcriptCache is null) return null;
+
+        try
+        {
+            return await _transcriptCache
+                .GetAsync(sourceId, language, VttParser.ParserVersion, cancellationToken)
+                .ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogDebug(ex, "Transcript cache read failed; continuing without it.");
+            return null;
+        }
+    }
+
+    private async Task TrySetTranscriptAsync(Transcript transcript, CancellationToken cancellationToken)
+    {
+        if (!_enableCache || _transcriptCache is null) return;
+
+        try
+        {
+            await _transcriptCache
+                .SetAsync(transcript, VttParser.ParserVersion, cancellationToken)
+                .ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogDebug(ex, "Transcript cache write failed; continuing without it.");
+        }
+    }
+
+    private async Task<SummaryResult?> TryGetSummaryAsync(string key, CancellationToken cancellationToken)
+    {
+        if (_summaryCache is null) return null;
+
+        try
+        {
+            return await _summaryCache.GetAsync(key, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogDebug(ex, "Summary cache read failed; continuing without it.");
+            return null;
+        }
+    }
+
+    private async Task TrySetSummaryAsync(string key, SummaryResult result, CancellationToken cancellationToken)
+    {
+        if (_summaryCache is null) return;
+
+        try
+        {
+            await _summaryCache.SetAsync(key, result, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogDebug(ex, "Summary cache write failed; continuing without it.");
+        }
+    }
+
+    private string ComputeSummaryCacheKey(Transcript transcript, SummarizeCommand command)
+    {
+        var parts = new[]
+        {
+            transcript.ToPlainText(command.Timestamps),
+            command.SystemPrompt ?? string.Empty,
+            command.Instructions ?? string.Empty,
+            command.Style.ToString(),
+            command.Format.ToString(),
+            command.Timestamps ? "1" : "0",
+            _providerId,
+            _modelId ?? string.Empty,
+            _chunkTokens.ToString(CultureInfo.InvariantCulture),
+            _chunkingEnabled ? "1" : "0",
+            _tokenCounter.Id,
+        };
+
+        var joined = string.Join('\n', parts);
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(joined)));
+    }
+
+    private static bool IsNoSubtitlesFailure(string? message)
+    {
+        if (string.IsNullOrWhiteSpace(message)) return false;
+
+        return message.Contains("no subtitles", StringComparison.OrdinalIgnoreCase) ||
+               message.Contains("no automatic captions", StringComparison.OrdinalIgnoreCase) ||
+               message.Contains("no .vtt", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void ResetCalibration()
+    {
+        GetCalibratedCounter()?.Reset();
+    }
+
+    private void CalibrateCounter(string referenceText, TokenUsage? usage)
+    {
+        if (usage is null || usage.PromptTokens <= 0) return;
+        GetCalibratedCounter()?.Calibrate(referenceText, usage.PromptTokens);
+    }
+
+    private bool NeedsRechunk() =>
+        GetCalibratedCounter() is { NeedsRechunk: true };
+
+    private CalibratedTokenCounter? GetCalibratedCounter() => _tokenCounter switch
+    {
+        CalibratedTokenCounter calibrated => calibrated,
+        AutoTokenCounter auto => auto.Calibrated,
+        _ => null,
+    };
+
+    private IReadOnlyList<Transcript> RechunkAfterCalibration(IReadOnlyList<Transcript> chunks)
+    {
+        var remaining = chunks.Skip(1).SelectMany(c => c.Segments).ToArray();
+        var combined = new Transcript(chunks[0].SourceId, chunks[0].Language, remaining);
+        var rechunked = _chunker.Split(combined, _chunkTokens);
+        return new[] { chunks[0] }.Concat(rechunked).ToList();
     }
 
     /// <summary>

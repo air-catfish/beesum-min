@@ -95,6 +95,37 @@ public sealed class BeesumOptions
     /// </summary>
     public IList<string> SubtitleLanguages { get; } = new List<string> { "en" };
 
+    /// <summary>
+    /// Token counter id: <c>heuristic</c>, <c>calibrated</c>, <c>ollama</c>, or
+    /// <c>auto</c>. <c>auto</c> picks Ollama's tokenizer when it is reachable and the
+    /// calibrated heuristic otherwise. Defaults to <c>auto</c>.
+    /// </summary>
+    public string TokenCounterId { get; set; } = "auto";
+
+    /// <summary>Whether the transcript and summary caches are read and written.</summary>
+    public bool EnableCache { get; set; } = true;
+
+    /// <summary>
+    /// <c>true</c> re-downloads and re-summarizes, ignoring existing cache entries;
+    /// results are still written back. Defaults to <c>false</c>.
+    /// </summary>
+    public bool RefreshCache { get; set; }
+
+    /// <summary>
+    /// Whisper CLI executable used as a fallback when a video has no subtitles.
+    /// <c>null</c> or empty disables the fallback.
+    /// </summary>
+    public string? WhisperPath { get; set; }
+
+    /// <summary>Whisper model name or <c>.pt</c> path passed to <c>--model</c>.</summary>
+    public string? WhisperModelPath { get; set; }
+
+    /// <summary>Language hint passed to whisper; <c>null</c> lets whisper auto-detect.</summary>
+    public string? WhisperLanguage { get; set; }
+
+    /// <summary>Extra arguments appended to every whisper invocation.</summary>
+    public IList<string> WhisperExtraArgs { get; } = new List<string>();
+
     internal void Validate()
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(LlmProviderId, nameof(LlmProviderId));
@@ -136,6 +167,27 @@ public sealed class BeesumOptions
             if (string.IsNullOrWhiteSpace(language))
                 throw new ArgumentException("Subtitle languages must not be blank.", nameof(SubtitleLanguages));
         }
+
+        ArgumentException.ThrowIfNullOrWhiteSpace(TokenCounterId, nameof(TokenCounterId));
+        if (TokenCounterId is not ("heuristic" or "calibrated" or "ollama" or "auto"))
+            throw new ArgumentException(
+                "TokenCounterId must be heuristic, calibrated, ollama, or auto.",
+                nameof(TokenCounterId));
+
+        if (WhisperPath is not null)
+            ArgumentException.ThrowIfNullOrWhiteSpace(WhisperPath, nameof(WhisperPath));
+        if (WhisperModelPath is not null)
+            ArgumentException.ThrowIfNullOrWhiteSpace(WhisperModelPath, nameof(WhisperModelPath));
+        if (WhisperLanguage is not null)
+            ArgumentException.ThrowIfNullOrWhiteSpace(WhisperLanguage, nameof(WhisperLanguage));
+
+        foreach (var arg in WhisperExtraArgs)
+        {
+            if (arg is null)
+                throw new ArgumentException(
+                    "Whisper extra arguments must not contain null.",
+                    nameof(WhisperExtraArgs));
+        }
     }
 
     internal void CopyTo(BeesumOptions target)
@@ -169,5 +221,16 @@ public sealed class BeesumOptions
         target.SubtitleLanguages.Clear();
         foreach (var language in SubtitleLanguages)
             target.SubtitleLanguages.Add(language);
+
+        target.TokenCounterId = TokenCounterId;
+        target.EnableCache = EnableCache;
+        target.RefreshCache = RefreshCache;
+        target.WhisperPath = WhisperPath;
+        target.WhisperModelPath = WhisperModelPath;
+        target.WhisperLanguage = WhisperLanguage;
+
+        target.WhisperExtraArgs.Clear();
+        foreach (var arg in WhisperExtraArgs)
+            target.WhisperExtraArgs.Add(arg);
     }
 }

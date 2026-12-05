@@ -7,10 +7,12 @@ feature.
   entities, and rolling-caption duplicates only.
 - The synthetic marker interval is fixed at 15 minutes.
 - No video chapters and no chapter-based slicing.
-- `ITranscriptCache` and `ISummaryHistory` exist as contracts, but the pipeline
-  neither reads nor writes them.
+- `ISummaryHistory` exists as a contract, but the pipeline does not write it.
 - No `search_transcript`, no chunk export, no vector store.
-- No whisper fallback. A video without subtitles fails.
+
+The `extended` branch wires the transcript cache, adds a summary cache, a
+pluggable token counter, and a whisper fallback; those are opt-in experiments,
+not shipped in a release.
 
 ## In 0.5.0
 

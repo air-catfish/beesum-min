@@ -68,6 +68,18 @@ try
         beesum.ChunkLongTranscripts = !options.NoChunk;
         beesum.ChunkTokens = options.ChunkTokens;
         beesum.LlmProviderId = config.ProviderId;
+        beesum.TokenCounterId = options.TokenCounter;
+        beesum.EnableCache = !options.NoCache;
+        beesum.RefreshCache = options.Refresh;
+        beesum.WhisperPath = options.WhisperPath;
+        beesum.WhisperModelPath = options.WhisperModel;
+        beesum.WhisperLanguage = options.WhisperLang;
+
+        if (options.WhisperArgs is not null)
+        {
+            foreach (var arg in options.WhisperArgs)
+                beesum.WhisperExtraArgs.Add(arg);
+        }
 
         if (options.YtDlpExtraArgs is not null)
         {

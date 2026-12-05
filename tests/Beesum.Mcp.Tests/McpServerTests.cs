@@ -434,6 +434,12 @@ public class McpServerTests
             Languages = languages;
             return DownloadSubtitlesAsync(url, outputDirectory, cancellationToken);
         }
+
+        public Task<SubtitleDownloadResult> DownloadAudioAsync(
+            string url,
+            string outputDirectory,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult(new SubtitleDownloadResult(false, ErrorMessage: "not configured"));
     }
 
     /// <summary>yt-dlp stand-in that writes a small transcript and reports success.</summary>
@@ -460,6 +466,12 @@ public class McpServerTests
             IReadOnlyList<string>? languages,
             CancellationToken cancellationToken = default) =>
             WriteAsync(outputDirectory);
+
+        public Task<SubtitleDownloadResult> DownloadAudioAsync(
+            string url,
+            string outputDirectory,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult(new SubtitleDownloadResult(false, ErrorMessage: "not configured"));
 
         private static Task<SubtitleDownloadResult> WriteAsync(string outputDirectory)
         {
@@ -495,6 +507,12 @@ public class McpServerTests
             IReadOnlyList<string>? languages,
             CancellationToken cancellationToken = default) =>
             DownloadSubtitlesAsync(url, outputDirectory, cancellationToken);
+
+        public Task<SubtitleDownloadResult> DownloadAudioAsync(
+            string url,
+            string outputDirectory,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult(new SubtitleDownloadResult(false, ErrorMessage: "not configured"));
     }
 
     /// <summary>Fake LLM that returns the transcript text, standing in for a configured provider.</summary>

@@ -68,7 +68,9 @@ public class JsonOutputTests
             "  },",
             "  \"durationMs\": 12.5,",
             "  \"stats\": null,",
-            "  \"language\": null",
+            "  \"language\": null,",
+            "  \"cacheHits\": 0,",
+            "  \"cacheSource\": \"none\"",
             "}",
         });
 
@@ -129,7 +131,9 @@ public class JsonOutputTests
             "    },",
             "    \"durationMs\": 12.5,",
             "    \"stats\": null,",
-            "    \"language\": null",
+            "    \"language\": null,",
+            "    \"cacheHits\": 0,",
+            "    \"cacheSource\": \"none\"",
             "  },",
             "  {",
             "    \"url\": \"https://b\",",
@@ -141,7 +145,9 @@ public class JsonOutputTests
             "    \"usage\": null,",
             "    \"durationMs\": null,",
             "    \"stats\": null,",
-            "    \"language\": null",
+            "    \"language\": null,",
+            "    \"cacheHits\": 0,",
+            "    \"cacheSource\": \"none\"",
             "  }",
             "]",
         });

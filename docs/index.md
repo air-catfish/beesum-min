@@ -5,6 +5,8 @@ any site it supports, the parser removes WebVTT markup and the duplicate cues
 YouTube repeats while a line is being spoken, and the cleaned text goes to a
 local model, a cloud model, or straight to your agent.
 
+Current release: 0.5.0.
+
 ```bash
 dotnet tool install -g beesum-min
 beesum-min "https://www.youtube.com/watch?v=..." --timestamps

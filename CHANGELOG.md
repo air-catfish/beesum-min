@@ -6,6 +6,8 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-05
+
 ### Added
 
 - **`Beesum.Core` and `Beesum.Testing` are published to NuGet.** Both libraries
@@ -32,6 +34,14 @@ All notable changes are documented here. The format follows
   field report the subtitle language that was used, when known.
 - **`ProviderIds.Normalize`** maps the `openai`/`claude`/`google` aliases once, so
   the CLI and MCP server agree on provider ids.
+- **MCP cookie support.** `beesum-mcp` reads `BEESUM_COOKIES_FILE`,
+  `BEESUM_COOKIES_FROM_BROWSER`, and `BEESUM_YTDLP_PATH`, so a YouTube rate
+  limit no longer leaves the server with no way out. `BeesumOptions` gains
+  `CookiesFile` and `CookiesFromBrowser`; when both are set the file wins and a
+  warning goes to stderr. Neither value is ever logged.
+- **`beesum-mcp --doctor`** checks yt-dlp discovery, the transcript cache
+  directory, and the configured provider, and prints the same summary as
+  `beesum-min doctor`.
 
 ### Changed
 
@@ -68,6 +78,9 @@ All notable changes are documented here. The format follows
   ANSI and truncated.
 - `doctor` no longer reports the same yt-dlp failure twice, honors cancellation
   during `--check-updates`, and checks the variable selected by `--api-key-env`.
+- yt-dlp HTTP 429 now returns an actionable message naming
+  `BEESUM_COOKIES_FROM_BROWSER=firefox`, `BEESUM_COOKIES_FILE`, and
+  `BEESUM_PROXY`, and keeps the original stderr in the same message.
 
 
 ## [0.4.0] - 2026-12-04
@@ -245,6 +258,7 @@ All notable changes are documented here. The format follows
 - `Beesum.Core` implementations are `internal`; interfaces, models, and DI are
   the public surface.
 
-[Unreleased]: https://github.com/air-catfish/beesum-min/compare/main...HEAD
+[Unreleased]: https://github.com/air-catfish/beesum-min/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/air-catfish/beesum-min/releases/tag/v0.5.0
 [0.4.0]: https://github.com/air-catfish/beesum-min/releases/tag/v0.4.0
 [0.3.0]: https://github.com/air-catfish/beesum-min/releases/tag/v0.3.0

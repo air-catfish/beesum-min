@@ -1,4 +1,4 @@
-﻿# beesum-min
+# beesum-min
 
 <img src="docs/assets/brand/mark.png" alt="beesum-min" width="96">
 
@@ -6,33 +6,22 @@
 [![NuGet](https://img.shields.io/nuget/v/beesum-min.svg)](https://www.nuget.org/packages/beesum-min)
 [![License: MIT](https://img.shields.io/badge/license-MIT-d71920.svg)](LICENSE)
 
-Local-first CLI and MCP server for transcripts. `yt-dlp` downloads the subtitles,
-beesum-min strips the WebVTT markup and the duplicate cues that YouTube adds
-while the next line is being spoken, then hands the clean text to a model or to
-your agent.
+Local-first CLI and MCP server that strips duplicate cues and markup from
+captions, then writes the clean transcript to stdout, a file, or a model.
 
-The cleanup is the product. On the bundled sample the transcript drops from
-4,266 to 529 characters, 87.6% less. `transcript-only` is the default, so a
-transcript run never touches an LLM; Ollama and cloud providers are opt-in.
-
-## Quickstart
+On the bundled sample the transcript drops from 4,266 to 529 characters, 87.6% less.
 
 ```bash
 dotnet tool install -g beesum-min
 beesum-min "https://www.youtube.com/watch?v=..." --timestamps
-beesum-min "https://www.youtube.com/watch?v=..." --provider ollama --ollama-model gemma3:4b --format markdown
 ```
-
-You need the .NET 10 runtime and `yt-dlp` in `PATH` or in `tools/` next to the
-executable. `beesum-min doctor` checks both.
-
-
 
 <p align="center">
   <img src="docs/demos/quick-start.gif" alt="beesum-min quick start" width="720">
 </p>
 
-
+You need the .NET 10 runtime and `yt-dlp` in `PATH` or in `tools/` next to the
+executable. `beesum-min doctor` checks both.
 
 ## Using it from your project
 
@@ -105,6 +94,8 @@ Streamable HTTP on `/mcp`, no .NET runtime needed on the calling side. See
 dotnet tool install -g beesum-min
 dotnet tool install -g beesum-mcp
 ```
+
+The current release is 0.5.0.
 
 Docker images: `ghcr.io/air-catfish/beesum-min:latest` and `:mcp`. Details in
 [install](docs/install.md).

@@ -1,5 +1,7 @@
 # Install
 
+The current release is 0.5.0.
+
 ## Requirements
 
 The .NET 10 runtime. `yt-dlp` for URL runs; local `.vtt` files do not need it.

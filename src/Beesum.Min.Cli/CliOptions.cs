@@ -37,4 +37,6 @@ public sealed record CliOptions(
     string? SaveTranscriptPath = null,
     bool NoSavePrompt = false,
     bool Doctor = false,
-    bool CheckUpdates = false);
+    bool CheckUpdates = false,
+    string? CookiesFile = null,
+    string? CookiesFromBrowser = null);

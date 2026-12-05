@@ -18,6 +18,19 @@ if (args.Contains("--help", StringComparer.Ordinal) || args.Contains("-h", Strin
     return 0;
 }
 
+if (args.Contains("--doctor", StringComparer.Ordinal))
+{
+    var doctorServices = new ServiceCollection();
+    doctorServices.AddBeesum(McpOptions.Configure);
+
+    await using var doctorProvider = doctorServices.BuildServiceProvider();
+    return await McpDoctor.RunAsync(
+        doctorProvider,
+        Console.Out,
+        Environment.GetEnvironmentVariable,
+        CancellationToken.None);
+}
+
 var environmentToken = Environment.GetEnvironmentVariable("BEESUM_HTTP_TOKEN");
 if (!HttpMcpOptionsParser.TryParse(args, environmentToken, out var httpOptions, out var argumentError))
 {

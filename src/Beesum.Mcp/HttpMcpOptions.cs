@@ -31,10 +31,14 @@ internal sealed record HttpMcpOptions
 internal static class HttpMcpOptionsParser
 {
     public const string Usage = """
-        Usage: beesum-mcp [--version] [--help]
+        Usage: beesum-mcp [--version] [--help] [--doctor]
                beesum-mcp --http [options]
 
         Without --http the server speaks MCP over stdio.
+
+        Diagnostics:
+          --doctor               Check yt-dlp discovery, the cache directory, and
+                                 the configured provider. Exits non-zero on failure.
 
         HTTP options:
           --http                 Enable the Streamable HTTP transport (POST /mcp).

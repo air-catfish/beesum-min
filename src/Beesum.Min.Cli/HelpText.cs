@@ -37,7 +37,8 @@ public static class HelpText
           --save-transcript <path>                 Save the clipped transcript or summary
           --no-save-prompt                         Do not ask where to save files
 
-          --cookies-file <path>                    Netscape cookies.txt file
+          --cookies-file <path>                    Netscape cookies.txt file (wins over browser)
+          --cookies-from-browser <name>            Cookies from a browser profile, e.g. firefox
           --js-runtime <name[:path]>               JS runtime for YouTube challenges
           --yt-dlp-args "<args>"                   Extra args for every yt-dlp call
           --ollama-url <url>                       Ollama base URL (default: http://localhost:11434)
@@ -55,7 +56,6 @@ public static class HelpText
         Doctor:
           beesum-min doctor [--json] [--check-updates]
           --check-updates                          Check the CLI and yt-dlp for newer versions
-          --cookies-from-browser <name>            Cookies from a browser profile
         Environment:
           BEESUM_LANG=en|ru                        UI language (default: system, English fallback)
           BEESUM_NO_TUI=1                          Disable the interactive terminal UI
@@ -109,7 +109,8 @@ public static class HelpText
           --save-transcript <path>                 Сохранить фрагмент транскрипта или конспект
           --no-save-prompt                         Не спрашивать, куда сохранять файлы
 
-          --cookies-file <путь>                    Использовать cookies.txt (Netscape)
+          --cookies-file <путь>                    Использовать cookies.txt (Netscape; важнее браузера)
+          --cookies-from-browser <браузер>         Взять cookies из профиля браузера, например firefox
           --js-runtime <имя[:путь]>                JS-рантайм для YouTube (например, deno)
           --yt-dlp-args "<аргументы>"              Доп. аргументы для всех вызовов yt-dlp
           --ollama-url <url>                       Базовый URL Ollama (по умолчанию: http://localhost:11434)
@@ -127,7 +128,6 @@ public static class HelpText
         Диагностика:
           beesum-min doctor [--json] [--check-updates]
           --check-updates                          Проверить новые версии CLI и yt-dlp
-          --cookies-from-browser <браузер>         Взять cookies из профиля браузера
         Окружение:
           BEESUM_LANG=en|ru                        Язык интерфейса (по умолчанию: системный)
           BEESUM_NO_TUI=1                          Отключить интерактивный интерфейс

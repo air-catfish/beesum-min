@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Beesum.Core.Tests" />
+    <InternalsVisibleTo Include="beesum-mcp" />
     <InternalsVisibleTo Include="Beesum.Testing" />
   </ItemGroup>
 

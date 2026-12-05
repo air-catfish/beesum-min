@@ -57,7 +57,7 @@ public class CliOptionsParserYtDlpArgsTests
     }
 
     [Fact]
-    public void Parse_NetworkFlags_MapToYtDlpArgumentsInOrder()
+    public void Parse_NetworkFlags_MapCookieSourceToDedicatedOptions()
     {
         var options = CliOptionsParser.Parse(new[]
         {
@@ -69,17 +69,33 @@ public class CliOptionsParserYtDlpArgsTests
             "--yt-dlp-args", "--sleep-interval 2",
         });
 
+        Assert.Equal("firefox", options.CookiesFromBrowser);
+        Assert.Equal(@"C:\cookies.txt", options.CookiesFile);
         Assert.NotNull(options.YtDlpExtraArgs);
         Assert.Equal(
             new[]
             {
                 "--proxy", "socks5://127.0.0.1:1080",
-                "--cookies-from-browser", "firefox",
-                "--cookies", @"C:\cookies.txt",
                 "--js-runtimes", "deno",
                 "--sleep-interval", "2",
             },
             options.YtDlpExtraArgs);
+    }
+
+    [Fact]
+    public void Parse_CookieFlags_AreNotDuplicatedInYtDlpExtraArgs()
+    {
+        var options = CliOptionsParser.Parse(new[]
+        {
+            Url,
+            "--proxy", "socks5://127.0.0.1:1080",
+            "--cookies-from-browser", "firefox",
+            "--cookies-file", @"C:\cookies.txt",
+        });
+
+        Assert.NotNull(options.YtDlpExtraArgs);
+        Assert.DoesNotContain("--cookies", options.YtDlpExtraArgs);
+        Assert.DoesNotContain("--cookies-from-browser", options.YtDlpExtraArgs);
     }
 
     [Fact]

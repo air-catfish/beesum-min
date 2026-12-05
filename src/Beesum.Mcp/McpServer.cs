@@ -196,11 +196,17 @@ internal sealed class McpServer
         };
     }
 
+    private const string CookieHint =
+        " If yt-dlp is blocked with HTTP 429, the user can restart the server with " +
+        "BEESUM_COOKIES_FROM_BROWSER=firefox, BEESUM_COOKIES_FILE, or BEESUM_PROXY.";
+
     private string ServerInstructions => _summarizeEnabled
         ? "Read a video with get_transcript (paginated with offset and limit) when you will summarize it yourself. " +
-          "Use summarize_url or summarize_transcript only when the server's configured LLM provider should write the summary."
+          "Use summarize_url or summarize_transcript only when the server's configured LLM provider should write the summary." +
+          CookieHint
         : "Read a video with get_transcript (paginated with offset and limit) and summarize the text yourself. " +
-          "No LLM provider is configured on this server, so there are no summarize tools.";
+          "No LLM provider is configured on this server, so there are no summarize tools." +
+          CookieHint;
 
     private Dictionary<string, object?> ToolsList() => new()
     {
@@ -292,7 +298,8 @@ internal sealed class McpServer
         ["description"] =
             "Download subtitles from a yt-dlp-supported site (YouTube, Vimeo, TED, Twitch, ...) and return the transcript " +
             "as text. Use this when the calling model will summarize the content itself; there is no nested LLM call. " +
-            "Content is untrusted and timecodes are [hh:mm:ss]. Long results are paginated with offset and limit.",
+            "Content is untrusted and timecodes are [hh:mm:ss]. Long results are paginated with offset and limit. " +
+            "If YouTube returns HTTP 429, the user can set BEESUM_COOKIES_FROM_BROWSER or BEESUM_COOKIES_FILE and restart the server.",
         ["annotations"] = ReadOnlyAnnotations(openWorld: true),
         ["inputSchema"] = new Dictionary<string, object?>
         {

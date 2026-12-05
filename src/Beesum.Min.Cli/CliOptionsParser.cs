@@ -51,6 +51,8 @@ public static class CliOptionsParser
         string? saveTranscript = null;
         var noSavePrompt = false;
         var ytDlpArgs = new List<string>();
+        string? cookiesFile = null;
+        string? cookiesFromBrowser = null;
 
         for (var i = 0; i < args.Length; i++)
         {
@@ -93,13 +95,11 @@ public static class CliOptionsParser
                     break;
 
                 case "--cookies-from-browser":
-                    ytDlpArgs.Add("--cookies-from-browser");
-                    ytDlpArgs.Add(RequireValue(args, ref i));
+                    cookiesFromBrowser = RequireValue(args, ref i);
                     break;
 
                 case "--cookies-file":
-                    ytDlpArgs.Add("--cookies");
-                    ytDlpArgs.Add(RequireValue(args, ref i));
+                    cookiesFile = RequireValue(args, ref i);
                     break;
 
                 case "--js-runtime":
@@ -295,7 +295,9 @@ public static class CliOptionsParser
             saveTranscript,
             noSavePrompt,
             doctor,
-            checkUpdates);
+            checkUpdates,
+            cookiesFile,
+            cookiesFromBrowser);
     }
 
     /// <summary>

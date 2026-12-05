@@ -158,7 +158,9 @@ public static class ServiceCollectionExtensions
                 httpClient: sp.GetRequiredService<IHttpClientFactory>().CreateClient("ytdlp"),
                 extraArgs: options.YtDlpExtraArgs.ToArray(),
                 logger: sp.GetService<ILogger<YtDlpService>>(),
-                subtitleLanguages: options.SubtitleLanguages.ToArray()));
+                subtitleLanguages: options.SubtitleLanguages.ToArray(),
+                cookiesFile: options.CookiesFile,
+                cookiesFromBrowser: options.CookiesFromBrowser));
 
         services.AddSingleton<ILlmProvider, TranscriptOnlyLlmProvider>();
 

@@ -10,6 +10,13 @@ timestamped text so the calling model can do its own reading. When
 dotnet tool install -g beesum-mcp
 ```
 
+## Clients
+
+Every client needs the server command and the environment. Set
+`BEESUM_PROVIDER` to `transcript-only` when you do not run Ollama.
+
+Claude Desktop, in `claude_desktop_config.json`:
+
 ```json
 {
   "mcpServers": {
@@ -17,15 +24,78 @@ dotnet tool install -g beesum-mcp
       "command": "beesum-mcp",
       "env": {
         "BEESUM_PROVIDER": "ollama",
-        "BEESUM_OLLAMA_MODEL": "gemma3:4b"
+        "BEESUM_OLLAMA_MODEL": "gemma3:4b",
+        "BEESUM_COOKIES_FROM_BROWSER": "firefox"
       }
     }
   }
 }
 ```
 
-Leave `BEESUM_PROVIDER` out for transcript-only. Drop `BEESUM_PROXY` unless
-you need a proxy.
+Cursor, in `mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "beesum": {
+      "command": "beesum-mcp",
+      "env": {
+        "BEESUM_PROVIDER": "ollama",
+        "BEESUM_OLLAMA_MODEL": "gemma3:4b",
+        "BEESUM_COOKIES_FROM_BROWSER": "firefox"
+      }
+    }
+  }
+}
+```
+
+Claude Code:
+
+```powershell
+claude mcp add beesum -e BEESUM_PROVIDER=ollama -e BEESUM_OLLAMA_MODEL=gemma3:4b -e BEESUM_COOKIES_FROM_BROWSER=firefox -- beesum-mcp
+```
+
+Generic Streamable HTTP client: start the server with the environment set, then
+point the client at `POST /mcp`.
+
+```powershell
+$env:BEESUM_PROVIDER = 'ollama'
+$env:BEESUM_OLLAMA_MODEL = 'gemma3:4b'
+$env:BEESUM_COOKIES_FROM_BROWSER = 'firefox'
+$env:BEESUM_HTTP_TOKEN = '<token>'
+beesum-mcp --http --port 8080
+```
+
+```json
+{
+  "mcpServers": {
+    "beesum": {
+      "type": "streamable-http",
+      "url": "http://127.0.0.1:8080/mcp",
+      "headers": { "Authorization": "Bearer <token>" }
+    }
+  }
+}
+```
+
+## If it fails
+
+- `HTTP Error 429: Too Many Requests`: YouTube rate limited the request. Set
+  `BEESUM_COOKIES_FROM_BROWSER=firefox`, or `BEESUM_COOKIES_FILE` with a Netscape
+  `cookies.txt`, and restart the server. A proxy via `BEESUM_PROXY` also helps.
+- `yt-dlp not found`: install yt-dlp or set `BEESUM_YTDLP_PATH` to the
+  executable.
+- Empty transcript: the video has no captions in the requested language. Try
+  `lang` or `BEESUM_SUB_LANGS`, for example `ru,en`.
+
+## Check the setup
+
+```powershell
+beesum-mcp --doctor
+```
+
+`--doctor` checks yt-dlp discovery, the transcript cache directory, and the
+configured provider, then prints the same summary shape as `beesum-min doctor`.
 
 ## Tools
 
@@ -57,6 +127,9 @@ and cloud-metadata addresses are blocked unless `BEESUM_ALLOW_PRIVATE_URLS=1`.
 | `BEESUM_MAX_TOKENS` | `1024` | Output limit for cloud providers |
 | `BEESUM_SUB_LANGS` | `en` | Subtitle languages |
 | `BEESUM_PROXY` | unset | Passed to yt-dlp as `--proxy` |
+| `BEESUM_COOKIES_FROM_BROWSER` | unset | Passed to yt-dlp as `--cookies-from-browser`, for example `firefox` |
+| `BEESUM_COOKIES_FILE` | unset | Passed to yt-dlp as `--cookies`; wins when both are set |
+| `BEESUM_YTDLP_PATH` | unset | Explicit yt-dlp executable |
 | `BEESUM_HTTP_TOKEN` | unset | Bearer token for `--http` |
 | `BEESUM_ALLOW_PRIVATE_URLS` | unset | `1` allows private and loopback URLs |
 | `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` | unset | Enable the cloud providers |
@@ -64,6 +137,9 @@ and cloud-metadata addresses are blocked unless `BEESUM_ALLOW_PRIVATE_URLS=1`.
 `BEESUM_OPENAI_URL`, `BEESUM_ANTHROPIC_URL`, and `BEESUM_GEMINI_URL` override the
 endpoints, and the matching `_MODEL` variables override the model names. Keys
 are read from the server environment, never from tool arguments.
+
+Cookies and their values are never logged. A cookies file and a browser source
+can both be set; the file wins and the server prints one warning to stderr.
 
 ## HTTP transport
 
@@ -73,7 +149,7 @@ Some clients cannot spawn a process. `--http` serves the same tools at
 ```powershell
 beesum-mcp --http --port 8080
 
-$env:BEESUM_HTTP_TOKEN = '<long random token>'
+$env:BEESUM_HTTP_TOKEN = '<token>'
 beesum-mcp --http --bind 0.0.0.0 --port 8080
 ```
 
@@ -93,20 +169,6 @@ curl -s http://127.0.0.1:8080/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
 
-Client config, the shape depends on the client but usually looks like this:
-
-```json
-{
-  "mcpServers": {
-    "beesum": {
-      "type": "streamable-http",
-      "url": "http://127.0.0.1:8080/mcp",
-      "headers": { "Authorization": "Bearer <token>" }
-    }
-  }
-}
-```
-
 ## Protocol
 
 Newline-delimited JSON-RPC 2.0 on stdio, one JSON message per POST over HTTP.
@@ -120,6 +182,6 @@ protocol traffic only.
 ```bash
 printf '%s\n' \
   '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"shell","version":"1"}}}' \
-  '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_transcript","arguments":{"url":"https://www.youtube.com/watch?v=VIDEO_ID"}}}' \
+  '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_transcript","arguments":{"url":"https://www.youtube.com/watch?v=jJe26awUBSU"}}}' \
   | beesum-mcp
 ```

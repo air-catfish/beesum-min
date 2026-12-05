@@ -38,7 +38,7 @@ try
         var doctorServices = new ServiceCollection();
         doctorServices.AddBeesum(beesum =>
         {
-            beesum.YtDlpPath = options.YtDlpPath;
+            CliConfiguration.ApplyYtDlp(options, beesum);
             beesum.OllamaBaseUrl = options.OllamaBaseUrl;
         });
 
@@ -63,17 +63,11 @@ try
     var services = new ServiceCollection();
     services.AddBeesum(beesum =>
     {
-        beesum.YtDlpPath = options.YtDlpPath;
+        CliConfiguration.ApplyYtDlp(options, beesum);
         beesum.MaxOutputTokens = config.MaxTokens;
         beesum.ChunkLongTranscripts = !options.NoChunk;
         beesum.ChunkTokens = options.ChunkTokens;
         beesum.LlmProviderId = config.ProviderId;
-
-        if (options.YtDlpExtraArgs is not null)
-        {
-            foreach (var arg in options.YtDlpExtraArgs)
-                beesum.YtDlpExtraArgs.Add(arg);
-        }
 
         if (options.SubtitleLanguages is not null)
         {

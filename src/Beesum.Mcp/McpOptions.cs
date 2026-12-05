@@ -7,15 +7,15 @@ namespace Beesum.Mcp;
 /// <summary>Environment-driven configuration for the MCP server.</summary>
 internal static class McpOptions
 {
-    public static string DefaultProvider
+    public static string DefaultProvider =>
+        DefaultProviderFrom(Environment.GetEnvironmentVariable);
+
+    private static string DefaultProviderFrom(Func<string, string?> readEnvironment)
     {
-        get
-        {
-            var configured = Environment.GetEnvironmentVariable("BEESUM_PROVIDER");
-            return string.IsNullOrWhiteSpace(configured)
-                ? ProviderIds.TranscriptOnly
-                : ProviderIds.Normalize(configured);
-        }
+        var configured = readEnvironment("BEESUM_PROVIDER");
+        return string.IsNullOrWhiteSpace(configured)
+            ? ProviderIds.TranscriptOnly
+            : ProviderIds.Normalize(configured);
     }
 
     /// <summary>
@@ -30,9 +30,25 @@ internal static class McpOptions
         Env("BEESUM_ALLOW_PRIVATE_URLS") is { } value &&
         (value == "1" || value.Equals("true", StringComparison.OrdinalIgnoreCase));
 
-    public static void Configure(BeesumOptions options)
+    public static void Configure(BeesumOptions options) =>
+        Configure(options, Environment.GetEnvironmentVariable);
+
+    /// <summary>
+    /// Applies the <c>BEESUM_*</c> environment to <paramref name="options"/>.
+    /// </summary>
+    /// <param name="options">Options handed to <c>AddBeesum</c>.</param>
+    /// <param name="readEnvironment">
+    /// Environment reader; tests pass a dictionary instead of mutating process state.
+    /// </param>
+    public static void Configure(BeesumOptions options, Func<string, string?> readEnvironment)
     {
-        options.LlmProviderId = DefaultProvider;
+        ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(readEnvironment);
+
+        string? Env(string name) =>
+            readEnvironment(name) is { Length: > 0 } value ? value : null;
+
+        options.LlmProviderId = DefaultProviderFrom(readEnvironment);
 
         options.OllamaBaseUrl = Env("BEESUM_OLLAMA_URL") ?? "http://localhost:11434";
         options.OllamaModel = Env("BEESUM_OLLAMA_MODEL") ?? "llama3.2";
@@ -73,6 +89,10 @@ internal static class McpOptions
             options.YtDlpExtraArgs.Add("--proxy");
             options.YtDlpExtraArgs.Add(proxy);
         }
+
+        options.YtDlpPath = Env("BEESUM_YTDLP_PATH");
+        options.CookiesFile = Env("BEESUM_COOKIES_FILE");
+        options.CookiesFromBrowser = Env("BEESUM_COOKIES_FROM_BROWSER");
 
         var languages = Env("BEESUM_SUB_LANGS");
         if (languages is not null)

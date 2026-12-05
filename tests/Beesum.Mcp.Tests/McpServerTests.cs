@@ -2,6 +2,7 @@ using System.Text.Json;
 using Beesum.Core.Abstractions;
 using Beesum.Core.DependencyInjection;
 using Beesum.Core.Models;
+using Beesum.Core.YtDlp;
 using Beesum.Mcp;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -153,6 +154,41 @@ public class McpServerTests
 
         Assert.Contains("get_transcript", instructions, StringComparison.Ordinal);
         Assert.Contains("summarize_url", instructions, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Initialize_InstructionsMentionCookieEscapeHatch()
+    {
+        var response = Assert.Single(await RunAsync(
+            """{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"test","version":"1"}}}"""));
+
+        var instructions = response.RootElement.GetProperty("result").GetProperty("instructions").GetString();
+
+        Assert.Contains("BEESUM_COOKIES_FROM_BROWSER", instructions, StringComparison.Ordinal);
+        Assert.Contains("BEESUM_COOKIES_FILE", instructions, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task GetTranscript_RateLimited_ReturnsCookieGuidance()
+    {
+        var runner = new RateLimitedProcessRunner();
+
+        var response = Assert.Single(await RunWithServicesAsync(
+            services =>
+            {
+                services.AddSingleton<IYtDlpPathResolver>(new FixedYtDlpResolver());
+                services.AddSingleton<IProcessRunner>(runner);
+            },
+            """{"jsonrpc":"2.0","id":19,"method":"tools/call","params":{"name":"get_transcript","arguments":{"url":"https://www.youtube.com/watch?v=abc"}}}"""));
+
+        var result = response.RootElement.GetProperty("result");
+        Assert.True(result.GetProperty("isError").GetBoolean());
+
+        var text = result.GetProperty("content")[0].GetProperty("text").GetString();
+        Assert.Contains("BEESUM_COOKIES_FROM_BROWSER=firefox", text, StringComparison.Ordinal);
+        Assert.Contains("BEESUM_COOKIES_FILE", text, StringComparison.Ordinal);
+        Assert.Contains("BEESUM_PROXY", text, StringComparison.Ordinal);
+        Assert.Contains("429", text, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -437,6 +473,27 @@ public class McpServerTests
     }
 
     /// <summary>yt-dlp stand-in that writes a small transcript and reports success.</summary>
+    /// <summary>Always points yt-dlp at a fixed name so no discovery or disk access happens.</summary>
+    private sealed class FixedYtDlpResolver : IYtDlpPathResolver
+    {
+        public Task<YtDlpResolution?> ResolveAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult<YtDlpResolution?>(new YtDlpResolution("yt-dlp", YtDlpSource.Path));
+    }
+
+    /// <summary>yt-dlp stand-in that always rejects the request with HTTP 429.</summary>
+    private sealed class RateLimitedProcessRunner : IProcessRunner
+    {
+        public Task<ProcessResult> RunAsync(
+            string fileName,
+            IReadOnlyList<string> arguments,
+            string? workingDirectory = null,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult(new ProcessResult(
+                1,
+                string.Empty,
+                "ERROR: Unable to download video subtitles for 'en': HTTP Error 429: Too Many Requests"));
+    }
+
     private sealed class SuccessfulYtDlp : IYtDlpService
     {
         public Task<VideoInfo?> GetInfoAsync(string url, CancellationToken cancellationToken = default) =>

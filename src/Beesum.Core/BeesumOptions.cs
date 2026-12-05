@@ -14,6 +14,19 @@ public sealed class BeesumOptions
     /// </summary>
     public string? YtDlpPath { get; set; }
 
+    /// <summary>
+    /// Netscape <c>cookies.txt</c> file passed to yt-dlp as <c>--cookies</c>.
+    /// <c>null</c> disables it. Never logged.
+    /// </summary>
+    public string? CookiesFile { get; set; }
+
+    /// <summary>
+    /// Browser profile passed to yt-dlp as <c>--cookies-from-browser</c>, for example
+    /// <c>firefox</c>. <c>null</c> disables it. Never logged. Ignored when
+    /// <see cref="CookiesFile"/> is set.
+    /// </summary>
+    public string? CookiesFromBrowser { get; set; }
+
     /// <summary>Ollama base URL; <c>null</c> or empty disables the provider.</summary>
     public string? OllamaBaseUrl { get; set; } = "http://localhost:11434";
 
@@ -106,6 +119,10 @@ public sealed class BeesumOptions
 
         if (YtDlpPath is not null)
             ArgumentException.ThrowIfNullOrWhiteSpace(YtDlpPath, nameof(YtDlpPath));
+        if (CookiesFile is not null)
+            ArgumentException.ThrowIfNullOrWhiteSpace(CookiesFile, nameof(CookiesFile));
+        if (CookiesFromBrowser is not null)
+            ArgumentException.ThrowIfNullOrWhiteSpace(CookiesFromBrowser, nameof(CookiesFromBrowser));
         if (OllamaBaseUrl is not null)
             ArgumentException.ThrowIfNullOrWhiteSpace(OllamaBaseUrl, nameof(OllamaBaseUrl));
         if (OpenAiBaseUrl is not null)
@@ -143,6 +160,8 @@ public sealed class BeesumOptions
         ArgumentNullException.ThrowIfNull(target);
 
         target.YtDlpPath = YtDlpPath;
+        target.CookiesFile = CookiesFile;
+        target.CookiesFromBrowser = CookiesFromBrowser;
         target.OllamaBaseUrl = OllamaBaseUrl;
         target.OllamaModel = OllamaModel;
         target.OllamaContextTokens = OllamaContextTokens;

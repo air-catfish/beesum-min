@@ -19,10 +19,21 @@ internal sealed class YtDlpService : IYtDlpService
     private const string NotFoundMessage =
         "yt-dlp not found. Install it in PATH, place it in tools/ next to the app, or pass --yt-dlp.";
 
+    /// <summary>
+    /// Appended to the yt-dlp error when the site rejects the request with HTTP 429,
+    /// so the caller learns the two ways out without reading the docs.
+    /// </summary>
+    internal const string RateLimitGuidance =
+        "YouTube rate limited this request. Set BEESUM_COOKIES_FROM_BROWSER=firefox " +
+        "or BEESUM_COOKIES_FILE, or pass a proxy via BEESUM_PROXY.";
+
     private readonly IProcessRunner _runner;
     private readonly IYtDlpPathResolver _pathResolver;
     private readonly IReadOnlyList<string> _extraArgs;
     private readonly IReadOnlyList<string> _subtitleLanguages;
+    private readonly string? _cookiesFile;
+    private readonly string? _cookiesFromBrowser;
+    private readonly Action<string> _warn;
     private readonly HttpClient? _httpClient;
     private readonly ILogger<YtDlpService> _logger;
 
@@ -36,13 +47,21 @@ internal sealed class YtDlpService : IYtDlpService
     /// </param>
     /// <param name="logger">Optional logger; <c>null</c> uses a no-op logger.</param>
     /// <param name="subtitleLanguages">Subtitle language selectors for yt-dlp; defaults to <c>en</c>.</param>
+    /// <param name="cookiesFile">Netscape cookies file for <c>--cookies</c>; never logged.</param>
+    /// <param name="cookiesFromBrowser">Browser name for <c>--cookies-from-browser</c>; never logged.</param>
+    /// <param name="warn">
+    /// Receives warnings such as conflicting cookie sources. <c>null</c> writes to stderr.
+    /// </param>
     public YtDlpService(
         IProcessRunner runner,
         IYtDlpPathResolver pathResolver,
         HttpClient? httpClient = null,
         IReadOnlyList<string>? extraArgs = null,
         ILogger<YtDlpService>? logger = null,
-        IReadOnlyList<string>? subtitleLanguages = null)
+        IReadOnlyList<string>? subtitleLanguages = null,
+        string? cookiesFile = null,
+        string? cookiesFromBrowser = null,
+        Action<string>? warn = null)
     {
         ArgumentNullException.ThrowIfNull(runner);
         ArgumentNullException.ThrowIfNull(pathResolver);
@@ -53,7 +72,17 @@ internal sealed class YtDlpService : IYtDlpService
         _subtitleLanguages = subtitleLanguages is { Count: > 0 }
             ? subtitleLanguages
             : new[] { "en" };
+        _cookiesFile = cookiesFile;
+        _cookiesFromBrowser = cookiesFromBrowser;
+        _warn = warn ?? (message => Console.Error.WriteLine(message));
         _logger = logger ?? NullLogger<YtDlpService>.Instance;
+
+        if (!string.IsNullOrWhiteSpace(_cookiesFile) &&
+            !string.IsNullOrWhiteSpace(_cookiesFromBrowser))
+        {
+            _warn("Both --cookies and --cookies-from-browser are set; " +
+                  "using --cookies and ignoring --cookies-from-browser.");
+        }
     }
 
     /// <inheritdoc />
@@ -73,6 +102,7 @@ internal sealed class YtDlpService : IYtDlpService
 
         var args = new List<string> { "--dump-json", "--no-playlist", "--skip-download" };
         args.AddRange(_extraArgs);
+        AppendCookieArgs(args);
         args.Add("--");
         args.Add(url);
 
@@ -282,6 +312,7 @@ internal sealed class YtDlpService : IYtDlpService
             "-o", "%(id)s.%(ext)s",
         };
         args.AddRange(_extraArgs);
+        AppendCookieArgs(args);
         args.Add("--");
         args.Add(url);
 
@@ -314,6 +345,14 @@ internal sealed class YtDlpService : IYtDlpService
             var err = string.IsNullOrWhiteSpace(result.StandardError)
                 ? $"yt-dlp exited with code {result.ExitCode}."
                 : SanitizeProcessError(result.StandardError);
+
+            if (result.StandardError?.Contains("429", StringComparison.Ordinal) == true)
+            {
+                return new SubtitleDownloadResult(
+                    false,
+                    ErrorMessage: RateLimitGuidance + " yt-dlp said: " + err);
+            }
+
             return new SubtitleDownloadResult(false, ErrorMessage: err);
         }
 
@@ -387,6 +426,7 @@ internal sealed class YtDlpService : IYtDlpService
 
         var args = new List<string> { "--dump-json", "--no-playlist", "--skip-download" };
         args.AddRange(_extraArgs);
+        AppendCookieArgs(args);
         args.Add("--");
         args.Add(url);
 
@@ -554,6 +594,26 @@ internal sealed class YtDlpService : IYtDlpService
         root.TryGetProperty(propertyName, out var prop) && prop.ValueKind == JsonValueKind.String
             ? prop.GetString()
             : null;
+
+    /// <summary>
+    /// Adds the configured cookie source to a yt-dlp argument list. The file wins when
+    /// both are configured; the constructor warns once.
+    /// </summary>
+    private void AppendCookieArgs(List<string> args)
+    {
+        if (!string.IsNullOrWhiteSpace(_cookiesFile))
+        {
+            args.Add("--cookies");
+            args.Add(_cookiesFile);
+            return;
+        }
+
+        if (!string.IsNullOrWhiteSpace(_cookiesFromBrowser))
+        {
+            args.Add("--cookies-from-browser");
+            args.Add(_cookiesFromBrowser);
+        }
+    }
 
     internal static string? SelectSubtitleFile(
         IReadOnlyList<string> files,

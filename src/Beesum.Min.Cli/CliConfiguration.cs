@@ -1,3 +1,4 @@
+using Beesum.Core;
 using Beesum.Core.Llm;
 
 namespace Beesum.Min.Cli;
@@ -48,6 +49,28 @@ internal static class CliConfiguration
 
     public static string NormalizeProvider(string provider) =>
         ProviderIds.Normalize(provider);
+
+    /// <summary>
+    /// Copies the yt-dlp related CLI flags onto <paramref name="beesum"/>. The cookie
+    /// source is a first-class option now, not a raw <c>--yt-dlp-args</c> entry, so it
+    /// also reaches the MCP server and the C# surface.
+    /// </summary>
+    /// <param name="options">Parsed CLI options.</param>
+    /// <param name="beesum">Options passed to <c>AddBeesum</c>.</param>
+    public static void ApplyYtDlp(CliOptions options, BeesumOptions beesum)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(beesum);
+
+        beesum.YtDlpPath = options.YtDlpPath;
+        beesum.CookiesFile = options.CookiesFile;
+        beesum.CookiesFromBrowser = options.CookiesFromBrowser;
+
+        if (options.YtDlpExtraArgs is null) return;
+
+        foreach (var arg in options.YtDlpExtraArgs)
+            beesum.YtDlpExtraArgs.Add(arg);
+    }
 
     private static (string BaseUrl, string Model, string KeyVariable)? GetDefaults(string provider) =>
         provider switch

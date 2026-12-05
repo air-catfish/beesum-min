@@ -4,76 +4,113 @@
 [![NuGet](https://img.shields.io/nuget/v/beesum-min.svg)](https://www.nuget.org/packages/beesum-min)
 [![License: MIT](https://img.shields.io/badge/license-MIT-d71920.svg)](LICENSE)
 
-Local-first **CLI and MCP server** for token-efficient transcripts. `yt-dlp`
-downloads the subtitles, beesum-min strips WebVTT markup and YouTube's
-rolling-window duplicates, and you can optionally summarize with Ollama or a
-cloud provider. Nothing leaves your machine unless you pick a cloud model.
+Local-first CLI and MCP server for transcripts. `yt-dlp` downloads the subtitles,
+beesum-min strips the WebVTT markup and the duplicate cues that YouTube adds
+while the next line is being spoken, then hands the clean text to a model or to
+your agent.
 
-On the bundled sample: **4,266 → 529 characters (87.6 %)** and
-**~1,422 → 177 tokens**.
+The cleanup is the product. On the bundled sample the transcript drops from
+4,266 to 529 characters, 87.6% less. `transcript-only` is the default, so a
+transcript run never touches an LLM; Ollama and cloud providers are opt-in.
 
-<p align="center">
-  <img src="docs/demos/quick-start.gif" alt="beesum-min quick start" width="720">
-</p>
-
-## See it work
+## Quickstart
 
 ```bash
-beesum-min "https://www.youtube.com/watch?v=aircAruvnKk" \
-  --provider ollama --ollama-model gemma3:4b \
-  --from 0:00 --to 2:30 --format markdown
+dotnet tool install -g beesum-min
+beesum-min "https://www.youtube.com/watch?v=..." --timestamps
+beesum-min "https://www.youtube.com/watch?v=..." --provider ollama --ollama-model gemma3:4b --format markdown
 ```
 
-```text
-## Summary of Transcript
+You need the .NET 10 runtime and `yt-dlp` in `PATH` or in `tools/` next to the
+executable. `beesum-min doctor` checks both.
 
-This transcript outlines an introductory explanation of neural networks, focusing on their structure. Here’s a breakdown of the key points:
+## Using it from your project
 
-*   **Human Perception:** The initial discussion highlights the remarkable ability of the human brain to recognize patterns (specifically the digit "3") despite variations in image quality and pixel data.
-*   **Problem Definition:** The speaker contrasts the ease of visual recognition with the complexity of creating a computer program to achieve the same result using a neural network.
-*   **Neural Network Introduction:** The video aims to explain the fundamental structure of a neural network, avoiding buzzwords and presenting it as mathematical concepts.
-*   **Handwritten Digit Example:**  The focus will be on building a neural network to recognize handwritten digits, a commonly used and accessible example.
-*   **Simplified Approach:** The introduction will utilize a basic, “vanilla” neural network design to avoid overwhelming viewers with advanced concepts.
-*   **Future Content:** Subsequent videos will cover the learning process of neural networks. Resources and code for further exploration will be provided.
+### MCP server
+
+```json
+{
+  "mcpServers": {
+    "beesum": {
+      "command": "beesum-mcp",
+      "env": {
+        "BEESUM_PROVIDER": "ollama",
+        "BEESUM_OLLAMA_MODEL": "gemma3:4b"
+      }
+    }
+  }
+}
 ```
 
-A real end-to-end run (progress, then the full result):
+Any MCP client gets `get_transcript`, and `summarize_url` once a provider is
+set. Cleaning happens before the model, so you do not pay for `[Music]`, timing
+tags, or the cues YouTube repeats. A typical auto-captioned VTT loses about 88%
+of its characters. More in [MCP](docs/mcp.md).
 
-<p align="center">
-  <img src="docs/demos/gemma3.gif" alt="beesum-min summarizing a real video with gemma3:4b" width="720">
-</p>
+### C# and .NET
+
+```csharp
+using Beesum.Core;
+
+await using var client = BeesumClient.Create(o =>
+{
+    o.LlmProviderId = "ollama";
+    o.OllamaModel = "gemma3:4b";
+});
+
+var result = await client.SummarizeAsync("https://www.youtube.com/watch?v=...");
+if (!result.IsSuccess)
+{
+    Console.Error.WriteLine(result.ErrorMessage);
+    return;
+}
+
+Console.WriteLine(result.Content);
+```
+
+`ILlmProvider` is the extension point for a new backend. See
+[adding a provider](docs/adding-a-provider.md).
+
+### Other languages
+
+```bash
+beesum-mcp --http --port 8787
+```
+
+Streamable HTTP on `/mcp`, no .NET runtime needed on the calling side. See
+[interop](docs/interop.md).
+
+## What it does
+
+- Downloads subtitles from any `http(s)` site that yt-dlp supports, and reads
+  local `.vtt` files for offline work.
+- Removes markup, decodes HTML entities, drops the rolling-window duplicates.
+- Clips by time with `--from` and `--to`, and writes `[hh:mm:ss]` markers with
+  `--timestamps`.
+- Splits long transcripts into chunks and combines the partial summaries.
 
 ## Install
 
 ```bash
 dotnet tool install -g beesum-min
-dotnet tool install -g beesum-mcp   # optional MCP server
+dotnet tool install -g beesum-mcp
 ```
 
-Requires the .NET 10 runtime and [yt-dlp](https://github.com/yt-dlp/yt-dlp) in
-`PATH`, in `tools/` next to the app, or via `--yt-dlp`. Install yt-dlp:
+Docker images: `ghcr.io/air-catfish/beesum-min:latest` and `:mcp`. Details in
+[install](docs/install.md).
 
-```bash
-winget install yt-dlp.yt-dlp   # Windows
-brew install yt-dlp            # macOS
-pip install -U yt-dlp          # Linux / cross-platform
-```
+## Docs
 
-Run `beesum-min doctor` to check the setup.
-
-## Use it
-
-```bash
-beesum-min "URL" --timestamps                       # clean transcript
-beesum-min "URL" --json                             # JSON for scripts & agents
-beesum-min "URL" --provider ollama --ollama-model gemma3:4b   # local summary
-```
-
-Also ships an [MCP server](docs/mcp.md) (`beesum-mcp`) and an
-[embedding API](docs/embedding.md) (`Beesum.Core`). More:
-[CLI](docs/cli.md) · [JSON output](docs/json-output.md) ·
+[CLI](docs/cli.md) · [MCP](docs/mcp.md) · [C# library](docs/embedding.md) ·
 [Chunking](docs/chunking.md) · [Benchmarks](docs/benchmarks.md) ·
-[Security](SECURITY.md) · [Docs site](https://air-catfish.github.io/beesum-min/).
+[Security](SECURITY.md) · [Docs site](https://air-catfish.github.io/beesum-min/)
+
+## Forking / modifying
+
+Pipeline: `src/Beesum.Core/Pipeline/SummarizerPipeline.cs`. Provider wiring:
+`src/Beesum.Core/DependencyInjection/ServiceCollectionExtensions.cs`, new
+backends implement `ILlmProvider`. MCP tools: `src/Beesum.Mcp/McpServer.cs`.
+Output formats: `src/Beesum.Core/Formatting/`.
 
 ## License
 

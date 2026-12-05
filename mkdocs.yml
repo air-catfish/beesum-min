@@ -67,27 +67,23 @@ nav:
   - Install: install.md
   - CLI: cli.md
   - MCP: mcp.md
+  - Interop: interop.md
   - Library:
       - Overview: embedding.md
-      - Chunking & token budget: chunking.md
+      - Chunking: chunking.md
       - API providers: api-providers.md
-      - Prompts: prompts.md
-  - Security: security.md
-  - Benchmarks: benchmarks.md
-  - For agents:
-      - JSON output: json-output.md
-      - Agent and script guide: for-agents.md
+      - Adding a provider: adding-a-provider.md
   - Reference:
-      - Editors and pipes: editors.md
-      - Subtitle languages: languages.md
-      - Troubleshooting: troubleshooting/vstest-low-integrity.md
-      - "%TEMP% access bug": bugs/BEESUM-001.md
+      - JSON output: json-output.md
+      - Benchmarks: benchmarks.md
+      - Security: security.md
+      - Roadmap: roadmap.md
   - Project:
-      - Roadmap & scope: roadmap.md
       - Testing: testing.md
       - Packaging: packaging.md
       - Versioning: versioning.md
-      - Adding a provider: adding-a-provider.md
+      - Troubleshooting: troubleshooting/vstest-low-integrity.md
+      - "%TEMP% access bug": bugs/BEESUM-001.md
       - Good first issues: good-first-issues.md
       - Release notes:
           - Overview: release-notes/index.md

@@ -1,33 +1,15 @@
 # CLI
 
 ```powershell
-# Transcript only (any yt-dlp site: YouTube, Vimeo, TED, Twitch, ...)
 beesum-min "https://www.youtube.com/watch?v=..."
-
-# Local Ollama
-beesum-min "..." --provider ollama --ollama-model qwen3:1.7b --format markdown
-
-# JSON for scripts (includes raw-vs-cleaned token savings)
-beesum-min "..." --json
-
-# Clip and save
-beesum-min "..." --from 00:12:34 --to 00:18:00 --timestamps `
-  --save-vtt clip.vtt --save-transcript clip.md -o notes.md
-
-# stdin
-Get-Content captions.vtt | beesum-min --stdin --input vtt --timestamps
-
-# Batch
-beesum-min --batch urls.txt --jsonl
+beesum-min --local-vtt captions.vtt --timestamps
+Get-Content captions.vtt | beesum-min --stdin --input vtt
 ```
 
-## Interactive UI
-
-On a real terminal the CLI draws a rounded header, a live stage spinner and a
-token-savings table (raw `.vtt` versus the cleaned transcript). The summary
-itself stays on stdout, so pipes keep working. The UI is disabled when stdout or
-stderr is redirected, for `--json`, `--jsonl` and `--batch`, and for `--stdin`; set
-`BEESUM_NO_TUI=1` to force it off.
+Progress goes to stderr, the result to stdout, so pipes keep working. On a real
+terminal the CLI also draws a stage spinner and a table of raw versus cleaned
+size. `--json`, `--jsonl`, `--batch`, `--stdin`, and redirected output turn that
+UI off.
 
 ## Flags
 
@@ -36,85 +18,111 @@ stderr is redirected, for `--json`, `--jsonl` and `--batch`, and for `--stdin`; 
 | `--provider` | `transcript-only`, `ollama`, `openai`, `anthropic`, `gemini` |
 | `--style` | `historian`, `programmer`, `neutral` |
 | `--format` | `markdown`, `plaintext`, `mindmap` |
-| `--local-vtt <path>` | Use a local WebVTT file instead of downloading |
-| `-o`, `--output <path>` | Write the result to a file |
-| `--prompt-file` | Full system-prompt override |
-| `--instructions` | Append to the built-in prompt |
-| `--timestamps` | `[hh:mm:ss]` cue times in output and prompt-aware summaries |
-| `--from` / `--to` | Clip the transcript by time (`ss`, `mm:ss`, `hh:mm:ss`) |
-| `--save-vtt` | Copy the full VTT |
-| `--save-transcript` | Write the clipped transcript or summary |
-| `--no-save-prompt` | Do not ask where to save files |
-| `--json` | One stable JSON object |
-| `--jsonl` | One JSON object per batch item |
-| `--stdin` | Read a transcript from stdin; `--input text\|vtt` sets the format |
-| `--batch` | One URL per line |
-| `--no-chunk` | Disable map-reduce chunking |
-| `--chunk-tokens` | Approximate input tokens per chunk (default 6000) |
-| `--sub-langs` | Subtitle languages, e.g. `ru,en` (default `en`) |
-| `--proxy` | Passed to yt-dlp |
-| `--cookies-file`, `--cookies-from-browser` | yt-dlp cookie sources |
-| `--js-runtime` | JS runtime for YouTube challenges |
-| `--yt-dlp-args` | Extra arguments for every yt-dlp call |
-| `--yt-dlp` | Override the yt-dlp executable |
+| `--local-vtt <path>` | Parse a local WebVTT file instead of downloading |
+| `--stdin` | Read the transcript from stdin; `--input text\|vtt` |
+| `--batch <file>` | One URL per line, `--jsonl` for one object per line |
+| `--json` | One JSON object on stdout |
+| `--from`, `--to` | Clip by transcript time: `ss`, `mm:ss`, `hh:mm:ss` |
+| `--timestamps` | `[hh:mm:ss]` cue markers in the text and the prompt |
+| `--sub-langs` | Subtitle selectors, for example `ru,en`. Default `en` |
+| `--instructions` | Append text to the built prompt |
+| `--prompt-file` | Replace the whole system prompt |
+| `--save-vtt`, `--save-transcript` | Keep the subtitles and the clipped text |
+| `-o`, `--output` | Write the result to a file |
+| `--chunk-tokens`, `--no-chunk` | Chunk budget (default 6000) or no chunking |
+| `--max-tokens` | Output limit for cloud providers (default 1024) |
+| `--ollama-url`, `--ollama-model` | Ollama endpoint and model |
 | `--api-url`, `--api-model`, `--api-key-env` | Cloud provider overrides |
-| `--max-tokens` | Output token limit (default 1024) |
-| `--doctor` | Check yt-dlp, deno, temp, Ollama, and the selected API key |
-| `--check-updates` | Opt-in update check for the CLI and yt-dlp |
-| `--version` | Print version |
-| `-h`, `--help` | Show help |
-
-Progress goes to stderr; stdout is the result (or JSON). The first Ctrl+C cancels the
-pipeline and exits with code `130`; a second one terminates immediately.
+| `--yt-dlp`, `--yt-dlp-args` | yt-dlp path and extra arguments |
+| `--proxy`, `--cookies-file`, `--cookies-from-browser`, `--js-runtime` | Passed to yt-dlp |
+| `doctor`, `--check-updates`, `--version`, `-h` | Diagnostics and help |
 
 Exit codes: `0` success, `1` runtime failure, `2` invalid arguments, `130`
-cancelled. `--json` still returns `0`/`1` with an `isSuccess` field.
+cancelled with Ctrl+C. With `--json` a failed run still writes the object and
+returns `1`.
+
+## Timecodes
+
+`--timestamps` prefixes every cue with `[hh:mm:ss]` and asks the model to keep
+those times when it cites a moment. The parser also drops a marker every 15
+minutes; that interval is fixed in 0.5.0.
+
+`--from` and `--to` cut the transcript, not the video. The downloaded VTT stays
+complete, and `--save-vtt` keeps it.
+
+```powershell
+beesum-min "https://www.youtube.com/watch?v=..." `
+  --from 34:12 --to 40:00 --timestamps --save-vtt lecture.vtt
+```
+
+## Subtitle languages
+
+```powershell
+beesum-min "..." --sub-langs ru,en
+beesum-min "..." --sub-langs all
+```
+
+The default is `en`. The first language in the list wins when yt-dlp writes
+several files. `en` also matches `en-US` and other `en-` variants. If nothing
+matches, the first downloaded file is used and the result's `language` field
+says what you got.
+
+Avoid `en.*` in scripts. YouTube exposes dozens of auto-translated tracks under
+that selector, which turns one request into a burst and gets HTTP 429.
+
+This is subtitle selection, not translation. Prompt-based translation is not
+implemented.
+
+## Prompts
+
+`--style` picks one of three built-in prompts: `historian`, `programmer`,
+`neutral`. `--format` picks the shape: `markdown`, `plaintext`, or `mindmap`
+(a nested list that gets wrapped into a Mermaid mindmap).
+
+Both are shortcuts. The real knobs are:
+
+```powershell
+beesum-min "..." --instructions "Five bullets, no preamble, keep the numbers."
+beesum-min "..." --prompt-file examples\prompts\tech-lead.md
+```
+
+`--instructions` appends to the built prompt. `--prompt-file` replaces the whole
+system prompt, and `--style` / `--format` stop shaping it. The transcript is
+still sent separately as the user message, so never paste it into a prompt file.
+
+With chunking on, a full `--prompt-file` is used for every chunk and for the
+final combination, so it has to make sense for a partial summary too.
+`--instructions` apply to the final combination only.
+
+Samples in `examples/prompts/`: `tech-lead.md`, `eli5.md`, `meeting-notes.md`.
+Write what to leave out. "Summarize" is not an instruction; "five bullets, no
+preamble" is.
+
+## Stdin and batch
+
+```powershell
+Get-Content .\transcript.txt | beesum-min --stdin --input text --format markdown
+Get-Content .\captions.vtt | beesum-min --stdin --input vtt --json
+beesum-min --batch urls.txt --jsonl > results.jsonl
+```
+
+`--input` defaults to `text`. Batch files skip blank lines and `#` comments.
+Everything the CLI accepts over stdin is described in
+[JSON output](json-output.md), and the piping side in [Interop](interop.md).
 
 ## Environment
 
 | Variable | Meaning |
 | --- | --- |
-| `BEESUM_LANG=en\|ru` | UI language. |
-| `BEESUM_NO_TUI=1` | Disable the interactive terminal UI. |
-| `BEESUM_OLLAMA_NUM_CTX=<n>` | Ollama context window (default 8192). |
-| `BEESUM_ALLOW_PRIVATE_URLS=1` | Allow private/loopback URLs (blocked by default). |
-| `OPENAI_API_KEY` | OpenAI-compatible key. |
-| `ANTHROPIC_API_KEY` | Anthropic key. |
-| `GEMINI_API_KEY` / `GOOGLE_API_KEY` | Gemini key. |
+| `BEESUM_LANG` | `en` or `ru` for the CLI and TUI text |
+| `BEESUM_NO_TUI` | `1` disables the spinner and the size table |
+| `BEESUM_OLLAMA_NUM_CTX` | Ollama context window, default 8192 |
+| `BEESUM_ALLOW_PRIVATE_URLS` | `1` allows loopback and private URLs |
+| `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` | Cloud keys |
 
-Keys are read from the environment, never from arguments.
-
-## Timecodes and clipping
-
-`--timestamps` prefixes cues with `[hh:mm:ss]` and asks the model to keep those
-times when it cites a moment. `--from` / `--to` slice the transcript, not the
-video; the downloaded VTT remains complete.
-
-The parser also inserts synthetic markers every **15 minutes**. This interval is
-not configurable in 0.5.0. `--timestamps` adds cue-level times; it does not change
-the marker interval.
+Keys are read from the environment only. Arguments end up in shell history.
 
 ## Chunking
 
-Long transcripts are split by default when they exceed `--chunk-tokens` (default
-6000). Use `--no-chunk` to send one request, or lower the budget for a small
-context window. See [Chunking & token budget](chunking.md).
-
-## Doctor
-
-```powershell
-beesum-min doctor
-beesum-min doctor --json
-beesum-min doctor --check-updates
-```
-
-Checks yt-dlp, deno, temp, Ollama, and the selected provider's key. Update checks
-are opt-in and never download anything.
-
-## Related
-
-- [JSON output](json-output.md)
-- [API providers](api-providers.md)
-- [Prompts](prompts.md)
-- [Subtitle languages](languages.md)
-- [Benchmarks](benchmarks.md)
+Transcripts over `--chunk-tokens` are split, summarized in parts, and combined.
+See [Chunking](chunking.md).

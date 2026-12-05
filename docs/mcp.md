@@ -1,153 +1,104 @@
 # MCP server
 
-`beesum-mcp` is a small Model Context Protocol server. By default it speaks
-newline-delimited JSON-RPC over stdio; `--http` serves the same tools over the
-Streamable HTTP transport. Its main tool,
-`get_transcript`, downloads subtitles from any site yt-dlp supports (YouTube,
-Vimeo, TED, Twitch, …) and returns clean, timestamped text so the calling model
-can summarize it itself. When `BEESUM_PROVIDER` selects a real LLM provider, two
-more tools appear: `summarize_url` and `summarize_transcript`, which run the same
-pipeline as the CLI.
-
-## Install and configure
+`beesum-mcp` speaks MCP over stdio by default, and over Streamable HTTP with
+`--http`. The default tool set is `get_transcript`, which returns clean
+timestamped text so the calling model can do its own reading. When
+`BEESUM_PROVIDER` names a real provider, `summarize_url` and
+`summarize_transcript` appear too and run the same pipeline as the CLI.
 
 ```powershell
 dotnet tool install -g beesum-mcp
 ```
 
-Claude Desktop / Cursor / any MCP client:
-
 ```json
 {
   "mcpServers": {
-    "beesum-min": {
+    "beesum": {
       "command": "beesum-mcp",
       "env": {
-        "BEESUM_PROVIDER": "transcript-only",
-        "BEESUM_PROXY": "socks5://127.0.0.1:1080"
+        "BEESUM_PROVIDER": "ollama",
+        "BEESUM_OLLAMA_MODEL": "gemma3:4b"
       }
     }
   }
 }
 ```
 
-Remove `BEESUM_PROXY` unless you need one. `BEESUM_PROVIDER` defaults to
-`transcript-only`.
+Leave `BEESUM_PROVIDER` out for transcript-only. Drop `BEESUM_PROXY` unless
+you need a proxy.
 
 ## Tools
 
-With the default `transcript-only` provider the server lists only `get_transcript`.
-`summarize_url` and `summarize_transcript` are listed (and callable) only when
-`BEESUM_PROVIDER` is set to `ollama`, `openai-compatible` (alias `openai`),
-`anthropic` (alias `claude`) or `gemini` (alias `google`).
-Calling them without a provider returns an error that points to `get_transcript`.
+`get_transcript` takes `url` (any site yt-dlp supports), optional `start` /
+`end` clip times, optional `lang`, and `offset` / `limit` for long transcripts
+(default 12000 characters, max 20000). Long results end with the `offset` to
+ask for next.
 
-### `get_transcript`
+`summarize_url` takes `url` plus the same knobs as the CLI prompt: `style`,
+`format`, `instructions`, `prompt`, `timestamps`, `lang`, `provider`.
+`summarize_transcript` takes `text` and `input_format` (`text` or `vtt`)
+instead of a URL.
 
-| Argument | Type | Meaning |
-| --- | --- | --- |
-| `url` | string, required | Video URL supported by yt-dlp: YouTube, Vimeo, TED, Twitch, and many others. |
-| `start`, `end` | string | Optional clip range: `ss`, `mm:ss` or `hh:mm:ss`. |
-| `lang` | string | Optional subtitle language code(s), comma-separated (up to 5), e.g. `ru` or `ru,en`. Defaults to `BEESUM_SUB_LANGS`. A missing language returns the languages the video does have. |
-| `offset` | integer | Character offset into the transcript (default 0). |
-| `limit` | integer | Maximum characters to return, 1-20000 (default 12000). |
+Results are one text block. Expected failures come back as `isError: true` with
+the pipeline's message, so an agent does not have to read stderr.
 
-The result is timestamped text marked as untrusted content. When the transcript is
-longer than `limit`, the result ends with the `offset` to request next.
-
-### `summarize_url`
-
-| Argument | Type | Meaning |
-| --- | --- | --- |
-| `url` | string, required | Video URL supported by yt-dlp. |
-| `lang` | string | Optional subtitle language code(s), comma-separated (up to 5), for example `ru` or `ru,en`. Defaults to `BEESUM_SUB_LANGS`. |
-| `style` | `historian` \| `programmer` \| `neutral` | Built-in prompt shortcut. |
-| `format` | `markdown` \| `plaintext` \| `mindmap` | Output format. |
-| `instructions` | string | Extra instructions appended to the prompt. |
-| `timestamps` | boolean | Prefix cues with `[hh:mm:ss]` and ask the model to keep them. |
-| `prompt` | string | Full system prompt; replaces style/format. |
-| `provider` | string | Provider id, overrides `BEESUM_PROVIDER`. |
-
-### `summarize_transcript`
-
-| Argument | Type | Meaning |
-| --- | --- | --- |
-| `text` | string, required | Plain text or WebVTT. |
-| `input_format` | `text` \| `vtt` | Default `text`. |
-| `style`, `format`, `instructions`, `prompt`, `provider`, `timestamps` | | Same as above. |
-
-Tool results are a single text content block with the summary. Expected failures
-(`isError: true`) carry the pipeline's error message, so the agent does not need
-to parse stderr.
+Tool URLs are model-controlled, so they are validated before yt-dlp sees them:
+`http`/`https` only, no embedded credentials, and loopback, private, link-local,
+and cloud-metadata addresses are blocked unless `BEESUM_ALLOW_PRIVATE_URLS=1`.
 
 ## Environment
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `BEESUM_PROVIDER` | `transcript-only` | Default provider id. |
-| `BEESUM_OLLAMA_URL` | `http://localhost:11434` | Ollama base URL. |
-| `BEESUM_OLLAMA_MODEL` | `llama3.2` | Ollama model. |
-| `BEESUM_OLLAMA_NUM_CTX` | `8192` | Ollama context window in tokens. |
-| `BEESUM_MAX_TOKENS` | `1024` | Output token limit for cloud providers. |
-| `BEESUM_PROXY` | unset | Passed to yt-dlp as `--proxy`. |
-| `BEESUM_SUB_LANGS` | `en` | Comma-separated subtitle languages. |
-| `BEESUM_HTTP_TOKEN` | unset | Bearer token for `--http`; required when binding a non-loopback address. |
-| `BEESUM_ALLOW_PRIVATE_URLS` | unset | Set to `1` to allow loopback, private and local-network URLs (blocked by default). |
-| `OPENAI_API_KEY` | unset | Enables the OpenAI-compatible provider. |
-| `BEESUM_OPENAI_URL` / `BEESUM_OPENAI_MODEL` | OpenAI / `gpt-4o-mini` | Override endpoint. |
-| `ANTHROPIC_API_KEY` | unset | Enables Anthropic. |
-| `BEESUM_ANTHROPIC_URL` / `BEESUM_ANTHROPIC_MODEL` | Anthropic / `claude-sonnet-4-5` | Override endpoint. |
-| `GEMINI_API_KEY` / `GOOGLE_API_KEY` | unset | Enables Gemini. |
-| `BEESUM_GEMINI_URL` / `BEESUM_GEMINI_MODEL` | Google API / `gemini-2.5-flash` | Override endpoint. |
+| `BEESUM_PROVIDER` | `transcript-only` | Provider id for the summarize tools |
+| `BEESUM_OLLAMA_URL` | `http://localhost:11434` | Ollama endpoint |
+| `BEESUM_OLLAMA_MODEL` | `llama3.2` | Ollama model |
+| `BEESUM_OLLAMA_NUM_CTX` | `8192` | Ollama context window |
+| `BEESUM_MAX_TOKENS` | `1024` | Output limit for cloud providers |
+| `BEESUM_SUB_LANGS` | `en` | Subtitle languages |
+| `BEESUM_PROXY` | unset | Passed to yt-dlp as `--proxy` |
+| `BEESUM_HTTP_TOKEN` | unset | Bearer token for `--http` |
+| `BEESUM_ALLOW_PRIVATE_URLS` | unset | `1` allows private and loopback URLs |
+| `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` | unset | Enable the cloud providers |
 
-API keys are read from the server environment only; they never appear in tool
-arguments or protocol messages.
+`BEESUM_OPENAI_URL`, `BEESUM_ANTHROPIC_URL`, and `BEESUM_GEMINI_URL` override the
+endpoints, and the matching `_MODEL` variables override the model names. Keys
+are read from the server environment, never from tool arguments.
 
-## HTTP transport (Streamable HTTP)
+## HTTP transport
 
-Some clients cannot spawn a stdio process. `beesum-mcp --http` serves the same
-tools at `POST /mcp` using the MCP Streamable HTTP transport
-(protocol versions `2024-11-05`, `2025-03-26` and `2025-06-18`). stdio remains
-the default.
+Some clients cannot spawn a process. `--http` serves the same tools at
+`POST /mcp`.
 
 ```powershell
-# Loopback only, no token (same trust model as stdio).
 beesum-mcp --http --port 8080
 
-# Token-protected; needed when the listener is reachable from another interface.
 $env:BEESUM_HTTP_TOKEN = '<long random token>'
 beesum-mcp --http --bind 0.0.0.0 --port 8080
 ```
 
-| Flag | Default | Meaning |
-| --- | --- | --- |
-| `--http` | off | Enable Streamable HTTP. |
-| `--port` | `8080` | TCP port. |
-| `--bind` | `127.0.0.1` | IP address to listen on. Non-loopback binds require a token. |
-| `--http-token` | `BEESUM_HTTP_TOKEN` | Bearer token. Prefer the environment variable so it does not show up in the process list. |
+`--port` defaults to 8080 and `--bind` to `127.0.0.1`. A non-loopback bind
+requires a token; `--http-token` sets it, the environment variable is safer.
+Requests must then send `Authorization: Bearer <token>`. Bodies are capped at
+1 MiB and one request at 10 minutes.
 
-The transport is stateless: no `Mcp-Session-Id` is issued, and `GET`/`DELETE`
-return `405` because this server has no server-initiated messages. A POST carries
-one JSON-RPC message and returns `application/json`; notifications return `202`.
-When a token is configured, every request must send
-`Authorization: Bearer <token>`. `Origin` must be loopback when present, and
-`Host` is checked when the listener itself is loopback. Request bodies are
-capped at 1 MiB and per-request work at 10 minutes.
+The transport is stateless: no session id, `GET` and `DELETE` return `405`, and
+notifications get `202`. The server speaks plain HTTP, so put TLS in front if it
+is reachable from anywhere but localhost.
 
 ```bash
 curl -s http://127.0.0.1:8080/mcp \
-  -H "Authorization: Bearer $BEESUM_HTTP_TOKEN" \
   -H 'Content-Type: application/json' \
-  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"curl","version":"1"}}}'
+  -H 'Accept: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
 
-A Streamable HTTP client config looks like this (the exact shape depends on the
-client; some call the transport `http`):
+Client config, the shape depends on the client but usually looks like this:
 
 ```json
 {
   "mcpServers": {
-    "beesum-min": {
+    "beesum": {
       "type": "streamable-http",
       "url": "http://127.0.0.1:8080/mcp",
       "headers": { "Authorization": "Bearer <token>" }
@@ -156,41 +107,19 @@ client; some call the transport `http`):
 }
 ```
 
-Docker (the release image publishes both the CLI as `latest` and the MCP server
-as `mcp`):
-
-```bash
-docker run --rm -p 127.0.0.1:8080:8080 \
-  -e BEESUM_HTTP_TOKEN='<long random token>' \
-  ghcr.io/air-catfish/beesum-min:mcp \
-  --http --bind 0.0.0.0 --port 8080
-```
-
-The container binds `0.0.0.0` internally, so a token is mandatory; the `-p`
-mapping keeps it on loopback on the host. The server speaks plain HTTP: if you
-expose it beyond loopback, terminate TLS in a reverse proxy and keep a token on.
-
 ## Protocol
 
-- newline-delimited JSON-RPC 2.0 on stdio; stateless JSON request/response on
-  `POST /mcp` with `--http`;
-- `initialize`, `ping`, `shutdown`, `tools/list`, `tools/call`;
-- supported protocol versions: `2024-11-05`, `2025-03-26`, `2025-06-18`;
-- stdout carries protocol messages only; logs go to stderr;
-- no resources, prompts, sampling, or server-initiated messages.
-
-Tool arguments are model-controlled, so URLs are validated before they reach
-yt-dlp: only `http`/`https` is accepted, embedded credentials are rejected, and
-loopback, private, link-local and cloud-metadata addresses are blocked unless
-`BEESUM_ALLOW_PRIVATE_URLS=1` is set. The server is meant for a local MCP client:
-one process, one user, one session.
+Newline-delimited JSON-RPC 2.0 on stdio, one JSON message per POST over HTTP.
+Methods: `initialize`, `ping`, `shutdown`, `tools/list`, `tools/call`. Protocol
+versions `2024-11-05`, `2025-03-26`, `2025-06-18`. No resources, prompts,
+sampling, or server-initiated messages. Logs go to stderr, stdout carries
+protocol traffic only.
 
 ## Try it by hand
 
 ```bash
 printf '%s\n' \
   '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"shell","version":"1"}}}' \
-  '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
-  '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"get_transcript","arguments":{"url":"https://www.youtube.com/watch?v=VIDEO_ID"}}}' \
+  '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_transcript","arguments":{"url":"https://www.youtube.com/watch?v=VIDEO_ID"}}}' \
   | beesum-mcp
 ```

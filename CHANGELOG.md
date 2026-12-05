@@ -45,6 +45,10 @@ All notable changes are documented here. The format follows
 - CI now runs `dotnet format --verify-no-changes` and a production line coverage
   floor (`scripts/coverage.sh`, 70 %). The committed formatting defects and the
   stale README/docs claims were fixed.
+- Documentation rewritten for length and tone. `languages.md`, `prompts.md`,
+  `editors.md`, and `for-agents.md` were folded into `cli.md`, `interop.md`, and
+  `mcp.md`. A `Docs` workflow publishes the MkDocs site to `gh-pages` on every
+  push to `main` that touches the docs.
 
 ### Fixed
 

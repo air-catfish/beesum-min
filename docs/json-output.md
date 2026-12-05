@@ -1,21 +1,14 @@
 # JSON output
 
-`beesum-min --json` writes one JSON object to stdout (or to the file passed with
-`-o/--output`) instead of human-readable text. Progress messages go to stderr, so
-stdout stays valid JSON.
-
-## Invocation
+`--json` writes one object to stdout instead of text. Progress stays on stderr,
+so stdout is always parseable.
 
 ```powershell
-beesum-min --local-vtt .\captions.vtt --json
 beesum-min "https://www.youtube.com/watch?v=..." --json -o result.json
 ```
 
-Exit codes are unchanged: `0` success, `1` runtime failure (the object has
-`"isSuccess": false`), `2` invalid arguments (no JSON is produced), `130` cancelled
-with Ctrl+C.
-
-## Shape
+Exit codes do not change: `0` success, `1` runtime failure (the object has
+`"isSuccess": false`), `2` invalid arguments (no JSON at all), `130` cancelled.
 
 ```json
 {
@@ -24,11 +17,7 @@ with Ctrl+C.
   "providerId": "ollama",
   "errorMessage": null,
   "modelName": "llama3.2",
-  "usage": {
-    "promptTokens": 120,
-    "completionTokens": 80,
-    "totalTokens": 200
-  },
+  "usage": { "promptTokens": 120, "completionTokens": 80, "totalTokens": 200 },
   "durationMs": 842.5,
   "stats": {
     "rawCharacters": 4266,
@@ -43,22 +32,23 @@ with Ctrl+C.
 }
 ```
 
-| Field | Type | Notes |
-| --- | --- | --- |
-| `isSuccess` | boolean | `false` for expected failures (network, no subtitles, model errors). |
-| `content` | string | Summary text; an empty string on failure. |
-| `providerId` | string \| null | Provider that produced the result; `null` if the pipeline failed before invoking one. |
-| `errorMessage` | string \| null | Failure reason; `null` on success. |
-| `modelName` | string \| null | Model reported by the provider; `null` when unknown (for example `transcript-only`). |
-| `usage` | object \| null | Token counts when the backend reports them; `null` otherwise. |
-| `durationMs` | number \| null | Time spent in the provider call, in milliseconds (may be fractional); `null` on failure. |
-| `stats` | object \| null | Raw-versus-cleaned transcript measurements; `null` when the input was plain text from stdin. |
-| `language` | string \| null | Subtitle language tag used for the result, when known. |
+| Field | Notes |
+| --- | --- |
+| `isSuccess` | `false` for expected failures |
+| `content` | Text, empty on failure |
+| `providerId` | `null` if the pipeline failed before calling a provider |
+| `errorMessage` | Reason on failure, `null` on success |
+| `modelName` | `null` when the provider does not report one |
+| `usage` | Token counts, or `null` |
+| `durationMs` | Time in the provider call, or `null` on failure |
+| `stats` | Raw versus cleaned sizes, `null` for stdin text |
+| `language` | Subtitle tag that was used, when known |
 
-All fields are always present; missing data is `null`. `stats` describes the whole
-subtitle document, not a `--from/--to` clip, and is `null` for stdin input.
+Every field is always present; unknown data is `null`. `stats` covers the whole
+subtitle file, not a `--from` / `--to` clip. The shape is additive inside `0.x`:
+new optional fields can appear, existing names and types stay.
 
-## Failure example
+A failure looks like this:
 
 ```json
 {
@@ -74,29 +64,15 @@ subtitle document, not a `--from/--to` clip, and is `null` for stdin input.
 }
 ```
 
-`stats` object:
-
-| Field | Type | Notes |
-| --- | --- | --- |
-| `rawCharacters` / `rawLines` | number | Size of the subtitle document as downloaded. |
-| `cleanCharacters` / `cleanLines` | number | Size of the cleaned plain-text transcript sent to the model. |
-| `savedPercent` | number | Share of raw characters removed (0-100, one decimal). |
-| `estimatedRawTokens` / `estimatedCleanTokens` | number | Rough token estimate (`(chars + 2) / 3`). |
-
-## Notes
-
-* The schema is additive within `0.x`: new optional fields may appear, existing
-  fields keep their names and types.
-* `--json` implies quiet progress on stdout. Single-URL runs emit no progress
-  lines; batch runs still print `[i/n]` lines to stderr unless it is discarded.
-* With `-o`, the file contains JSON; the confirmation message is written to stderr.
-* The same data is available programmatically through `SummaryResult` in
-  `Beesum.Core` (see [embedding.md](embedding.md)).
+`stats` fields: `rawCharacters` and `rawLines` describe the downloaded subtitle
+document, `cleanCharacters` and `cleanLines` the text that goes to the model,
+`savedPercent` is the share removed (0 to 100, one decimal), and the token
+fields use `(chars + 2) / 3`.
 
 ## Batch
 
-`--batch <file>` produces an array by default and JSON Lines with `--jsonl`.
-Each object has one extra field, `url`, at the front:
+`--batch` writes an array, `--jsonl` one object per line. Batch objects carry
+`url` as the first field and are otherwise identical:
 
 ```json
 [
@@ -107,19 +83,13 @@ Each object has one extra field, `url`, at the front:
     "providerId": "ollama",
     "errorMessage": null,
     "modelName": "llama3.2",
-    "usage": { "promptTokens": 120, "completionTokens": 80, "totalTokens": 200 },
-    "durationMs": 842.5,
+    "usage": null,
+    "durationMs": 12.4,
     "stats": null,
     "language": null
   }
 ]
 ```
 
-`--jsonl` writes one compact object per line instead of an array:
-
-```json
-{"url":"https://...","isSuccess":true,"content":"...","providerId":"ollama","errorMessage":null,"modelName":"llama3.2","usage":null,"durationMs":12.4,"stats":null,"language":null}
-```
-
-Batch mode does not add a `url` field to single-URL output; the schema above is
-for batch only.
+Single-URL output has no `url` field. The same data is available through
+`SummaryResult` in [the library](embedding.md).

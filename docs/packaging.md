@@ -15,7 +15,7 @@ produced too, and `SHA256SUMS` is written next to them.
 
 The policy: the tools are the user-facing products; the libraries are the
 supported embedding story. `Beesum.Core` and `Beesum.Testing` are not internal
-implementation details — they are versioned, documented, and published so
+details. They are versioned, documented, and published, so
 `dotnet add package Beesum.Core` works. `Beesum.Testing` is test-only
 infrastructure and has no place in a production dependency graph.
 

@@ -1,33 +1,37 @@
 # Security
 
-The canonical policy is
-[SECURITY.md](https://github.com/air-catfish/beesum-min/blob/main/SECURITY.md).
+The canonical policy is [SECURITY.md](https://github.com/air-catfish/beesum-min/blob/main/SECURITY.md).
 
-## Short version
+## What runs where
 
-- Local CLI; MCP is stdio by default, with an opt-in Streamable HTTP listener.
-  Do not expose either to an untrusted network.
-- `transcript-only` never sends the transcript anywhere. Ollama stays local.
-- CLI/MCP API keys come from environment variables. `Beesum.Core` can also use
-  the local secret store when a key provider is not supplied.
-- Windows uses DPAPI; Unix uses a `0600` file, not encryption yet.
-- `yt-dlp` runs as a child process with an argument list, not through a shell.
-- MCP tool URLs must be `http(s)`; loopback, private, link-local and metadata
-  addresses are blocked by default (`BEESUM_ALLOW_PRIVATE_URLS=1` opts in).
-- URL fetching supports any site yt-dlp supports, not just YouTube.
-- Docker runs as UID/GID `10001`; `yt-dlp` and `deno` are pinned and checksummed.
-- No telemetry, no background network activity.
+`transcript-only` never sends the transcript to a model. Ollama talks to the
+configured local endpoint. Cloud providers receive the transcript by design.
 
-## Known limitations
+The MCP server is stdio by default. `--http` adds a listener on loopback, and a
+token is required as soon as the bind is not loopback. Do not expose either to
+an untrusted network.
 
-- Unix secrets are permission-protected, not encrypted.
-- NuGet packages are not signed; there is no SBOM yet.
-- URL checks are syntactic; DNS resolution is not checked (keep MCP local).
+API keys come from environment variables in the CLI and the MCP server.
+`Beesum.Core` can also use the local secret store when no key provider is
+supplied. Windows uses DPAPI; on Unix the file is `0600`, not encrypted.
+
+`yt-dlp` runs as a child process with an argument list, never through a shell.
+Tool URLs must be `http(s)`, and loopback, private, link-local, and cloud
+metadata addresses are blocked unless `BEESUM_ALLOW_PRIVATE_URLS=1`. Docker runs
+as UID/GID `10001` with pinned, checksummed `yt-dlp` and `deno`. There is no
+telemetry and no background network activity.
+
+## Known limits
+
+- Unix secrets are permission-protected only.
+- Packages are not signed and there is no SBOM.
+- URL checks are syntactic; DNS is not resolved.
 - No rate limit for a local caller.
-- Prompt-injected transcripts can make a summary misleading; no code execution.
-- The git tag is not signed.
+- A prompt-injected transcript can make a summary misleading. It cannot execute
+  code.
+- Release tags are not signed.
 
-## Report
+## Reporting
 
-Use GitHub Security Advisories, or the Codeberg issue tracker if GitHub is not
-available. Do not open a public issue for an unfixed vulnerability.
+Use GitHub Security Advisories, or the Codeberg tracker if GitHub is
+unavailable. Do not open a public issue for an unfixed vulnerability.
